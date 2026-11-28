@@ -59,13 +59,14 @@ public final class ColoredDynamicLights {
   }
 
   public void tick(Minecraft mc) {
-    if (AngelicaDynamicLightBridge.available()) {
+    boolean shaderOwnsSources = ColoredLightShaderBridge.ownsDynamicSources();
+    if (!shaderOwnsSources && AngelicaDynamicLightBridge.available()) {
       if (!AngelicaDynamicLightBridge.enabled() || !ColoredLightConfig.dynamicLights) {
         if (!sources.isEmpty()) clear(mc);
       }
       return;
     }
-    if (ColoredDynamicLightBridge.available()) {
+    if (!shaderOwnsSources && ColoredDynamicLightBridge.available()) {
       if (!ColoredDynamicLightBridge.enabled() || !ColoredLightConfig.dynamicLights) {
         if (!sources.isEmpty()) clear(mc);
       }
@@ -81,16 +82,30 @@ public final class ColoredDynamicLights {
         if (!(object instanceof Entity)) continue;
         Entity entity = (Entity) object;
         if (entity.isDead || entity.getDistanceSqToEntity(mc.renderViewEntity) > 32 * 32) continue;
-        int packed = ColoredLightApi.entityEmission(entity);
-        if (packed == 0 && entity instanceof EntityItem) packed = ColoredLightApi.itemEmission(((EntityItem) entity).getEntityItem(), entity);
-        if (entity instanceof EntityLivingBase) packed = ColoredLightAuto.merge(packed, ColoredLightAuto.heldEmission((EntityLivingBase) entity));
+        int packed = shaderOwnsSources ? emission(entity) : standaloneEmission(entity);
         if ((packed >>> 24) != 0 && (packed & 0xFFFFFF) != 0) next.add(new Source(entity, packed));
+      }
+      // Some Freecam/renderer configurations omit the local player from the rendered entity list.
+      if (shaderOwnsSources && mc.thePlayer != null && !mc.thePlayer.isDead
+          && mc.thePlayer.getDistanceSqToEntity(mc.renderViewEntity) <= 32 * 32
+          && find(next, mc.thePlayer) == null) {
+        int packed = emission(mc.thePlayer);
+        if ((packed >>> 24) != 0 && (packed & 0xFFFFFF) != 0) next.add(new Source(mc.thePlayer, packed));
       }
       next.sort(Comparator.comparingDouble(s -> s.entity.getDistanceSqToEntity(mc.renderViewEntity)));
       if (next.size() > ColoredLightConfig.dynamicLimit) next = new ArrayList<>(next.subList(0, ColoredLightConfig.dynamicLimit));
     }
     publish(mc, next, .25);
   }
+  private static int standaloneEmission(Entity entity) {
+    int packed = ColoredLightApi.entityEmission(entity);
+    if (packed == 0 && entity instanceof EntityItem)
+      packed = ColoredLightApi.itemEmission(((EntityItem) entity).getEntityItem(), entity);
+    if (entity instanceof EntityLivingBase)
+      packed = ColoredLightAuto.merge(packed, ColoredLightAuto.heldEmission((EntityLivingBase) entity));
+    return packed;
+  }
+
   public static int emission(Entity entity) {
     int packed = ColoredLightApi.entityEmission(entity);
     if (entity instanceof EntityItem) packed = ColoredLightAuto.merge(packed, ColoredLightApi.itemEmission(((EntityItem) entity).getEntityItem(), entity));

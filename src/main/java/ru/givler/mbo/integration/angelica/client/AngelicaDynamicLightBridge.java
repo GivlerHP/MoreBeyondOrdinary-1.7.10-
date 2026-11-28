@@ -42,7 +42,7 @@ public final class AngelicaDynamicLightBridge {
   }
   /** Invoked after updateAll released the source lock, before terrain jobs are submitted. */
   public static void sync() {
-    if(!available())return;
+    if(!available() || ColoredLightShaderBridge.ownsDynamicSources())return;
     Minecraft mc=Minecraft.getMinecraft();
     if(mc.theWorld==null || mc.renderViewEntity==null)return;
     try {

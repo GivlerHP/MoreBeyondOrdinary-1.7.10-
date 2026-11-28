@@ -95,6 +95,18 @@ public final class PackFeaturesSmoke implements Opcodes {
     for(MethodNode m:renderedNode.methods)if((m.access&(ACC_NATIVE|ACC_ABSTRACT))==0)new Analyzer(new BasicVerifier()).analyze(renderedNode.name,m);
     if(!new java.io.File(path).isFile())return;
     try(ZipFile zip=new ZipFile(path)) {
+      String samplerBuilder="net.coderbot.iris.gl.program.ProgramSamplers$Builder";
+      byte[] samplerBytes=read(zip,samplerBuilder.replace('.','/')+".class");
+      net.minecraft.launchwrapper.IClassTransformer samplerPatch=
+          new ru.givler.mbo.integration.angelica.core.AngelicaShaderCompatTransformer();
+      byte[] patchedSampler=samplerPatch.transform(samplerBuilder,samplerBuilder,samplerBytes);
+      check(!Arrays.equals(samplerBytes,patchedSampler),"Iris RGB sampler hook missing");
+      check(Arrays.equals(patchedSampler,samplerPatch.transform(samplerBuilder,samplerBuilder,patchedSampler)),
+          "Iris RGB sampler hook repeated");
+      ClassNode samplerNode=new ClassNode();new ClassReader(patchedSampler).accept(samplerNode,0);
+      for(MethodNode method:samplerNode.methods)new Analyzer(new BasicVerifier()).analyze(samplerNode.name,method);
+      System.out.println("PASS: Iris RGB sampler builder bytecode and idempotence");
+
       for(String target:new String[]{"com.prupe.mcpatcher.ctm.CTMUtils","com.prupe.mcpatcher.cc.Colorizer","com.prupe.mcpatcher.cc.ColorizeBlock","com.prupe.mcpatcher.sky.SkyRenderer"}) {
         byte[] bytes=read(zip,target.replace('.','/')+".class");
         net.minecraft.launchwrapper.IClassTransformer patch=new ru.givler.mbo.integration.angelica.core.AngelicaPackSettingsTransformer();

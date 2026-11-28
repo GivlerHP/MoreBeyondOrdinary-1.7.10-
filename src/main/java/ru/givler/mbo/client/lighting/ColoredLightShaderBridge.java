@@ -17,6 +17,9 @@ public final class ColoredLightShaderBridge {
   private static long version = -1;
   private static String pack = "";
   public static volatile boolean active;
+  private static boolean irisSamplerActive;
+
+  public static boolean ownsDynamicSources() { return active && irisSamplerActive; }
   private static float partialTicks;
   private static java.lang.reflect.Method packName;
   private static boolean resolved;
@@ -41,6 +44,7 @@ public final class ColoredLightShaderBridge {
 
   public static void resetPrograms() {
     uniforms.clear(); version = -1; if (active) reload = true; active = false;
+    irisSamplerActive = false;
     if (texture != 0) { GL11.glDeleteTextures(texture); texture = 0; }
     pixels = null;
   }
@@ -48,6 +52,15 @@ public final class ColoredLightShaderBridge {
   public static boolean retainsField() { return texture != 0 || pixels != null; }
 
   public static void useProgram(double cameraX, double cameraY, double cameraZ) {
+    useProgram(cameraX,cameraY,cameraZ,false);
+  }
+
+  public static int useManagedSampler(double cameraX,double cameraY,double cameraZ) {
+    useProgram(cameraX,cameraY,cameraZ,true);
+    return ColoredLightConfig.enabled ? texture : 0;
+  }
+
+  private static void useProgram(double cameraX,double cameraY,double cameraZ,boolean managed) {
     if (!GLContext.getCapabilities().OpenGL20 || !GLContext.getCapabilities().OpenGL12) return;
     int program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
     if (program == 0) return;
@@ -55,7 +68,7 @@ public final class ColoredLightShaderBridge {
       // Keep an already selected MBO shaderpack neutral without retaining RGB resources.
       int sampler = GL20.glGetUniformLocation(program,"mboLightVolume");
       if (sampler >= 0) {
-        GL20.glUniform1i(sampler,UNIT);
+        if (!managed) GL20.glUniform1i(sampler,UNIT);
         GL20.glUniform1f(GL20.glGetUniformLocation(program,"mboLightSize"),0);
         GL20.glUniform1i(GL20.glGetUniformLocation(program,"mboLightCount"),0);
       }
@@ -64,10 +77,12 @@ public final class ColoredLightShaderBridge {
     Uniforms u = uniforms.get(program);
     if (u == null) { u = new Uniforms(program); uniforms.put(program, u); }
     if (u.volume < 0) return;
-    if (GL11.glGetInteger(GL20.GL_MAX_TEXTURE_IMAGE_UNITS) <= UNIT) return;
-    GL20.glUniform1i(u.volume, UNIT); GL20.glUniform1i(u.count, 0);
+    if (!managed && GL11.glGetInteger(GL20.GL_MAX_TEXTURE_IMAGE_UNITS) <= UNIT) return;
+    if (!managed) GL20.glUniform1i(u.volume, UNIT);
+    GL20.glUniform1i(u.count, 0);
     Minecraft mc = Minecraft.getMinecraft();
-    if (mc.theWorld == null) return;
+    if (mc.theWorld == null) { GL20.glUniform1f(u.size,0); return; }
+    irisSamplerActive = managed;
     if (!active) {
       active = true;
       // Previously baked tint would otherwise be applied twice by an RGB-aware shader.
@@ -77,7 +92,8 @@ public final class ColoredLightShaderBridge {
     int y = ((int) Math.floor(cameraY) >> 4) * 16 - 24;
     int z = ((int) Math.floor(cameraZ) >> 4) * 16 - 24;
     int oldActive = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
-    GL13.glActiveTexture(GL13.GL_TEXTURE0 + UNIT);
+    if (!managed) GL13.glActiveTexture(GL13.GL_TEXTURE0 + UNIT);
+    int oldBinding = managed ? GL11.glGetInteger(GL12.GL_TEXTURE_BINDING_3D) : 0;
     try {
       if (texture == 0) {
         texture = GL11.glGenTextures(); GL11.glBindTexture(GL12.GL_TEXTURE_3D, texture);
@@ -104,7 +120,6 @@ public final class ColoredLightShaderBridge {
         ColoredLightAllocationDiagnostics.work(ColoredLightAllocationDiagnostics.UPLOAD,SIZE*SIZE*SIZE*4);
         version = current; ox = x; oy = y; oz = z;
       }
-      GL20.glUniform1i(u.volume, UNIT);
       GL20.glUniform3f(u.origin, (float) (ox - cameraX), (float) (oy - cameraY), (float) (oz - cameraZ));
       GL20.glUniform1f(u.size, SIZE); GL20.glUniform1f(u.gain, ColoredLightConfig.brightnessGain);
       GL20.glUniform1f(u.strength, ColoredLightConfig.strength); GL20.glUniform1f(u.falloff, ColoredLightConfig.colorFalloff);
@@ -116,7 +131,10 @@ public final class ColoredLightShaderBridge {
         GL20.glUniform4f(u.positions[i], (float) (source.x(partialTicks) - cameraX), (float) (source.y(partialTicks) - cameraY), (float) (source.z(partialTicks) - cameraZ), (float) source.radius);
         GL20.glUniform3f(u.colors[i], (rgb >>> 16) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F);
       }
-    } finally { GL13.glActiveTexture(oldActive); }
+    } finally {
+      if (managed) GL11.glBindTexture(GL12.GL_TEXTURE_3D,oldBinding);
+      else GL13.glActiveTexture(oldActive);
+    }
   }
   private static final class Uniforms {
     final int volume, origin, size, count, gain, strength, falloff, entities;
