@@ -701,6 +701,7 @@ public class ClientProxy extends CommonProxy {
   @Override
   public void postInit(FMLPostInitializationEvent event) {
     super.postInit(event);
+    ru.givler.mbo.integration.sereneseasons.SereneSeasonsWeather.init();
     if (Loader.isModLoaded("minefantasy2")) {
       ru.givler.mbo.integration.minefantasy2.client.KnowledgePageRegistryMBO.registerPages();
     }

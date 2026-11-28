@@ -24,7 +24,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -33,6 +32,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.event.world.ChunkEvent;
 import org.lwjgl.opengl.GL11;
 import ru.givler.mbo.client.texture.WeatherAtlasFilm;
+import ru.givler.mbo.integration.weather.WeatherClimate;
 import ru.givler.mbo.registry.BlockRegistry;
 
 public final class GlassRain {
@@ -73,6 +73,7 @@ public final class GlassRain {
   private boolean registered;
   private boolean refreshing;
   private int ticks;
+  private int climateRevision = Integer.MIN_VALUE;
   private float rainOpacity, frostLevel, fogLevel, dustLevel, snowLedgeLevel, snowflakeLevel;
 
   private static final GlassRain INSTANCE = new GlassRain();
@@ -148,6 +149,7 @@ public final class GlassRain {
 
   private void resetWeather() {
     ticks = 0;
+    climateRevision = Integer.MIN_VALUE;
     rainOpacity = frostLevel = fogLevel = dustLevel = snowLedgeLevel = snowflakeLevel = 0;
   }
 
@@ -376,7 +378,13 @@ public final class GlassRain {
         precipitating ? 0.005F : 2F / 3600);
     snowLedgeLevel = precipitationLevel(snowLedgeLevel, precipitating, 1F / 1200);
     snowflakeLevel = precipitationLevel(snowflakeLevel, precipitating, 1F / 400);
-    ++ticks;
+    if (++ticks % 20 == 1 && !SECTIONS.isEmpty()) {
+      int revision = WeatherClimate.revision(current);
+      if (climateRevision != Integer.MIN_VALUE && revision != climateRevision) {
+        for (ChunkCoordinates section : SECTIONS) enqueue(section);
+      }
+      climateRevision = revision;
+    }
     if (atlasReady && !SECTIONS.isEmpty() && (ticks & 1) == 0) {
       WeatherAtlasFilm.bind();
       updateFilms(false);
@@ -543,11 +551,11 @@ public final class GlassRain {
       out.setTranslation(-cx, -cy, -cz);
       for (ChunkCoordinates pos : nearby) {
         int x = pos.posX, y = pos.posY, z = pos.posZ;
-        BiomeGenBase climate = current.getBiomeGenForCoords(x, z);
-        boolean cold = isColdWindow(climate, x, y, z);
-        if (cold ? frostLevel > 0 || fogLevel > 0 || snowLedgeLevel > 0 || snowflakeLevel > 0
-            : (climate.canSpawnLightningBolt() ? rainOpacity : dustLevel) > 0) {
-          renderPane(renderer, (BlockPane) current.getBlock(x, y, z), x, y, z, climate, cold);
+        WeatherClimate climate = windowClimate(current, x, y, z);
+        if ((climate == WeatherClimate.SNOW && (frostLevel > 0 || fogLevel > 0 || snowLedgeLevel > 0 || snowflakeLevel > 0))
+            || (climate == WeatherClimate.RAIN && rainOpacity > 0)
+            || (climate == WeatherClimate.DRY && dustLevel > 0)) {
+          renderPane(renderer, (BlockPane) current.getBlock(x, y, z), x, y, z, climate);
         }
       }
       out.draw();
@@ -576,16 +584,16 @@ public final class GlassRain {
     if (pass != 1 || !atlasReady || renderer.hasOverrideBlockTexture() || current.provider.hasNoSky) return false;
 
     Tessellator tessellator = Tessellator.instance;
-    BiomeGenBase climate = current.getBiomeGenForCoords(x, z);
-    boolean cold = isColdWindow(climate, x, y, z);
-    if (block instanceof BlockPane) return renderPane(renderer, (BlockPane) block, x, y, z, climate, cold);
+    WeatherClimate climate = windowClimate(current, x, y, z);
+    if (climate == WeatherClimate.NONE) return false;
+    if (block instanceof BlockPane) return renderPane(renderer, (BlockPane) block, x, y, z, climate);
     boolean drawn = false;
     for (int face = 0; face < DX.length; face++) {
       int nx = x + DX[face], nz = z + DZ[face];
       if (!current.blockExists(nx, y, nz)
           || supports(renderer.blockAccess.getBlock(nx, y, nz))
           || !block.shouldSideBeRendered(renderer.blockAccess, nx, y, nz, face + 2)) continue;
-      IIcon film = filmFor(renderer, block, x, y, z, face, climate, cold);
+      IIcon film = filmFor(renderer, block, x, y, z, face, climate);
       if (film == null) continue;
       tessellator.setBrightness(block.getMixedBrightnessForBlock(renderer.blockAccess, nx, y, nz));
       tessellator.setColorOpaque_F(1, 1, 1);
@@ -595,7 +603,7 @@ public final class GlassRain {
     }
     if (y < 255 && current.getPrecipitationHeight(x, z) <= y + 1
         && block.shouldSideBeRendered(renderer.blockAccess, x, y + 1, z, 1)) {
-      if (!cold && climate.canSpawnLightningBolt()) {
+      if (climate == WeatherClimate.RAIN) {
         tessellator.setBrightness(block.getMixedBrightnessForBlock(renderer.blockAccess, x, y + 1, z));
         tessellator.setColorOpaque_F(1, 1, 1);
         tessellator.setNormal(0, 1, 0);
@@ -620,36 +628,33 @@ public final class GlassRain {
   }
 
   private static IIcon filmFor(RenderBlocks renderer, Block block, int x, int y, int z, int face,
-                              BiomeGenBase climate, boolean cold) {
+                              WeatherClimate climate) {
     int nx = x + DX[face], nz = z + DZ[face];
     if (exposed(nx, y, nz, DX[face], DZ[face])) {
-      if (cold) return FROST[windowEdges(renderer, block, x, y, z, face)];
+      if (climate == WeatherClimate.SNOW) return FROST[windowEdges(renderer, block, x, y, z, face)];
       int plane = face < 2 ? z : x;
       int column = face < 2 ? x : z;
       int phase = (plane * 31 + column * 17 + face) & (SIDE_RAIN.length - 1);
-      return climate.canSpawnLightningBolt() ? SIDE_RAIN[Math.floorMod(phase - y, SIDE_RAIN.length)] : dust;
+      return climate == WeatherClimate.RAIN ? SIDE_RAIN[Math.floorMod(phase - y, SIDE_RAIN.length)] : dust;
     }
 
     int ox = x - DX[face], oz = z - DZ[face];
-    if (cold && exposed(ox, y, oz, -DX[face], -DZ[face])) {
+    if (climate == WeatherClimate.SNOW && exposed(ox, y, oz, -DX[face], -DZ[face])) {
       return FOG[windowEdges(renderer, block, x, y, z, face)];
     }
     return null;
   }
 
-  private static boolean isColdWindow(BiomeGenBase climate, int x, int y, int z) {
-    if (isCold(climate, x, y, z)) return true;
+  private static WeatherClimate windowClimate(World current, int x, int y, int z) {
+    WeatherClimate climate = WeatherClimate.at(current, x, y, z);
+    if (climate == WeatherClimate.SNOW || climate == WeatherClimate.NONE) return climate;
     // At biome borders, use the exposed snow side for the whole block, including its top.
     for (int face = 0; face < DX.length; face++) {
       int nx = x + DX[face], nz = z + DZ[face];
-      if (world.blockExists(nx, y, nz) && isCold(world.getBiomeGenForCoords(nx, nz), nx, y, nz)
-          && exposed(nx, y, nz, DX[face], DZ[face])) return true;
+      if (current.blockExists(nx, y, nz) && WeatherClimate.at(current, nx, y, nz) == WeatherClimate.SNOW
+          && exposed(current, nx, y, nz, DX[face], DZ[face])) return WeatherClimate.SNOW;
     }
-    return false;
-  }
-
-  private static boolean isCold(BiomeGenBase biome, int x, int y, int z) {
-    return biome.getEnableSnow() || biome.getFloatTemperature(x, y, z) < 0.15F;
+    return climate;
   }
 
   private static boolean exposed(int x, int y, int z, int dx, int dz) {
@@ -698,7 +703,7 @@ public final class GlassRain {
   }
 
   private static boolean renderPane(RenderBlocks renderer, BlockPane pane, int x, int y, int z,
-                                    BiomeGenBase climate, boolean cold) {
+                                    WeatherClimate climate) {
     boolean north = pane.canPaneConnectTo(renderer.blockAccess, x, y, z - 1, ForgeDirection.NORTH);
     boolean south = pane.canPaneConnectTo(renderer.blockAccess, x, y, z + 1, ForgeDirection.SOUTH);
     boolean west = pane.canPaneConnectTo(renderer.blockAccess, x - 1, y, z, ForgeDirection.WEST);
@@ -712,7 +717,7 @@ public final class GlassRain {
       if (!across && end) continue;
       int nx = x + DX[face], nz = z + DZ[face];
       if (!world.blockExists(nx, y, nz)) continue;
-      IIcon film = filmFor(renderer, pane, x, y, z, face, climate, cold);
+      IIcon film = filmFor(renderer, pane, x, y, z, face, climate);
       if (film == null) continue;
       Tessellator out = Tessellator.instance;
       out.setBrightness(pane.getMixedBrightnessForBlock(renderer.blockAccess, x, y, z));
