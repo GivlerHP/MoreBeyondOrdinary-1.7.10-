@@ -13,7 +13,8 @@ public final class MirrorRenderTarget {
     public MirrorRenderTarget(int width,int height) {
         if(width<1 || height<1)throw new IllegalArgumentException("Mirror target dimensions must be positive");
         this.width=width;this.height=height;
-        int previous=GL11.glGetInteger(36006),renderbuffer=GL11.glGetInteger(36007);
+        FramebufferBindings previous=new FramebufferBindings();
+        int renderbuffer=GL11.glGetInteger(36007);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         framebuffer=OpenGlHelper.func_153165_e();
         depth=OpenGlHelper.func_153185_f();
@@ -35,11 +36,26 @@ public final class MirrorRenderTarget {
             if(OpenGlHelper.func_153167_i(36160)!=36053)throw new IllegalStateException("Incomplete mirror framebuffer");
         } catch(RuntimeException failure) { delete();throw failure;
         } finally {
-            OpenGlHelper.func_153171_g(36160,previous);
+            previous.restore();
             OpenGlHelper.func_153176_h(36161,renderbuffer);
             GL11.glPopAttrib();
         }
     }
+    static final class FramebufferBindings {
+        private final boolean split = org.lwjgl.opengl.GLContext.getCapabilities().OpenGL30;
+        private final int draw = GL11.glGetInteger(36006);
+        private final int read = split ? GL11.glGetInteger(36010) : draw;
+
+        void restore() {
+            if (split && read != draw) {
+                OpenGlHelper.func_153171_g(36009,draw);
+                OpenGlHelper.func_153171_g(36008,read);
+            } else {
+                OpenGlHelper.func_153171_g(36160,draw);
+            }
+        }
+    }
+
     public void begin() {
         OpenGlHelper.func_153171_g(36160,framebuffer);
         GL11.glDrawBuffer(36064);GL11.glReadBuffer(36064);

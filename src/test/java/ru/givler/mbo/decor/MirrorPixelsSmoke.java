@@ -186,10 +186,20 @@ public final class MirrorPixelsSmoke {
             block.onNeighborBlockChange(scene,0,65,0,scene.air);
             check(scene.removals==0,"Mirror requires blocks behind it");
             output.begin();GL20.glUseProgram(program);GL11.glDepthFunc(GL11.GL_EQUAL);
+            boolean split = GLContext.getCapabilities().OpenGL30;
+            if (split) {
+                OpenGlHelper.func_153171_g(GL30.GL_READ_FRAMEBUFFER,0);
+                MirrorRenderTarget spare = new MirrorRenderTarget(8,8);
+                check(GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING)==output.framebuffer
+                    && GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING)==0,"Target allocation changed split bindings");
+                spare.delete();
+            }
             double ex=.5+nx[f]*2,ez=.5+nz[f]*2;
             capture.invoke(renderer,mc,tile,ex,64.5,ez,0F);
             check(GL11.glGetInteger(36006)==output.framebuffer,"Capture lost destination FBO");
             check(GL11.glGetInteger(35725)==program,"Capture lost shader program");
+            if (split) check(GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING)==0,
+                "Capture lost the independent read framebuffer");
             OpenGlHelper.func_153171_g(36160,target.framebuffer);GL11.glReadBuffer(36064);
             int[] captured=pixel(48,48);
             check(captured[0]>80 && captured[1]<20 && captured[2]<20,"Actual scene cube absent from capture, facing="+f+" pixel="+java.util.Arrays.toString(captured));

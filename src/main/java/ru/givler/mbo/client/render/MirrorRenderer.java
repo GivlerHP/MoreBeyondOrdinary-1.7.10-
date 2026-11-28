@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import ru.givler.mbo.client.settings.MirrorSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
+import ru.givler.mbo.integration.angelica.client.AngelicaForeignDraw;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.culling.ClippingHelper;
@@ -72,7 +73,7 @@ public final class MirrorRenderer {
         Minecraft mc = Minecraft.getMinecraft();
         MirrorSettings.Mode quality = MirrorSettings.mode();
         if (quality == MirrorSettings.Mode.OFF || renderingReflection || mc.theWorld == null
-                || !OpenGlHelper.framebufferSupported) return;
+                || !OpenGlHelper.framebufferSupported || isIrisShadowPass()) return;
         int range = quality == MirrorSettings.Mode.FAST ? VIEW_RANGE / 2 : VIEW_RANGE;
         double ox = tile.xCoord - x, oy = tile.yCoord - y, oz = tile.zCoord - z;
         cameraMatrix.clear();
@@ -106,6 +107,7 @@ public final class MirrorRenderer {
         double rz=Math.abs(nx)*HALF_WIDTH+Math.abs(nz)*.005;
         ClippingHelper clip=ClippingHelperImpl.getInstance();
         if(!clip.isBoxInFrustum(mx-rx,y+BOTTOM,mz-rz,mx+rx,y+TOP,mz+rz))return false;
+        if (usesIrisPass()) return true;
         org.lwjgl.opengl.ContextCapabilities capabilities=org.lwjgl.opengl.GLContext.getCapabilities();
         if(!capabilities.OpenGL15 || GL15.glGetQueryi(GL15.GL_SAMPLES_PASSED,GL15.GL_CURRENT_QUERY)!=0)return true;
         if((capabilities.OpenGL33 || capabilities.GL_ARB_occlusion_query2)
@@ -168,7 +170,7 @@ public final class MirrorRenderer {
         Minecraft mc = Minecraft.getMinecraft();
         MirrorSettings.Mode quality = MirrorSettings.mode();
         if (quality == MirrorSettings.Mode.OFF || renderingReflection || !OpenGlHelper.framebufferSupported
-                || mc.theWorld == null) return;
+                || mc.theWorld == null || isIrisShadowPass()) return;
         int range = quality == MirrorSettings.Mode.FAST ? VIEW_RANGE / 2 : VIEW_RANGE;
         net.minecraftforge.common.util.ForgeDirection entryNormal = mirrorNormal(source);
         net.minecraft.util.Vec3 normal = direction(entryNormal);
@@ -215,7 +217,7 @@ public final class MirrorRenderer {
             : exitNormal == net.minecraftforge.common.util.ForgeDirection.EAST ? 3 : 0;
         captureScene(mc,exit,ex,ey,ez,outward.xCoord,outward.yCoord,outward.zCoord,
             exitUp.xCoord,exitUp.yCoord,exitUp.zCoord,-lateral-half,-vertical-halfHeight,half*2,halfHeight*2,distance,facing,mx,mz,tick);
-        int program=pauseShader();
+        int program=usesIrisPass() ? -1 : pauseShader();
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         try {
             reflection.bindTexture();
@@ -283,6 +285,7 @@ public final class MirrorRenderer {
         center = center.addVector(normal.xCoord*depth,normal.yCoord*depth,normal.zCoord*depth);
         Tessellator tess = Tessellator.instance;
         tess.startDrawingQuads();
+        tess.setNormal((float)normal.xCoord,(float)normal.yCoord,(float)normal.zCoord);
         tess.setColorRGBA_F(r,g,b,alpha);
         portalVertex(tess,center,right,up,-half,-height,u0,v0);
         portalVertex(tess,center,right,up, half,-height,u1,v0);
@@ -301,63 +304,66 @@ public final class MirrorRenderer {
                               double nx, double ny, double nz, double ux, double uy, double uz,
                               double x0, double y0, double width, double height, double distance,
                               int facing, double mx, double mz, float tick) {
-        int framebuffer = GL11.glGetInteger(36006); // GL_FRAMEBUFFER_BINDING, including EXT implementations.
+        MirrorRenderTarget.FramebufferBindings framebuffer = new MirrorRenderTarget.FramebufferBindings();
         int matrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
-        int program = pauseShader();
-        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
-        GL11.glMatrixMode(GL11.GL_PROJECTION);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
-        GL11.glFrustum(x0, x0 + width, y0, y0 + height, distance, distance + FAR);
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
-        GLU.gluLookAt(0,0,0,(float)nx,(float)ny,(float)nz,(float)ux,(float)uy,(float)uz);
-        GL11.glTranslated(-ex, -cy, -ez);
-        boolean previousReflection = renderingReflection;
-        int previousPass = net.minecraftforge.client.MinecraftForgeClient.getRenderPass();
-        renderingReflection = true;
-        try {
-            reflection.begin();
-            GL11.glDisable(GL11.GL_STENCIL_TEST);
-            GL11.glAlphaFunc(GL11.GL_GREATER, .1F);
-            GL11.glEnable(GL11.GL_DEPTH_TEST);
-            GL11.glDepthFunc(GL11.GL_LEQUAL);
-            GL11.glDepthMask(true);
-            GL11.glDisable(GL11.GL_BLEND);
-            GL11.glDisable(GL11.GL_FOG);
-            GL11.glEnable(GL11.GL_TEXTURE_2D);
-            GL11.glColor4f(1, 1, 1, 1);
-            RenderHelper.disableStandardItemLighting();
-            mc.entityRenderer.enableLightmap(tick);
-            mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
-            ClippingHelper clip = ClippingHelperImpl.getInstance();
-            boolean remote = SilverMirrorView.isRemoteScene(tile);
-            net.minecraft.world.World world = remote ? tile.getWorldObj() : mc.theWorld;
-            collectTiles(world, tile);
-            captureBlocks = new RenderBlocks(world);
-            collectBlocks(world,tile,clip);
-            renderBlocks(mc, tile, ex, cy, ez, 0);
-            renderTiles(world, tile, clip, ex, cy, ez, tick, 0);
-            renderEntities(mc, world, tile, clip, facing, mx, mz, ex, cy, ez, tick);
-            renderBlocks(mc, tile, ex, cy, ez, 1);
-            renderTiles(world, tile, clip, ex, cy, ez, tick, 1);
-        } finally {
-            tileCandidates.clear();
-            java.util.Arrays.fill(visibleBlocks,0,visibleBlockCount,null);
-            visibleBlockCount=0;
-            captureBlocks=null;
-            renderingReflection = previousReflection;
-            net.minecraftforge.client.ForgeHooksClient.setRenderPass(previousPass);
-            mc.entityRenderer.disableLightmap(tick);
-            OpenGlHelper.func_153171_g(36160, framebuffer);
-            GL11.glMatrixMode(GL11.GL_MODELVIEW);
-            GL11.glPopMatrix();
+        try (AngelicaForeignDraw foreign = usesIrisPass() ? AngelicaForeignDraw.begin() : null) {
+            int program = pauseShader();
+            GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
             GL11.glMatrixMode(GL11.GL_PROJECTION);
-            GL11.glPopMatrix();
-            GL11.glMatrixMode(matrixMode);
-            GL11.glPopAttrib();
-            resumeShader(program);
+            GL11.glPushMatrix();
+            GL11.glLoadIdentity();
+            GL11.glFrustum(x0, x0 + width, y0, y0 + height, distance, distance + FAR);
+            GL11.glMatrixMode(GL11.GL_MODELVIEW);
+            GL11.glPushMatrix();
+            GL11.glLoadIdentity();
+            GLU.gluLookAt(0,0,0,(float)nx,(float)ny,(float)nz,(float)ux,(float)uy,(float)uz);
+            GL11.glTranslated(-ex, -cy, -ez);
+            boolean previousReflection = renderingReflection;
+            int previousPass = net.minecraftforge.client.MinecraftForgeClient.getRenderPass();
+            renderingReflection = true;
+            try {
+                reflection.begin();
+                GL11.glDisable(GL11.GL_STENCIL_TEST);
+                GL11.glDisable(GL11.GL_SCISSOR_TEST);
+                GL11.glAlphaFunc(GL11.GL_GREATER, .1F);
+                GL11.glEnable(GL11.GL_DEPTH_TEST);
+                GL11.glDepthFunc(GL11.GL_LEQUAL);
+                GL11.glDepthMask(true);
+                GL11.glDisable(GL11.GL_BLEND);
+                GL11.glDisable(GL11.GL_FOG);
+                GL11.glEnable(GL11.GL_TEXTURE_2D);
+                GL11.glColor4f(1, 1, 1, 1);
+                RenderHelper.disableStandardItemLighting();
+                mc.entityRenderer.enableLightmap(tick);
+                mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
+                ClippingHelper clip = ClippingHelperImpl.getInstance();
+                boolean remote = SilverMirrorView.isRemoteScene(tile);
+                net.minecraft.world.World world = remote ? tile.getWorldObj() : mc.theWorld;
+                collectTiles(world, tile);
+                captureBlocks = new RenderBlocks(world);
+                collectBlocks(world,tile,clip);
+                renderBlocks(mc, tile, ex, cy, ez, 0);
+                renderTiles(world, tile, clip, ex, cy, ez, tick, 0);
+                renderEntities(mc, world, tile, clip, facing, mx, mz, ex, cy, ez, tick);
+                renderBlocks(mc, tile, ex, cy, ez, 1);
+                renderTiles(world, tile, clip, ex, cy, ez, tick, 1);
+            } finally {
+                tileCandidates.clear();
+                java.util.Arrays.fill(visibleBlocks,0,visibleBlockCount,null);
+                visibleBlockCount=0;
+                captureBlocks=null;
+                renderingReflection = previousReflection;
+                net.minecraftforge.client.ForgeHooksClient.setRenderPass(previousPass);
+                mc.entityRenderer.disableLightmap(tick);
+                framebuffer.restore();
+                GL11.glMatrixMode(GL11.GL_MODELVIEW);
+                GL11.glPopMatrix();
+                GL11.glMatrixMode(GL11.GL_PROJECTION);
+                GL11.glPopMatrix();
+                GL11.glMatrixMode(matrixMode);
+                GL11.glPopAttrib();
+                resumeShader(program);
+            }
         }
     }
 
@@ -534,7 +540,7 @@ public final class MirrorRenderer {
         int nx = NX[facing], nz = NZ[facing], tx = -nz, tz = nx;
         double mx = tile.xCoord + .5 - nx * .4375 + nx * .001 - cx;
         double mz = tile.zCoord + .5 - nz * .4375 + nz * .001 - cz;
-        int program = pauseShader();
+        int program = usesIrisPass() ? -1 : pauseShader();
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         try {
             GL11.glEnable(GL11.GL_DEPTH_TEST);
@@ -558,6 +564,15 @@ public final class MirrorRenderer {
         } finally { GL11.glPopAttrib(); resumeShader(program); }
     }
 
+    private static boolean isIrisShadowPass() {
+        return ShaderPackState.isActive() && AngelicaForeignDraw.isShadowPass();
+    }
+
+    static boolean usesIrisPass() {
+        return !renderingReflection && ShaderPackState.isActive()
+            && AngelicaForeignDraw.available();
+    }
+
     static int pauseShader() {
         if (!org.lwjgl.opengl.GLContext.getCapabilities().OpenGL20) return -1;
         int program = GL11.glGetInteger(35725);
@@ -576,6 +591,7 @@ public final class MirrorRenderer {
                              double u0, double v0, double u1, double v1) {
         Tessellator tess = Tessellator.instance;
         tess.startDrawingQuads();
+        tess.setNormal(tz, 0, -tx);
         tess.addVertexWithUV(x - tx * HALF_WIDTH, y, z - tz * HALF_WIDTH, u0, v0);
         tess.addVertexWithUV(x + tx * HALF_WIDTH, y, z + tz * HALF_WIDTH, u1, v0);
         tess.addVertexWithUV(x + tx * HALF_WIDTH, y + TOP - BOTTOM, z + tz * HALF_WIDTH, u1, v1);

@@ -34,7 +34,7 @@ public final class RenderWallMirror extends TileEntitySpecialRenderer {
     }
     public static void renderPanel(double x,double y,double z,int facing,boolean shadedItem,boolean silver) {
         double uScale = silver ? 1.0/3 : .5;
-        int program=MirrorRenderer.pauseShader();
+        int program=MirrorRenderer.usesIrisPass() ? -1 : MirrorRenderer.pauseShader();
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);GL11.glPushMatrix();
         try {
             GL11.glTranslated(x+.5,y,z+.5);GL11.glRotatef(-90*facing,0,1,0);
