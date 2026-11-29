@@ -62,7 +62,7 @@ public final class EquipmentSkinDefinition {
         if (category == Category.ARMOR) {
             return item instanceof ItemArmor && supportsArmorSlot(((ItemArmor) item).armorType);
         }
-        return weaponType.isInstance(item);
+        return weaponType != null && weaponType.isInstance(item);
     }
 
     public String titleKey() {

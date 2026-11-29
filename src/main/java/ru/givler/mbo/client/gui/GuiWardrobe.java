@@ -3,7 +3,7 @@ package ru.givler.mbo.client.gui;
 import java.util.EnumMap;
 import java.util.Map;
 import cpw.mods.fml.common.Loader;
-import mods.battlegear2.api.core.InventoryPlayerBattle;
+import ru.givler.mbo.integration.minefantasy2.client.MineFantasyClientCompat;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
@@ -206,7 +206,7 @@ public final class GuiWardrobe extends GuiContainer {
         if (mc.thePlayer == null || mc.theWorld == null) return;
         if (mannequin == null || mannequin.worldObj != mc.theWorld) {
             mannequin = new PreviewPlayer(mc.theWorld, mc.thePlayer.getGameProfile());
-            if (Loader.isModLoaded("minefantasy2")) mannequin.inventory = new InventoryPlayerBattle(mannequin);
+            MineFantasyClientCompat.prepareMannequin(mannequin);
         }
         mannequin.setCurrentItemOrArmor(0, showHeld ? worn(held) : null);
         for (int part = 0; part < 4; part++) {
@@ -214,7 +214,7 @@ public final class GuiWardrobe extends GuiContainer {
             mannequin.setCurrentItemOrArmor(4 - part, visible ? worn(WardrobeSlot.ALL[armorGroup * 4 + part]) : null);
         }
         if (Loader.isModLoaded("minefantasy2")) {
-            mannequin.inventory.setInventorySlotContents(InventoryPlayerBattle.OFFHAND_SLOT, showShield ? worn(WardrobeSlot.SHIELD) : null);
+            MineFantasyClientCompat.setMannequinOffhand(mannequin, showShield ? worn(WardrobeSlot.SHIELD) : null);
         }
         MannequinPreview.draw(mc, mannequin, guiLeft + right(153), guiTop + PREVIEW_Y, PREVIEW_W, PREVIEW_H,
             31, width, height, yaw, pitch);

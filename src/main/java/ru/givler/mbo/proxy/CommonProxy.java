@@ -1,7 +1,9 @@
 package ru.givler.mbo.proxy;
 
 import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.Loader;
+import ru.givler.mbo.integration.biomesoplenty.BiomesOPlentyCompat;
+import ru.givler.mbo.integration.minefantasy2.MineFantasyCompat;
+import ru.givler.mbo.integration.thaumcraft.ThaumcraftCompat;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -96,16 +98,8 @@ public class CommonProxy {
     MagicModule.preInit(event);
     FMLCommonHandler.instance().bus().register(ru.givler.mbo.mirror.SilverMirrorStreaming.INSTANCE);
     net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(ru.givler.mbo.mirror.SilverMirrorStreaming.INSTANCE);
-    if (Loader.isModLoaded("Thaumcraft")) {
-      invokeOptional(
-          "ru.givler.mbo.integration.thaumcraft.ThaumcraftRegistry",
-          "preLoad",
-          FMLPreInitializationEvent.class,
-          event);
-    }
-    if (Loader.isModLoaded("BiomesOPlenty")) {
-      invokeOptional("ru.givler.mbo.integration.biomesoplenty.BiomesOPlentyRegistry", "init");
-    }
+    ThaumcraftCompat.preInit(event);
+    BiomesOPlentyCompat.preInit();
     BoatRegistry.init();
     BannerRegistry.init();
     StonecutterRegistry.init();
@@ -146,24 +140,17 @@ public class CommonProxy {
     WaterloggingEventHandler waterloggingHandler = new WaterloggingEventHandler();
     MinecraftForge.EVENT_BUS.register(waterloggingHandler);
     FMLCommonHandler.instance().bus().register(waterloggingHandler);
-    if (Loader.isModLoaded("Thaumcraft")) {
-      invokeOptional(
-          "ru.givler.mbo.integration.thaumcraft.ThaumcraftCommonRegistration", "registerHandlers");
-    }
+    ThaumcraftCompat.registerHandlers();
   }
 
   public void init(FMLInitializationEvent event) {
     ru.givler.mbo.integration.attackdelay.AttackDelayCombatIntegration.register();
     CreativeTabRegistry.init(event);
     BoatRegistry.registerRecipes();
-    moveWoodIntegrationToBoPTab();
+    BiomesOPlentyCompat.init();
     DecorBlockRegistry.init(event);
-    if (isMineFantasyLoaded()) {
-      invokeOptional("ru.givler.mbo.integration.minefantasy2.MineFantasyRegistry", "init");
-    }
-    if (Loader.isModLoaded("Thaumcraft")) {
-      invokeOptional("ru.givler.mbo.integration.thaumcraft.ThaumcraftRegistry", "init");
-    }
+    MineFantasyCompat.init();
+    ThaumcraftCompat.init();
     GameRegistry.registerTileEntity(ModelTileBase.class, "ModelTileBase");
     GameRegistry.registerTileEntity(ru.givler.mbo.tileentity.TileEntityDescriptionWorkbench.class, "mbo_description_workbench");
     GameRegistry.registerTileEntity(
@@ -184,9 +171,7 @@ public class CommonProxy {
 
     BlockRecipeRegistry.init();
     RoofRecipeRegistry.init();
-    if (isMineFantasyLoaded()) {
-      invokeOptional("ru.givler.mbo.recipes.registry.ArcanumRecipeRegistry", "init");
-    }
+    MineFantasyCompat.registerArcanumRecipes();
     BlockRegistry.initRecipe();
     StonecutterRegistry.registerRecipes();
     GameRegistry.addSmelting(
@@ -195,38 +180,9 @@ public class CommonProxy {
         0.1F);
   }
 
-  private void moveWoodIntegrationToBoPTab() {
-    if (Loader.isModLoaded("BiomesOPlenty")) {
-      invokeOptional(
-          "ru.givler.mbo.integration.biomesoplenty.BiomesOPlentyRegistry", "moveToModTab");
-    }
-  }
-
   public void postInit(FMLPostInitializationEvent event) {
-    if (Loader.isModLoaded("minefantasy2")) {
-      ru.givler.mbo.integration.minefantasy2.knowledge.KnowledgeListMBO.init();
-    }
-    if (Loader.isModLoaded("Thaumcraft")) invokeOptional(
-        "ru.givler.mbo.integration.thaumcraft.ThaumcraftAspects", "register");
-  }
-
-  private static void invokeOptional(String className, String method) {
-    invokeOptional(className, method, null, null);
-  }
-
-  private static void invokeOptional(
-      String className, String method, Class<?> parameterType, Object argument) {
-    try {
-      Class<?> integration = Class.forName(className);
-      if (parameterType == null) integration.getMethod(method).invoke(null);
-      else integration.getMethod(method, parameterType).invoke(null, argument);
-    } catch (ReflectiveOperationException e) {
-      throw new RuntimeException("Failed to initialise optional integration " + className, e);
-    }
-  }
-
-  private static boolean isMineFantasyLoaded() {
-    return Loader.isModLoaded("minefantasy2");
+    MineFantasyCompat.postInit();
+    ThaumcraftCompat.postInit();
   }
 
   public void spawnParticle(

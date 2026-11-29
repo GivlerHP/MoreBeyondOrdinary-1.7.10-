@@ -541,21 +541,21 @@ public final class ThaumcraftAspects {
             named("Button" + wood, a(Aspect.TREE, 1, Aspect.MECHANISM, 1));
             named("PressurePlate" + wood, a(Aspect.TREE, 1, Aspect.MECHANISM, 1));
         }
-        tag(ThaumcraftRegistry.FocusHealing, a(Aspect.CRYSTAL, 2, Aspect.MAGIC, 4, Aspect.HEAL, 4));
-        tag(ThaumcraftRegistry.FocusCleansing, a(Aspect.CRYSTAL, 2, Aspect.MAGIC, 4, Aspect.HEAL, 2, Aspect.ORDER, 2));
-        tag(ThaumcraftRegistry.FocusVisShard, a(Aspect.CRYSTAL, 4, Aspect.MAGIC, 4));
-        tag(ThaumcraftRegistry.FocusDarkMatter, a(Aspect.CRYSTAL, 2, Aspect.MAGIC, 4, Aspect.VOID, 3));
-        tag(ThaumcraftRegistry.FocusDarkLightning, a(Aspect.CRYSTAL, 2, Aspect.MAGIC, 4, Aspect.ENERGY, 3));
-        tag(ThaumcraftRegistry.StaffFire, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.FIRE, 3));
-        tag(ThaumcraftRegistry.StaffNature, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.PLANT, 3));
-        tag(ThaumcraftRegistry.StaffFrost, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.COLD, 3));
-        tag(ThaumcraftRegistry.StaffLantern, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.LIGHT, 3));
-        tag(ThaumcraftRegistry.StaffLight, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.LIGHT, 3));
-        tag(ThaumcraftRegistry.StaffChillSorrow, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.COLD, 3, Aspect.SOUL, 2));
-        tag(ThaumcraftRegistry.StaffNaturalMoon, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.PLANT, 3));
-        tag(ThaumcraftRegistry.StaffLightningDragon, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.ENERGY, 3, Aspect.BEAST, 2));
-        tag(ThaumcraftRegistry.StaffDarkMoon, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.DARKNESS, 3));
-        tag(ThaumcraftRegistry.StaffDemonic, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.FIRE, 3, Aspect.DARKNESS, 2));
+        tag(ThaumcraftCompat.FocusHealing, a(Aspect.CRYSTAL, 2, Aspect.MAGIC, 4, Aspect.HEAL, 4));
+        tag(ThaumcraftCompat.FocusCleansing, a(Aspect.CRYSTAL, 2, Aspect.MAGIC, 4, Aspect.HEAL, 2, Aspect.ORDER, 2));
+        tag(ThaumcraftCompat.FocusVisShard, a(Aspect.CRYSTAL, 4, Aspect.MAGIC, 4));
+        tag(ThaumcraftCompat.FocusDarkMatter, a(Aspect.CRYSTAL, 2, Aspect.MAGIC, 4, Aspect.VOID, 3));
+        tag(ThaumcraftCompat.FocusDarkLightning, a(Aspect.CRYSTAL, 2, Aspect.MAGIC, 4, Aspect.ENERGY, 3));
+        tag(ThaumcraftCompat.StaffFire, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.FIRE, 3));
+        tag(ThaumcraftCompat.StaffNature, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.PLANT, 3));
+        tag(ThaumcraftCompat.StaffFrost, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.COLD, 3));
+        tag(ThaumcraftCompat.StaffLantern, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.LIGHT, 3));
+        tag(ThaumcraftCompat.StaffLight, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.LIGHT, 3));
+        tag(ThaumcraftCompat.StaffChillSorrow, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.COLD, 3, Aspect.SOUL, 2));
+        tag(ThaumcraftCompat.StaffNaturalMoon, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.PLANT, 3));
+        tag(ThaumcraftCompat.StaffLightningDragon, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.ENERGY, 3, Aspect.BEAST, 2));
+        tag(ThaumcraftCompat.StaffDarkMoon, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.DARKNESS, 3));
+        tag(ThaumcraftCompat.StaffDemonic, a(Aspect.TREE, 3, Aspect.MAGIC, 4, Aspect.FIRE, 3, Aspect.DARKNESS, 2));
     }
     /** Normal creatures only: no NPCs, seats, projectiles, vehicles or temporary effects. */
     private static void registerEntityAspects() {

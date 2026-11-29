@@ -316,15 +316,10 @@ public class CreativeTabRegistry {
 
   @SuppressWarnings("rawtypes")
   private static void addOptionalThaumcraftFocusItems(List list) {
-    if (!cpw.mods.fml.common.Loader.isModLoaded("Thaumcraft")) return;
-    try {
-      Class<?> registry = Class.forName("ru.givler.mbo.integration.thaumcraft.ThaumcraftRegistry");
-      for (String name : new String[] {"FocusDarkLightning", "FocusVisShard", "FocusDarkMatter"}) {
-        addIfPresent(list, registry.getField(name).get(null));
-      }
-    } catch (ReflectiveOperationException e) {
-      throw new RuntimeException("Failed to populate optional Thaumcraft focuses", e);
-    }
+    if (!ru.givler.mbo.integration.thaumcraft.ThaumcraftCompat.isLoaded()) return;
+    addIfPresent(list, ru.givler.mbo.integration.thaumcraft.ThaumcraftCompat.FocusDarkLightning);
+    addIfPresent(list, ru.givler.mbo.integration.thaumcraft.ThaumcraftCompat.FocusVisShard);
+    addIfPresent(list, ru.givler.mbo.integration.thaumcraft.ThaumcraftCompat.FocusDarkMatter);
   }
 
   public static final CreativeTabs tabMBOitems =

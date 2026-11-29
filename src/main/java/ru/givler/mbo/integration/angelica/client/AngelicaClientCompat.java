@@ -4,13 +4,13 @@ import java.lang.reflect.Field;
 import ru.givler.mbo.integration.angelica.client.render.AngelicaTileEntityHooks;
 
 /** Keep MBO's existing render hooks; no Angelica classes are linked when it is absent. */
-public final class AngelicaClientRegistration {
+public final class AngelicaClientCompat {
   private static java.lang.reflect.Method shaderPackInUse;
   private static Object irisApi;
   private final ru.givler.mbo.client.render.ShaderPipelineChanges pipelineChanges=
       new ru.givler.mbo.client.render.ShaderPipelineChanges();
-  private AngelicaClientRegistration() {}
-  public static void register() {
+  private AngelicaClientCompat() {}
+  public static void init() {
     if(!cpw.mods.fml.common.Loader.isModLoaded("angelica"))return;
     try {
       Class<?> config=Class.forName("com.gtnewhorizons.angelica.config.AngelicaConfig");
@@ -41,7 +41,7 @@ public final class AngelicaClientRegistration {
       Class<?> api=Class.forName("net.irisshaders.iris.api.v0.IrisApi");
       irisApi=api.getMethod("getInstance").invoke(null);
       shaderPackInUse=api.getMethod("isShaderPackInUse");
-      AngelicaClientRegistration events=new AngelicaClientRegistration();
+      AngelicaClientCompat events=new AngelicaClientCompat();
       net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(events);
       cpw.mods.fml.common.FMLCommonHandler.instance().bus().register(events);
       ru.givler.mbo.client.render.WaterloggedBlockRenderer.enableAngelicaChunkWater();

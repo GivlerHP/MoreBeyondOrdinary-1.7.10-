@@ -12,7 +12,13 @@ import ru.givler.mbo.integration.thaumcraft.config.ThaumcraftConfig;
 
 import net.minecraftforge.common.config.Configuration;
 
-public class ThaumcraftRegistry {
+import cpw.mods.fml.common.FMLCommonHandler;
+import net.minecraftforge.common.MinecraftForge;
+import ru.givler.mbo.integration.thaumcraft.handler.DarkMoonCastQueue;
+import ru.givler.mbo.integration.thaumcraft.handler.MBOThaumDamageConverter;
+
+public final class ThaumcraftCompat {
+    private ThaumcraftCompat() {}
 
     public static WoodFamily greatwoodFamily, silverwoodFamily;
 
@@ -20,21 +26,41 @@ public class ThaumcraftRegistry {
     public static Item StaffFire, StaffNature, StaffFrost, StaffLantern, StaffLight, StaffChillSorrow, StaffNaturalMoon,
             StaffLightningDragon, StaffDarkMoon, StaffDemonic;
 
-    public static void preLoad(FMLPreInitializationEvent event){
-        if (Loader.isModLoaded("Thaumcraft")) {
+    public static boolean isLoaded() { return Loader.isModLoaded("Thaumcraft"); }
+
+    public static void preInit(FMLPreInitializationEvent event) {
+        if (isLoaded()) Loaded.preInit(event);
+    }
+
+    public static void registerHandlers() {
+        if (isLoaded()) Loaded.registerHandlers();
+    }
+
+    public static void init() {
+        if (isLoaded()) Loaded.registerContent();
+    }
+
+    public static void postInit() {
+        if (isLoaded()) ThaumcraftAspects.register();
+    }
+
+    private static final class Loaded {
+        static void preInit(FMLPreInitializationEvent event) {
             ThaumcraftConfig.config = new Configuration(event.getSuggestedConfigurationFile());
             ThaumcraftConfig.initConfig();
             TMFocusUpgrades.initFocusUpgrades();
         }
-    }
 
-    public static void init() {
-        cpw.mods.fml.common.registry.GameRegistry.addShapelessRecipe(
-            new net.minecraft.item.ItemStack(ru.givler.mbo.registry.DecorBlockRegistry.ModelSilverMirror),
-            new net.minecraft.item.ItemStack(ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror),
-            new net.minecraft.item.ItemStack(thaumcraft.common.config.ConfigBlocks.blockMirror, 1, 0));
+        static void registerHandlers() {
+            FMLCommonHandler.instance().bus().register(new DarkMoonCastQueue());
+            MinecraftForge.EVENT_BUS.register(new MBOThaumDamageConverter());
+        }
 
-        if (Loader.isModLoaded("Thaumcraft")) {
+        static void registerContent() {
+            GameRegistry.addShapelessRecipe(
+                new net.minecraft.item.ItemStack(ru.givler.mbo.registry.DecorBlockRegistry.ModelSilverMirror),
+                new net.minecraft.item.ItemStack(ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror),
+                new net.minecraft.item.ItemStack(thaumcraft.common.config.ConfigBlocks.blockMirror, 1, 0));
 
             greatwoodFamily = new WoodFamily("ThaumGreatwood",
                     thaumcraft.common.config.ConfigBlocks.blockWoodenDevice, 6,

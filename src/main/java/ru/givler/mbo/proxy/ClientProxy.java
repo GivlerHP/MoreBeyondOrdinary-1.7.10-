@@ -7,6 +7,10 @@ import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
+import ru.givler.mbo.integration.angelica.client.AngelicaClientCompat;
+import ru.givler.mbo.integration.biomesoplenty.BiomesOPlentyCompat;
+import ru.givler.mbo.integration.minefantasy2.client.MineFantasyClientCompat;
+import ru.givler.mbo.integration.thaumcraft.client.ThaumcraftClientCompat;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -15,7 +19,6 @@ import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.client.particle.EntityFX;
 import net.minecraft.client.renderer.entity.RenderArrow;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.settings.KeyBinding;
@@ -151,17 +154,9 @@ import ru.givler.mbo.entity.magic.EntitySpiritHorse;
 import ru.givler.mbo.entity.magic.EntityThunderbolt;
 import ru.givler.mbo.movingplatform.EntityMovingPlatform;
 import ru.givler.mbo.network.PacketManager;
+import ru.givler.mbo.particles.ParticleSpawner;
 import ru.givler.mbo.particles.EnumParticleType;
-import ru.givler.mbo.particles.ParticleBlizzard;
-import ru.givler.mbo.particles.ParticleCampfireSmoke;
-import ru.givler.mbo.particles.ParticleDarkMagic;
-import ru.givler.mbo.particles.ParticlePath;
 import ru.givler.mbo.particles.ParticleSettings;
-import ru.givler.mbo.particles.ParticleSparkle;
-import ru.givler.mbo.particles.ParticleSpell;
-import ru.givler.mbo.particles.ParticleTextured;
-import ru.givler.mbo.particles.ParticleTornado;
-import ru.givler.mbo.particles.ParticleWhiteMagic;
 import ru.givler.mbo.registry.BannerRegistry;
 import ru.givler.mbo.registry.BlockRegistry;
 import ru.givler.mbo.registry.ItemRegistry;
@@ -401,7 +396,7 @@ public class ClientProxy extends CommonProxy {
       MinecraftForge.EVENT_BUS.register(swimmingInput);
     FMLCommonHandler.instance().bus().register(new GamemodeSwitcherInputHandler());
     FMLCommonHandler.instance().bus().register(new BarrierVisibilityEvents());
-    ru.givler.mbo.integration.angelica.client.AngelicaClientRegistration.register();
+    AngelicaClientCompat.init();
     SmoothOpeningRenderer.configureIntegrations();
     SmoothOpeningRenderer smoothOpeningRenderer =
         new SmoothOpeningRenderer();
@@ -460,15 +455,7 @@ public class ClientProxy extends CommonProxy {
     int renderId = RenderingRegistry.getNextAvailableRenderId();
     RenderMetaFence renderer = new RenderMetaFence(renderId);
     BlockRegistry.FenceVanilla.setFenceRenderType(renderId);
-    if (Loader.isModLoaded("BiomesOPlenty")) {
-      try {
-        Class.forName("ru.givler.mbo.integration.biomesoplenty.BiomesOPlentyRegistry")
-            .getMethod("setFenceRenderType", int.class)
-            .invoke(null, renderId);
-      } catch (ReflectiveOperationException e) {
-        throw new RuntimeException("Failed to initialise optional Biomes O' Plenty renderer", e);
-      }
-    }
+    BiomesOPlentyCompat.setFenceRenderType(renderId);
     RenderingRegistry.registerBlockHandler(renderer);
   }
 
@@ -505,10 +492,7 @@ public class ClientProxy extends CommonProxy {
 
   @Override
   public void registerRenderers() {
-    if (Loader.isModLoaded("Thaumcraft")) {
-      invokeOptional(
-          "ru.givler.mbo.integration.thaumcraft.client.ThaumcraftClientRegistration", "register");
-    }
+    ThaumcraftClientCompat.registerRenderers();
     MinecraftForgeClient.registerItemRenderer(
         ItemRegistry.BrokenLongsword, new RenderWeapon(1.3F, -0.3F, -0.13F, 0.01F));
     MinecraftForgeClient.registerItemRenderer(
@@ -559,128 +543,27 @@ public class ClientProxy extends CommonProxy {
   }
 
   @Override
-  public void spawnParticle(
-      EnumParticleType type,
-      World world,
-      double x,
-      double y,
-      double z,
-      double motionX,
-      double motionY,
-      double motionZ) {
-    spawnParticle(type, world, x, y, z, motionX, motionY, motionZ,
-        ParticleSettings.defaults(type));
+  public void spawnParticle(EnumParticleType type, World world, double x, double y,
+      double z, double motionX, double motionY, double motionZ) {
+    ParticleSpawner.spawnParticle(type, world, x, y, z, motionX, motionY, motionZ);
   }
 
   @Override
   public void spawnParticle(
       EnumParticleType type, World world, double x, double y, double z,
       double motionX, double motionY, double motionZ, ParticleSettings settings) {
-    String vanilla = type.getVanillaName();
-    if (vanilla != null) {
-      world.spawnParticle(vanilla, x, y, z, motionX, motionY, motionZ);
-      return;
-    }
-    EntityFX particle = null;
-
-    switch (type) {
-      case SACRED:
-        particle = new ParticleWhiteMagic(world, x, y, z, motionX, motionY, motionZ,
-            settings.red, settings.green, settings.blue);
-        break;
-      case DARK_MAGIC:
-        particle = new ParticleDarkMagic(world, x, y, z, motionX, motionY, motionZ,
-            settings.red, settings.green, settings.blue);
-        break;
-      case ICE:
-        particle = atlas(world, x, y, z, motionX, motionY, motionZ, settings, "ice_particles.png", 4, 4, false);
-        break;
-      case SNOW:
-        particle = atlas(world, x, y, z, motionX, motionY, motionZ, settings, "snow_particles.png", 4, 4, false);
-        break;
-      case BLIZZARD:
-        particle = new ParticleBlizzard(world, x, y, z, settings);
-        break;
-      case SPARK:
-        particle = atlas(world, x, y, z, motionX, motionY, motionZ, settings, "lightning_particles.png", 4, 8, true);
-        break;
-      case SPARKLE:
-        particle = new ParticleSparkle(
-            world, x, y, z, motionX, motionY, motionZ, settings);
-        break;
-      case COPPER_WAX_ON:
-      case COPPER_WAX_OFF:
-      case COPPER_SCRAPE:
-        float red = type == EnumParticleType.COPPER_SCRAPE ? 0.47F : 1.0F;
-        float green = type == EnumParticleType.COPPER_WAX_ON ? 0.64F
-                : type == EnumParticleType.COPPER_SCRAPE ? 0.85F : 1.0F;
-        float blue = type == EnumParticleType.COPPER_WAX_ON ? 0.17F
-                : type == EnumParticleType.COPPER_SCRAPE ? 0.76F : 1.0F;
-        particle = new ParticleSparkle(world, x, y, z, motionX, motionY, motionZ,
-                30 + world.rand.nextInt(26), red, green, blue);
-        break;
-      case DUST:
-        particle = new ParticleSpell(world, x, y, z, motionX, motionY, motionZ, settings, 7);
-        break;
-      case MAGIC_FIRE:
-        particle = new ParticleSpell(world, x, y, z, motionX, motionY, motionZ, settings, 48);
-        break;
-      case LEAF:
-        particle = atlas(world, x, y, z, motionX, motionY, motionZ, settings, "leaf_particles.png", 4, 4, false);
-        break;
-      case PATH:
-        particle = new ParticlePath(world, x, y, z, motionX, motionY, motionZ, settings);
-        break;
-      default: break;
-    }
-
-    if (particle != null) {
-      if (particle instanceof ParticleWhiteMagic) {
-        ((ParticleWhiteMagic) particle).setBaseSpellTextureIndex(145);
-      } else if (particle instanceof ParticleDarkMagic) {
-        ((ParticleDarkMagic) particle).setBaseSpellTextureIndex(162);
-      }
-      Minecraft.getMinecraft().effectRenderer.addEffect(particle);
-    }
-  }
-
-  private static EntityFX atlas(World world, double x, double y, double z,
-      double motionX, double motionY, double motionZ, ParticleSettings settings,
-      String texture, int columns, int rows, boolean animated) {
-    return new ParticleTextured(world, x, y, z, motionX, motionY, motionZ,
-        settings, texture, columns, rows, animated);
+    ParticleSpawner.spawnParticle(type, world, x, y, z, motionX, motionY, motionZ, settings);
   }
 
   @Override
-  public void spawnSparkle(
-      World world,
-      double x,
-      double y,
-      double z,
-      double motionX,
-      double motionY,
-      double motionZ,
-      int maxAge,
-      float red,
-      float green,
-      float blue) {
-    Minecraft.getMinecraft().effectRenderer.addEffect(
-        new ParticleSparkle(
-            world, x, y, z, motionX, motionY, motionZ, maxAge, red, green, blue));
+  public void spawnSparkle(World world,double x, double y, double z, double motionX,
+      double motionY, double motionZ, int maxAge, float red, float green, float blue) {
+    ParticleSpawner.spawnSparkle(world, x, y, z, motionX, motionY, motionZ, maxAge, red, green, blue);
   }
 
   @Override
   public void spawnCampfireParticles(World world, int x, int y, int z, ItemStack[] food) {
-    if (world.rand.nextFloat() < .11F) {
-      int count = 2 + world.rand.nextInt(2);
-      for (int i = 0; i < count; i++)
-        Minecraft.getMinecraft().effectRenderer.addEffect(new ParticleCampfireSmoke(world, x, y, z));
-    }
-    double[][] smoke = {{.78125,.51,.1875},{.78125,.51,.78125},
-        {.21875,.51,.8125},{.1875,.51,.21875}};
-    for (int i = 0; i < 4; i++) if (food[i] != null && world.rand.nextFloat() < .2F)
-      world.spawnParticle("smoke", x + smoke[i][0], y + smoke[i][1], z + smoke[i][2],
-          0, .0005, 0);
+    ParticleSpawner.spawnCampfireParticles(world, x, y, z, food);
   }
 
   @Override
@@ -694,17 +577,14 @@ public class ClientProxy extends CommonProxy {
   public void spawnTornadoParticle(World world, double centreX, double y, double centreZ,
       double velocityX, double velocityZ, double radius, Block block,
       int metadata) {
-    Minecraft.getMinecraft().effectRenderer.addEffect(new ParticleTornado(world, 48,
-        centreX, centreZ, radius, y, velocityX, velocityZ, block, metadata));
+    ParticleSpawner.spawnTornadoParticle(world, centreX, y, centreZ, velocityX, velocityZ, radius, block, metadata);
   }
 
   @Override
   public void postInit(FMLPostInitializationEvent event) {
     super.postInit(event);
     ru.givler.mbo.integration.sereneseasons.SereneSeasonsWeather.init();
-    if (Loader.isModLoaded("minefantasy2")) {
-      ru.givler.mbo.integration.minefantasy2.client.KnowledgePageRegistryMBO.registerPages();
-    }
+    MineFantasyClientCompat.postInit();
     ru.givler.mbo.client.lighting.GardenLanternLight.register();
     ru.givler.mbo.client.render.light.PortableLights.register();
     ModernFontSupport.install();
