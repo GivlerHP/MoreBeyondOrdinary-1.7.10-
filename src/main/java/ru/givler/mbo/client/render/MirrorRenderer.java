@@ -36,8 +36,8 @@ public final class MirrorRenderer {
     private static final net.minecraft.util.ResourceLocation GLASS =
         new net.minecraft.util.ResourceLocation("mbo", "textures/models/decor/mirror.png");
     private MirrorRenderTarget reflection, detailTarget, distantTarget, portalTarget;
-    private final java.util.ArrayList<net.minecraft.entity.EntityLivingBase> entities =
-        new java.util.ArrayList<net.minecraft.entity.EntityLivingBase>();
+    private final java.util.ArrayList<net.minecraft.entity.Entity> entities =
+        new java.util.ArrayList<>();
     private final java.util.ArrayList<TileEntity> tileCandidates = new java.util.ArrayList<TileEntity>();
     private final FloatBuffer cameraMatrix = BufferUtils.createFloatBuffer(16);
     private final FloatBuffer projectionMatrix = BufferUtils.createFloatBuffer(16);
@@ -479,9 +479,9 @@ public final class MirrorRenderer {
         entities.clear();
         if (world.loadedEntityList != null) {
             for (Object value : world.loadedEntityList) {
-                if (value instanceof net.minecraft.entity.EntityLivingBase) {
-                    net.minecraft.entity.EntityLivingBase living = (net.minecraft.entity.EntityLivingBase)value;
-                    if (reflects(living, tile, clip, mx, mz)) entities.add(living);
+                if (value instanceof net.minecraft.entity.Entity) {
+                    net.minecraft.entity.Entity entity = (net.minecraft.entity.Entity)value;
+                    if (reflects(entity, tile, clip, mx, mz)) entities.add(entity);
                 }
             }
         }
@@ -490,7 +490,7 @@ public final class MirrorRenderer {
                 && reflects(mc.thePlayer, tile, clip, mx, mz)) entities.add(mc.thePlayer);
         if (entities.isEmpty()) return;
         entities.sort(java.util.Comparator.comparingDouble(entity ->
-            entity.getDistanceSq(mx, tile.yCoord + 1, mz)));
+            reflectionDistance(entity, mx, tile.yCoord + 1, mz)));
         RenderManager manager = RenderManager.instance;
         float yaw = manager.playerViewY, pitch = manager.playerViewX;
         double savedX = manager.viewerPosX, savedY = manager.viewerPosY, savedZ = manager.viewerPosZ;
@@ -506,7 +506,7 @@ public final class MirrorRenderer {
             RenderManager.debugBoundingBox = false;
             RenderHelper.enableStandardItemLighting();
             for (int i=0; i<Math.min(MAX_ENTITIES, entities.size()); i++) {
-                net.minecraft.entity.EntityLivingBase entity = entities.get(i);
+                net.minecraft.entity.Entity entity = entities.get(i);
                 double px = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * tick;
                 double py = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * tick;
                 double pz = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * tick;
@@ -526,13 +526,26 @@ public final class MirrorRenderer {
         }
     }
 
-    private static boolean reflects(net.minecraft.entity.EntityLivingBase entity, TileEntity tile,
+    private static boolean reflects(net.minecraft.entity.Entity entity, TileEntity tile,
                                     ClippingHelper clip, double mx, double mz) {
-        boolean kind = ru.givler.mbo.mirror.MirrorActors.isVisibleKind(entity);
-        if (!kind || entity.isDead || entity.isInvisible()
-                || entity.getDistanceSq(mx, tile.yCoord + 1, mz) > FAR * FAR) return false;
-        net.minecraft.util.AxisAlignedBB box = entity.boundingBox;
+        if (!ru.givler.mbo.mirror.MirrorActors.supportsLocalReflection(entity)
+                || entity.isDead || entity.isInvisible()
+                || reflectionDistance(entity, mx, tile.yCoord + 1, mz) > FAR * FAR) return false;
+        net.minecraft.util.AxisAlignedBB box = entity instanceof ru.givler.mbo.movingplatform.EntityMovingPlatform
+            ? ((ru.givler.mbo.movingplatform.EntityMovingPlatform) entity).getPlatformRenderBounds()
+            : entity.boundingBox;
         return box != null && clip.isBoxInFrustum(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
+    }
+
+    private static double reflectionDistance(net.minecraft.entity.Entity entity, double x, double y, double z) {
+        if (!(entity instanceof ru.givler.mbo.movingplatform.EntityMovingPlatform))
+            return entity.getDistanceSq(x, y, z);
+        net.minecraft.util.AxisAlignedBB box =
+            ((ru.givler.mbo.movingplatform.EntityMovingPlatform) entity).getPlatformRenderBounds();
+        double dx = Math.max(0, Math.max(box.minX - x, x - box.maxX));
+        double dy = Math.max(0, Math.max(box.minY - y, y - box.maxY));
+        double dz = Math.max(0, Math.max(box.minZ - z, z - box.maxZ));
+        return dx * dx + dy * dy + dz * dz;
     }
 
     private void draw(TileEntity tile, double cx, double cy, double cz) {
