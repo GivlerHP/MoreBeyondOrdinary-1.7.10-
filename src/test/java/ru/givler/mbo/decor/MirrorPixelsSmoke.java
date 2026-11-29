@@ -46,7 +46,7 @@ public final class MirrorPixelsSmoke {
         @Override public boolean isOpaqueCube(){return false;}
     }
     static final class Scene extends WorldClient {
-        Block cube,air,special;boolean fireFloor;int bx,bz,calls,facing,removals;
+        Block cube,air,special;boolean fireFloor;int bx,by,bz,calls,facing,removals;
         java.util.Map<Long,net.minecraft.world.chunk.Chunk> chunks;
         net.minecraft.world.chunk.IChunkProvider provider;
         static long chunkKey(int x,int z){return ((long)x<<32)^(z&0xffffffffL);}
@@ -59,7 +59,7 @@ public final class MirrorPixelsSmoke {
             chunk.chunkTileEntityMap.put(new net.minecraft.world.ChunkPosition(tile.xCoord&15,tile.yCoord,tile.zCoord&15),tile);
         }
         Scene(){super(null,null,0,EnumDifficulty.NORMAL,null);}
-        @Override public Block getBlock(int x,int y,int z){if(special!=null && x==0 && y==64 && z==2)return special;if(fireFloor && x==0 && y==63 && z==2)return cube;if(x==0 && (y==64 || y==65) && z==0)return ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror;if(x==bx && y==64 && z==bz){calls++;return cube;}return air;}
+        @Override public Block getBlock(int x,int y,int z){if(special!=null && x==0 && y==64 && z==2)return special;if(fireFloor && x==0 && y==63 && z==2)return cube;if(x==0 && (y==64 || y==65) && z==0)return ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror;if(x==bx && y==by && z==bz){calls++;return cube;}return air;}
         @Override public int getBlockMetadata(int x,int y,int z){return y==65?facing|4:facing;}
         @Override public boolean setBlockToAir(int x,int y,int z){removals++;return true;}
         @Override public boolean blockExists(int x,int y,int z){return true;}
@@ -159,7 +159,7 @@ public final class MirrorPixelsSmoke {
             String n=m.getName();if(n.equals("getMaxU")||n.equals("getMaxV"))return 1F;
             if(n.startsWith("getInterpolated"))return ((Double)a[0]).floatValue()/16;
             if(m.getReturnType()==float.class)return 0F;if(m.getReturnType()==int.class)return 16;return "test";
-        });scene.cube=cube;scene.air=new Air();
+        });scene.cube=cube;scene.air=new Air();scene.by=64;
         MirrorRenderTarget target=new MirrorRenderTarget(),output=new MirrorRenderTarget();
         MirrorRenderer renderer=new MirrorRenderer();field=MirrorRenderer.class.getDeclaredField("reflection");field.setAccessible(true);field.set(renderer,target);
         field=MirrorRenderer.class.getDeclaredField("detailTarget");field.setAccessible(true);field.set(renderer,target);
@@ -240,6 +240,25 @@ public final class MirrorPixelsSmoke {
             check(GL11.glGetInteger(35725)==program,"TESR reflection lost shader");
             check(GL11.glGetError()==GL11.GL_NO_ERROR,"GL error, facing="+f);
         }
+        Field deepProviderField = World.class.getDeclaredField("provider");
+        deepProviderField.setAccessible(true);
+        WorldProvider originalProvider = (WorldProvider) deepProviderField.get(scene);
+        WorldProvider deepProvider = new WorldProviderSurface();
+        deepProvider.dimensionId = 77;
+        deepProviderField.set(scene,deepProvider);
+        ru.givler.mbo.lighting.ColoredLightApi.registerMinimumY(77, -64);
+        tile.facing=0;tile.yCoord=-32;scene.by=-32;scene.bx=0;scene.bz=3;
+        output.begin();
+        capture.invoke(renderer,mc,tile,.5,-31.5,2.5,0F);
+        OpenGlHelper.func_153171_g(36160,target.framebuffer);
+        GL11.glReadBuffer(36064);
+        int[] deepPixel=pixel(48,48);
+        check(deepPixel[0]>80 && deepPixel[1]<20 && deepPixel[2]<20,
+            "Below-zero block missing from mirror capture: "+java.util.Arrays.toString(deepPixel));
+        check(ru.givler.mbo.mirror.SilverMirrorBlocks.minY(scene,-60)==-64,
+            "Streamed view must start at the deep floor");
+        tile.yCoord=64;scene.by=64;
+        deepProviderField.set(scene,originalProvider);
         // The same capture must invoke renderers for an animal and another player, but not animals behind the glass.
         tile.facing=scene.facing=0;scene.bx=0;scene.bz=3;
         net.minecraft.client.renderer.entity.RenderManager manager=net.minecraft.client.renderer.entity.RenderManager.instance;

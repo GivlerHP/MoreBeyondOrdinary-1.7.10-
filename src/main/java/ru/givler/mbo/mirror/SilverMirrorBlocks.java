@@ -16,7 +16,9 @@ public final class SilverMirrorBlocks {
 
     private SilverMirrorBlocks() {}
 
-    public static int minY(int exitY) { return Math.max(0,exitY-10); }
+    public static int minY(World world,int exitY) {
+        return Math.max(ru.givler.mbo.lighting.ColoredLightApi.minimumY(world),exitY-10);
+    }
     public static int maxY(int exitY) { return Math.min(255,exitY+11); }
 
     static int index(int dx,int dy,int dz) {
@@ -32,7 +34,7 @@ public final class SilverMirrorBlocks {
 
     public static void apply(World world,int exitX,int exitY,int exitZ,int index,int state) {
         if (index<0 || index>=SIZE) return;
-        int y=minY(exitY)+index%HEIGHT;
+        int y=minY(world,exitY)+index%HEIGHT;
         if (y>maxY(exitY)) return;
         int x=exitX-RADIUS+(index/HEIGHT)/WIDTH;
         int z=exitZ-RADIUS+(index/HEIGHT)%WIDTH;
@@ -40,6 +42,13 @@ public final class SilverMirrorBlocks {
         if (block==null) block=Blocks.air;
         Chunk chunk=world.getChunkFromChunkCoords(x>>4,z>>4);
         boolean sky=!world.provider.hasNoSky;
+        if (y < 0) {
+            // CaveAbyss routes the chunk methods to its deep section storage.
+            chunk.func_150807_a(x&15,y,z&15,block,state>>>12&15);
+            chunk.setLightValue(EnumSkyBlock.Block,x&15,y,z&15,state>>>16&15);
+            if (sky) chunk.setLightValue(EnumSkyBlock.Sky,x&15,y,z&15,state>>>20&15);
+            return;
+        }
         ExtendedBlockStorage[] sections=chunk.getBlockStorageArray();
         ExtendedBlockStorage section=sections[y>>4];
         if (section==null) {

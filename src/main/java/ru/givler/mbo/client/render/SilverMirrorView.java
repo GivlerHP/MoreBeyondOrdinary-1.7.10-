@@ -60,10 +60,7 @@ public final class SilverMirrorView {
         long now=System.nanoTime();
         if (!packet.initial) {
             if (snapshot==null || snapshot.streamId!=packet.streamId || !matches((TileSilverMirror)source,snapshot)) return;
-            for (int i=0;i<packet.changes.size();i+=2) {
-                SilverMirrorBlocks.apply(scene,packet.exitX,packet.exitY,packet.exitZ,
-                    packet.changes.get(i),packet.changes.get(i+1));
-            }
+            applyBlockChanges(scene,packet);
             snapshot.facing=packet.facing;
             scene.updateDecor(packet);
             scene.updateActors(packet,now);
@@ -85,9 +82,17 @@ public final class SilverMirrorView {
             Chunk chunk=next.getChunkProvider().loadChunk(data.func_149273_e(),data.func_149271_f());
             chunk.fillChunk(data.func_149272_d(),data.func_149276_g(),data.func_149270_h(),data.func_149274_i());
         }
+        applyBlockChanges(next,packet);
         next.updateDecor(packet);
         next.updateActors(packet,System.nanoTime());
         return next;
+    }
+
+    private static void applyBlockChanges(SceneWorld world, PacketSilverMirrorScene packet) {
+        for (int i=0;i<packet.changes.size();i+=2) {
+            SilverMirrorBlocks.apply(world,packet.exitX,packet.exitY,packet.exitZ,
+                packet.changes.get(i),packet.changes.get(i+1));
+        }
     }
 
     static boolean isRemoteScene(TileEntity tile) {

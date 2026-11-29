@@ -65,8 +65,9 @@ public final class SilverMirrorStreaming {
     }
 
     private void open(EntityPlayerMP player, int dimension, int x, int y, int z, long streamId) {
-        if (player == null || player.isDead || player.dimension != dimension || y < 0 || y > 255) return;
+        if (player == null || player.isDead || player.dimension != dimension || y > 255) return;
         WorldServer world = player.getServerForPlayer();
+        if (y < ru.givler.mbo.lighting.ColoredLightApi.minimumY(world)) return;
         EntityLivingBase viewer = viewerNear(player,world,x,y,z);
         if (viewer == null) return;
         if (!world.blockExists(x,y,z)) return;
@@ -118,7 +119,7 @@ public final class SilverMirrorStreaming {
             lease.exit=exit;
             if (newLease || streamId != lease.streamId) {
                 int sections = 0;
-                for (int section=SilverMirrorBlocks.minY(exit.yCoord)>>4;
+                for (int section=Math.max(0,SilverMirrorBlocks.minY(world,exit.yCoord)>>4);
                         section<=SilverMirrorBlocks.maxY(exit.yCoord)>>4; section++)
                     sections |= 1<<section;
                 PacketSilverMirrorScene scene = packet(lease,true);
@@ -126,7 +127,7 @@ public final class SilverMirrorStreaming {
                     if (newLease && (cx!=link[0]>>4 || cz!=link[2]>>4)) load(lease,cx,cz);
                     scene.addChunk(new S21PacketChunkData(world.getChunkFromChunkCoords(cx,cz),true,sections));
                 }
-                readBlocks(lease,null);
+                readBlocks(lease,scene);
                 readDecor(lease,scene,true);
                 PacketManager.INSTANCE.sendTo(scene,player);
             }
@@ -156,7 +157,7 @@ public final class SilverMirrorStreaming {
 
     private static void readBlocks(Lease lease,PacketSilverMirrorScene changes) {
         TileSilverMirror exit=lease.exit;
-        int minY=SilverMirrorBlocks.minY(exit.yCoord), maxY=SilverMirrorBlocks.maxY(exit.yCoord);
+        int minY=SilverMirrorBlocks.minY(lease.world,exit.yCoord), maxY=SilverMirrorBlocks.maxY(exit.yCoord);
         boolean sky=!lease.world.provider.hasNoSky;
         for (int dx=-RADIUS;dx<=RADIUS;dx++) for (int dz=-RADIUS;dz<=RADIUS;dz++) {
             int x=exit.xCoord+dx,z=exit.zCoord+dz;
@@ -164,7 +165,7 @@ public final class SilverMirrorStreaming {
             for (int y=minY;y<=maxY;y++) {
                 int index=SilverMirrorBlocks.index(dx,y-minY,dz);
                 int state=SilverMirrorBlocks.state(chunk,x&15,y,z&15,sky);
-                if (changes!=null && state!=lease.blocks[index]) changes.addChange(index,state);
+                if (changes.initial ? y < 0 : state!=lease.blocks[index]) changes.addChange(index,state);
                 lease.blocks[index]=state;
             }
         }
@@ -179,7 +180,7 @@ public final class SilverMirrorStreaming {
                     TileEntity tile=(TileEntity)value;
                     if (tile.isInvalid() || Math.abs(tile.xCoord-exit.xCoord)>RADIUS
                             || Math.abs(tile.zCoord-exit.zCoord)>RADIUS
-                            || tile.yCoord<SilverMirrorBlocks.minY(exit.yCoord)
+                            || tile.yCoord<SilverMirrorBlocks.minY(lease.world,exit.yCoord)
                             || tile.yCoord>SilverMirrorBlocks.maxY(exit.yCoord)) continue;
                     net.minecraft.nbt.NBTTagCompound tag=new net.minecraft.nbt.NBTTagCompound();
                     if (tile.getClass()==ru.givler.mbo.tileentity.ModelTileBase.class) {

@@ -375,7 +375,8 @@ public final class MirrorRenderer {
     private net.minecraft.client.renderer.RenderBlocks captureBlocks;
 
     private void collectBlocks(net.minecraft.world.World world, TileEntity mirror, ClippingHelper clip) {
-        int minY = Math.max(0,mirror.yCoord-RANGE), maxY = Math.min(255,mirror.yCoord+RANGE);
+        int minY = Math.max(ru.givler.mbo.lighting.ColoredLightApi.minimumY(world), mirror.yCoord-RANGE);
+        int maxY = Math.min(255,mirror.yCoord+RANGE);
         for(int dx=-FAR;dx<=FAR;dx++) {
             int x=mirror.xCoord+dx;
             for(int dz=-FAR;dz<=FAR;dz++) {
@@ -390,7 +391,7 @@ public final class MirrorRenderer {
                             || block instanceof ru.givler.mbo.block.BlockDecorModel
                             || block.isAir(world,x,y,z) || block.getRenderType()<0)continue;
                     visibleBlocks[visibleBlockCount]=block;
-                    visiblePositions[visibleBlockCount++]=(dx+FAR)<<13 | (dz+FAR)<<8 | y;
+                    visiblePositions[visibleBlockCount++]=(dx+FAR)<<13 | (dz+FAR)<<8 | (y-mirror.yCoord+RANGE);
                 }
             }
         }
@@ -416,7 +417,7 @@ public final class MirrorRenderer {
                 if (!block.canRenderInPass(pass)) continue;
                 int packed=visiblePositions[i];
                 int x=mirror.xCoord+(packed>>>13)-FAR;
-                int y=packed&255;
+                int y=mirror.yCoord-RANGE+(packed&255);
                 int z=mirror.zCoord+(packed>>>8&31)-FAR;
                 captureBlocks.renderBlockByRenderType(block,x,y,z);
             }

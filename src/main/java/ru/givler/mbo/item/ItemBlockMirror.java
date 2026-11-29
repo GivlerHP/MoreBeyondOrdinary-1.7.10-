@@ -11,12 +11,31 @@ import ru.givler.mbo.tileentity.TileSilverMirror;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import ru.givler.mbo.block.BlockMirror;
+import ru.givler.mbo.lighting.ColoredLightApi;
 
 public final class ItemBlockMirror extends ItemBlock {
     public ItemBlockMirror(Block block) { super(block); }
+    @Override public boolean func_150936_a(World world, int x, int y, int z, int side,
+                                            EntityPlayer player, ItemStack stack) {
+        if (side < 0 || side > 5 || stack.stackSize == 0) return false;
+        if (((BlockMirror)field_150939_a).isSilver() && world.getBlock(x,y,z) == field_150939_a) {
+            int bottom = y - ((world.getBlockMetadata(x,y,z) & 4) != 0 ? 1 : 0);
+            return player.canPlayerEdit(x,bottom,z,side,stack);
+        }
+        ForgeDirection normal = ForgeDirection.getOrientation(side);
+        return canPlacePair(world, player, stack, x + normal.offsetX, y + normal.offsetY, z + normal.offsetZ, side);
+    }
+
+    private static boolean canPlacePair(World world, EntityPlayer player, ItemStack stack,
+                                        int x, int y, int z, int side) {
+        return y >= ColoredLightApi.minimumY(world) && y < 255
+            && player.canPlayerEdit(x,y,z,side,stack) && player.canPlayerEdit(x,y+1,z,side,stack)
+            && world.isAirBlock(x,y,z) && world.isAirBlock(x,y+1,z);
+    }
+
     @Override public boolean onItemUse(ItemStack stack,EntityPlayer player,World world,int x,int y,int z,
                                        int side,float hitX,float hitY,float hitZ) {
-        if(stack.stackSize==0)return false;
+        if(stack.stackSize==0 || side<0 || side>5)return false;
         BlockMirror mirror=(BlockMirror)field_150939_a;
         if (mirror.isSilver() && world.getBlock(x,y,z) == mirror) {
             int bottom = y - ((world.getBlockMetadata(x,y,z) & 4) != 0 ? 1 : 0);
@@ -27,9 +46,7 @@ public final class ItemBlockMirror extends ItemBlock {
         ForgeDirection normal=ForgeDirection.getOrientation(side);
         x+=normal.offsetX;y+=normal.offsetY;z+=normal.offsetZ;
         int facing=side<2?(((net.minecraft.util.MathHelper.floor_double(player.rotationYaw*4F/360F+.5)&3)+2)&3):side==3?0:side==4?1:side==2?2:3;
-        if(y<0 || y>=255 || !player.canPlayerEdit(x,y,z,side,stack)
-            || !player.canPlayerEdit(x,y+1,z,side,stack)
-            || !world.isAirBlock(x,y,z) || !world.isAirBlock(x,y+1,z))return false;
+        if (!canPlacePair(world,player,stack,x,y,z,side)) return false;
         if(world.isRemote)return true;
         TileSilverMirror destination = null;
         if (mirror.isSilver() && stack.hasTagCompound() && stack.getTagCompound().hasKey("SilverMirrorSource")) {
