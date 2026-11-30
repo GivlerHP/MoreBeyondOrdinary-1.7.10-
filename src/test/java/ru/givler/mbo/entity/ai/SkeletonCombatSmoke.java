@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import minefantasy.mf2.item.archery.ItemBowMF;
+import minefantasy.mf2.item.weapon.ItemSwordMF;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.model.ModelBiped;
@@ -52,8 +53,8 @@ public final class SkeletonCombatSmoke {
     verifyAsm();
     Field unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
     unsafeField.setAccessible(true);
-    TestWorld world =
-        (TestWorld) ((Unsafe) unsafeField.get(null)).allocateInstance(TestWorld.class);
+    Unsafe unsafe = (Unsafe) unsafeField.get(null);
+    TestWorld world = (TestWorld) unsafe.allocateInstance(TestWorld.class);
     world.isRemote = true;
     world.difficultySetting = EnumDifficulty.NORMAL;
     world.rand = new Random(1);
@@ -102,18 +103,51 @@ public final class SkeletonCombatSmoke {
     skeleton.shots = 0;
     tick(skeleton, bow, 61);
     if (skeleton.shots != 2) throw new AssertionError("Hard shot interval must be forty ticks");
-    skeleton.held = new ItemStack(new Item());
+    // MF2 registers the sword in its constructor, which requires a running FML loader.
+    skeleton.held = new ItemStack((ItemSwordMF) unsafe.allocateInstance(ItemSwordMF.class));
     if (bow.shouldExecute() || bow.continueExecuting())
       throw new AssertionError("Switching to a melee weapon must stop the bow goal");
     bow.resetTask();
-    target.setPosition(0, 0, 1);
     EntityAISkeletonMeleeAttack melee =
         new EntityAISkeletonMeleeAttack(skeleton, EntityLivingBase.class, 1.2D, false);
+    skeleton.navigation.meleePathAttempts = 0;
+    skeleton.navigation.meleePathTarget = null;
+    skeleton.navigation.pathAvailable = false;
     if (!melee.shouldExecute())
-      throw new AssertionError("Melee revenge must allow non-player targets");
+      throw new AssertionError("A visible distant target must start melee pursuit");
     melee.startExecuting();
-    for (int i = 0; i < 40; i++) melee.updateTask();
+    melee.updateTask();
+    if (skeleton.navigation.meleePathAttempts != 1 || skeleton.hits != 0)
+      throw new AssertionError("Melee must request a route to a distant target");
+    for (int i = 0; i < 10; i++) {
+      if (!melee.continueExecuting())
+        throw new AssertionError("A failed route must not end pursuit of a visible target");
+      melee.updateTask();
+    }
+    if (skeleton.navigation.meleePathAttempts < 2)
+      throw new AssertionError("Melee must retry a failed route");
+    skeleton.navigation.pathAvailable = true;
+    for (int i = 0; i < 10; i++) melee.updateTask();
+    if (skeleton.navigation.meleePathTarget != target)
+      throw new AssertionError("The retried route must lead to the melee target");
+    target.setPosition(0, 0, 1);
+    skeleton.navigation.pathAvailable = false;
+    if (!melee.shouldExecute())
+      throw new AssertionError("A visible melee target in reach must not require a path");
+    melee.startExecuting();
+    for (int i = 0; i < 40; i++) {
+      if (!melee.continueExecuting())
+        throw new AssertionError("Melee must continue in reach after the path ends");
+      melee.updateTask();
+    }
     if (skeleton.hits != 2) throw new AssertionError("Melee must preserve vanilla hit cooldown");
+    skeleton.visible = false;
+    skeleton.getEntitySenses().clearSensingCache();
+    if (melee.continueExecuting())
+      throw new AssertionError("An obstructed target without a path must stop the melee goal");
+    skeleton.visible = true;
+    skeleton.getEntitySenses().clearSensingCache();
+    skeleton.navigation.pathAvailable = true;
     skeleton.held = new ItemStack(new ItemBow() {});
     if (melee.shouldExecute() || !bow.shouldExecute())
       throw new AssertionError("Modded bow subclasses must switch to ranged combat");
@@ -362,13 +396,19 @@ public final class SkeletonCombatSmoke {
   }
 
   public static final class TestNavigator extends PathNavigate {
+    boolean pathAvailable = true;
+    int meleePathAttempts;
+    Entity meleePathTarget;
+
     public TestNavigator(EntitySkeleton entity, World world) {
       super(entity, world);
     }
 
     @Override
     public boolean tryMoveToEntityLiving(Entity target, double speed) {
-      return true;
+      meleePathAttempts++;
+      if (pathAvailable) meleePathTarget = target;
+      return pathAvailable;
     }
 
     @Override
@@ -378,6 +418,7 @@ public final class SkeletonCombatSmoke {
 
     @Override
     public PathEntity getPathToEntityLiving(Entity target) {
+      if (!pathAvailable) return null;
       return new PathEntity(new PathPoint[] {new PathPoint(0, 0, 0), new PathPoint(0, 0, 1)});
     }
 
@@ -391,7 +432,7 @@ public final class SkeletonCombatSmoke {
 
     @Override
     public boolean noPath() {
-      return false;
+      return !pathAvailable;
     }
   }
 
