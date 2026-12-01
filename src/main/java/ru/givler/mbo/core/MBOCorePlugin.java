@@ -23,6 +23,7 @@ public class MBOCorePlugin implements IFMLLoadingPlugin {
       "ru.givler.mbo.integration.angelica.core.AngelicaWaterloggingTransformer",
       "ru.givler.mbo.core.NaturalTextureTransformer",
       "ru.givler.mbo.core.KeyBindingListTransformer",
+      "ru.givler.mbo.core.DebugOverlayTransformer",
       "ru.givler.mbo.core.TickRateTransformer",
       "ru.givler.mbo.core.DecorSleepTransformer",
       "ru.givler.mbo.core.DecorSleepRenderTransformer",

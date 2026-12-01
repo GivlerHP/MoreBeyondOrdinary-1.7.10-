@@ -2918,3 +2918,14 @@ mbo.graphics.value.LOW=Низкая
 mbo.graphics.value.MEDIUM=Средняя
 mbo.graphics.value.HIGH=Высокая
 mbo.graphics.value.EXTREME=Экстремальная
+
+mbo.debug.fps=%s FPS | Графика: %s
+mbo.debug.position=XYZ: %s / %s / %s | %s
+mbo.debug.biome=Биом: %s
+mbo.debug.distance=Дальность: %s чанков
+mbo.debug.south=Юг
+mbo.debug.west=Запад
+mbo.debug.north=Север
+mbo.debug.east=Восток
+mbo.debug.denied=Для подробного F3 нужно разрешение на читы на этом сервере.
+mbo.debug.timeout=Сервер не подтвердил разрешение на подробный F3.

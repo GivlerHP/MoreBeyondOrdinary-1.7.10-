@@ -68,8 +68,13 @@ public class PacketManager {
   private static final int WARDROBE_OPEN_PACKET_ID = 122;
   private static final int WARDROBE_VISUAL_PACKET_ID = 123;
   private static final int DOLL_POSE_PACKET_ID = 124;
+  private static final int DEBUG_PERMISSION_REQUEST_ID = 125;
+  private static final int DEBUG_PERMISSION_REPLY_ID = 126;
 
   public static void registerCommonPackets() {
+    INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketDebugPermission.ServerHandler.class,
+        ru.givler.mbo.network.packet.PacketDebugPermission.Request.class,
+        DEBUG_PERMISSION_REQUEST_ID, Side.SERVER);
     INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketDollPose.Handler.class,
         ru.givler.mbo.network.packet.PacketDollPose.class, DOLL_POSE_PACKET_ID, Side.SERVER);
     INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketWardrobe.OpenHandler.class,
@@ -172,6 +177,8 @@ public class PacketManager {
   }
 
   public static void registerClientPackets() {
+    INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketDebugPermission.ClientHandler.class,
+        ru.givler.mbo.network.packet.PacketDebugPermission.class, DEBUG_PERMISSION_REPLY_ID, Side.CLIENT);
     INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketWardrobe.ClientHandler.class,
         ru.givler.mbo.network.packet.PacketWardrobe.class, WARDROBE_VISUAL_PACKET_ID, Side.CLIENT);
     INSTANCE.registerMessage(PacketElderGuardianCurse.Handler.class, PacketElderGuardianCurse.class, nextID++, Side.CLIENT);
@@ -285,6 +292,7 @@ public class PacketManager {
       FMLIndexedMessageToMessageCodec codec =
           (FMLIndexedMessageToMessageCodec) PACKET_CODEC_FIELD.get(INSTANCE);
       for (Class message : messages) codec.addDiscriminator(nextID++, message);
+      codec.addDiscriminator(DEBUG_PERMISSION_REPLY_ID, ru.givler.mbo.network.packet.PacketDebugPermission.class);
       codec.addDiscriminator(WARDROBE_VISUAL_PACKET_ID, ru.givler.mbo.network.packet.PacketWardrobe.class);
     } catch (IllegalAccessException exception) {
       throw new RuntimeException("Could not access the MBO packet codec", exception);

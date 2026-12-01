@@ -395,6 +395,8 @@ public class ClientProxy extends CommonProxy {
       FMLCommonHandler.instance().bus().register(swimmingInput);
       MinecraftForge.EVENT_BUS.register(swimmingInput);
     FMLCommonHandler.instance().bus().register(new GamemodeSwitcherInputHandler());
+    FMLCommonHandler.instance().bus().register(ru.givler.mbo.client.handler.AriamisDebugOverlay.INSTANCE);
+    MinecraftForge.EVENT_BUS.register(ru.givler.mbo.client.handler.AriamisDebugOverlay.INSTANCE);
     FMLCommonHandler.instance().bus().register(new BarrierVisibilityEvents());
     AngelicaClientCompat.init();
     SmoothOpeningRenderer.configureIntegrations();

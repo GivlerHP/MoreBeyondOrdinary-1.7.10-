@@ -2292,3 +2292,14 @@ mbo.graphics.value.LOW=Low
 mbo.graphics.value.MEDIUM=Medium
 mbo.graphics.value.HIGH=High
 mbo.graphics.value.EXTREME=Extreme
+
+mbo.debug.fps=%s FPS | Graphics: %s
+mbo.debug.position=XYZ: %s / %s / %s | %s
+mbo.debug.biome=Biome: %s
+mbo.debug.distance=Render distance: %s chunks
+mbo.debug.south=South
+mbo.debug.west=West
+mbo.debug.north=North
+mbo.debug.east=East
+mbo.debug.denied=Advanced F3 requires cheat permissions on this server.
+mbo.debug.timeout=The server did not confirm permission for advanced F3.
