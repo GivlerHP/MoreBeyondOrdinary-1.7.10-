@@ -31,6 +31,12 @@ public final class ColoredLightConfig {
     catch (IOException | RuntimeException e) { System.err.println("[MBO] Keeping previous light settings: "+e); }
   }
   public static void saveUserOptions() {
+    saveUserOptions(false);
+  }
+  public static void saveGraphicsPresetOptions() {
+    saveUserOptions(true);
+  }
+  private static void saveUserOptions(boolean includePresetLimits) {
     if (directory == null) return;
     try {
       JsonObject root = readOrCreate(), light = category(root,"lighting");
@@ -39,6 +45,10 @@ public final class ColoredLightConfig {
       light.addProperty("entityRenderPass",entityRenderPass);
       light.addProperty("updateSpeed",updateSpeed);
       JsonObject dynamic = category(root,"dynamic");dynamic.addProperty("enabled",dynamicLights);
+      if (includePresetLimits) {
+        light.addProperty("radius", radius);
+        dynamic.addProperty("maxSources", dynamicLimit);
+      }
       root.add("lighting",light);root.add("dynamic",dynamic); write(root);
     } catch (IOException | RuntimeException e) { System.err.println("[MBO] Could not save light settings: "+e); }
   }

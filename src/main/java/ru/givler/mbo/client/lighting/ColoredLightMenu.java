@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import org.lwjgl.opengl.GL11;
 import ru.givler.mbo.config.ColoredLightConfig;
+import ru.givler.mbo.client.settings.GraphicsPresetDropdown;
 
 /** Forge GUI events work with both the vanilla and E7 video settings screen. */
 public final class ColoredLightMenu {
@@ -20,11 +21,25 @@ public final class ColoredLightMenu {
     int x = Math.min(event.gui.width - 24,event.gui.width / 2 + 160);
     int y = event.gui.width < 360 ? 6 : Math.max(28,event.gui.height / 6 - 10);
     event.buttonList.add(new TorchButton(x,y));
+    event.buttonList.add(new GuiButton(29472, 5, 5, 190, 20, graphicsLabel()));
   }
   @SubscribeEvent public void click(GuiScreenEvent.ActionPerformedEvent.Pre event) {
+    if (event.gui instanceof GuiVideoSettings && event.button.id == 29472) {
+      event.setCanceled(true);
+      GraphicsPresetDropdown.open(event.gui, () -> Minecraft.getMinecraft().displayGuiScreen(event.gui),
+          event.button.xPosition, event.button.yPosition + 21);
+      return;
+    }
     if (!(event.button instanceof TorchButton)) return;
     event.setCanceled(true);
     Minecraft.getMinecraft().displayGuiScreen(new Options(event.gui));
+  }
+  @SubscribeEvent public void draw(GuiScreenEvent.DrawScreenEvent.Post event) {
+    GraphicsPresetDropdown.draw(event.gui, event.mouseX, event.mouseY);
+  }
+  private static String graphicsLabel() {
+    return I18n.format("mbo.graphics.title") + ": "
+        + GraphicsPresetDropdown.label(GraphicsPresetDropdown.current()) + "  v";
   }
   public static final class TorchButton extends GuiButton {
     private final RenderItem renderer = new RenderItem();

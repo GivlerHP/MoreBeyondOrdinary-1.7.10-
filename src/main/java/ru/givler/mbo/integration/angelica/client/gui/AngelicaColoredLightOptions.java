@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import java.lang.reflect.*;
 import java.util.*;
 import java.util.function.*;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import ru.givler.mbo.config.ColoredLightConfig;
@@ -13,6 +14,7 @@ import ru.givler.mbo.client.lighting.ColoredEntityLightHooks;
 import ru.givler.mbo.client.render.GlassRain;
 import ru.givler.mbo.client.settings.ItemSpriteSettings;
 import ru.givler.mbo.client.settings.MirrorSettings;
+import ru.givler.mbo.client.settings.GraphicsPresetDropdown;
 
 /** Native Angelica controls through its optional API; vanilla keeps MBO's existing menu. */
 public final class AngelicaColoredLightOptions {
@@ -25,6 +27,7 @@ public final class AngelicaColoredLightOptions {
       List<Object> pages=(List<Object>)field.get(screen);
       for(Object page:pages)if("RGB-MBO".equals(page.getClass().getMethod("getName").invoke(page)))return true;
       AngelicaGuiScale.replace(pages);
+      attachGraphicsPresets(screen, pages);
       AngelicaWindowOptions.attach(pages);
       attachCubicParticles(pages);
       attachItemOutline(pages);
@@ -35,6 +38,59 @@ public final class AngelicaColoredLightOptions {
       screen.getClass().getMethod("rebuildGUI").invoke(screen);
       return true;
     }catch(ReflectiveOperationException e){throw new IllegalStateException("Cannot add RGB-MBO page to Angelica",e);}
+  }
+
+  private static void attachGraphicsPresets(GuiScreen screen, List<Object> pages)
+      throws ReflectiveOperationException {
+    Object general = pages.get(0);
+    Class<?> optionType = Class.forName(ROOT + "Option");
+    Method changed = optionType.getMethod("hasChanged");
+    GuiScreen parent = (GuiScreen) screen.getClass().getField("prevScreen").get(screen);
+    Constructor<?> constructor = screen.getClass().getConstructor(GuiScreen.class);
+    Runnable open = () -> GraphicsPresetDropdown.openAtPointer(screen, () -> {
+          try {
+            Minecraft.getMinecraft().displayGuiScreen((GuiScreen) constructor.newInstance(parent));
+          } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot reopen Angelica video settings", failure);
+          }
+        });
+    BooleanSupplier available = () -> {
+      try {
+        for (Object page : pages) {
+          for (Object option : (List<?>) page.getClass().getMethod("getOptions").invoke(page)) {
+            if (Boolean.TRUE.equals(changed.invoke(option))) return false;
+          }
+        }
+        return true;
+      } catch (ReflectiveOperationException failure) {
+        return false;
+      }
+    };
+    Supplier<String> label = new Supplier<String>() {
+      private long lastRead;
+      private String value;
+
+      @Override
+      public String get() {
+        long now = System.nanoTime();
+        if (value == null || now - lastRead >= 500_000_000L) {
+          value = GraphicsPresetDropdown.label(GraphicsPresetDropdown.current()) + "  v";
+          lastRead = now;
+        }
+        return value;
+      }
+    };
+    Object link = Class.forName(ROOT + "ActionOption")
+        .getConstructor(String.class, String.class, Supplier.class, Runnable.class, BooleanSupplier.class)
+        .newInstance(I18n.format("mbo.graphics.title"), I18n.format("mbo.graphics.hint"),
+            label, open, available);
+    Object group = Class.forName(ROOT + "OptionGroup").getMethod("createBuilder").invoke(null);
+    group.getClass().getMethod("add", optionType).invoke(group, link);
+    List<Object> groups = new ArrayList<>();
+    groups.add(group.getClass().getMethod("build").invoke(group));
+    groups.addAll((List<?>) general.getClass().getMethod("getGroups").invoke(general));
+    pages.set(0, general.getClass().getConstructor(String.class, ImmutableList.class)
+        .newInstance(general.getClass().getMethod("getName").invoke(general), ImmutableList.copyOf(groups)));
   }
   public static Object createPage() throws ReflectiveOperationException {
     final Map<String,Object> values=new HashMap<String,Object>();
