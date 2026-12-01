@@ -27,6 +27,7 @@ public final class AriamisDebugOverlay {
   private static final Field FPS = ReflectionHelper.findField(Minecraft.class, "debugFPS", "field_71470_ab");
   private static final long RECHECK = TimeUnit.SECONDS.toNanos(2);
   private static final long TIMEOUT = TimeUnit.SECONDS.toNanos(5);
+  private static final long MIB = 1024L * 1024L;
   private static final String[] DIRECTIONS = {"south", "west", "north", "east"};
 
   private NetHandlerPlayClient connection;
@@ -37,6 +38,9 @@ public final class AriamisDebugOverlay {
   private boolean chordHeld;
   private long qualityReadAt;
   private String quality;
+  private long usedMemory, peakMemory, largestMemoryJump;
+  private final FrameRateLow frameRate = new FrameRateLow();
+  private int lowFps;
 
   private AriamisDebugOverlay() {}
 
@@ -72,6 +76,7 @@ public final class AriamisDebugOverlay {
     if (event.phase != TickEvent.Phase.END) return;
     Minecraft mc = Minecraft.getMinecraft();
     syncSession(mc);
+    sampleMemory();
     long now = System.nanoTime();
     if (pending && now - requestedAt >= TIMEOUT) {
       if (opening && mc.thePlayer != null)
@@ -91,10 +96,28 @@ public final class AriamisDebugOverlay {
     resetPermission();
     chordHeld = false;
     quality = null;
+    frameRate.reset();
+    lowFps = 0;
+  }
+
+  @SubscribeEvent
+  public void frame(TickEvent.RenderTickEvent event) {
+    if (event.phase != TickEvent.Phase.END) return;
+    Minecraft mc = Minecraft.getMinecraft();
+    syncSession(mc);
+    if (world != null) frameRate.record(System.nanoTime());
   }
 
   private void resetPermission() {
     pending = opening = advanced = false;
+  }
+
+  private void sampleMemory() {
+    Runtime runtime = Runtime.getRuntime();
+    long used = runtime.totalMemory() - runtime.freeMemory();
+    if (usedMemory != 0) largestMemoryJump = Math.max(largestMemoryJump, used - usedMemory);
+    usedMemory = used;
+    peakMemory = Math.max(peakMemory, used);
   }
 
   private void request(long now) {
@@ -139,16 +162,23 @@ public final class AriamisDebugOverlay {
     long now = System.nanoTime();
     if (quality == null || now - qualityReadAt >= TimeUnit.SECONDS.toNanos(1)) {
       quality = GraphicsPresetDropdown.label(GraphicsPresetDropdown.current());
+      lowFps = frameRate.framesPerSecond();
       qualityReadAt = now;
     }
     GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT);
     try {
       GL11.glDisable(GL11.GL_DEPTH_TEST);
-      draw(mc, screenWidth, 0, I18n.format("mbo.debug.fps", fps(), quality));
+      draw(mc, screenWidth, 0, I18n.format("mbo.debug.fps", fps(),
+          lowFps == 0 ? "—" : Integer.toString(lowFps), quality));
       draw(mc, screenWidth, 1, I18n.format("mbo.debug.position", x, y, z,
           I18n.format("mbo.debug." + DIRECTIONS[direction])));
-      draw(mc, screenWidth, 2, I18n.format("mbo.debug.biome", world.getBiomeGenForCoords(x, z).biomeName));
+      draw(mc, screenWidth, 2, I18n.format("mbo.debug.biome",
+          BiomeNames.localized(world.getBiomeGenForCoords(x, z).biomeName)));
       draw(mc, screenWidth, 3, I18n.format("mbo.debug.distance", mc.gameSettings.renderDistanceChunks));
+      draw(mc, screenWidth, 4, I18n.format("mbo.debug.memory", usedMemory / MIB,
+          Runtime.getRuntime().maxMemory() / MIB));
+      draw(mc, screenWidth, 5, I18n.format("mbo.debug.memoryPeak", peakMemory / MIB,
+          largestMemoryJump / MIB));
     } finally {
       GL11.glPopAttrib();
     }
