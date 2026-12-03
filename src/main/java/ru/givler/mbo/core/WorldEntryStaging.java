@@ -30,6 +30,7 @@ import org.apache.logging.log4j.LogManager;
 
 public final class WorldEntryStaging {
     public static final String CHANNEL = "Ariamis|Entry";
+    public static final byte LOCAL_FALLBACK = 6;
     private static final String INPUT_GATE = "mbo:entry";
     private static final int RADIUS = 4;
     private static final int MAX_PENDING = 8;
@@ -100,7 +101,7 @@ public final class WorldEntryStaging {
             if (CHANNEL.equals(payload.func_149559_c())) {
                 byte[] data = payload.func_149558_e();
                 if (data != null && data.length == 1 && entry.sent) {
-                    if (!entry.joined && (data[0] == 1 || data[0] == 3 || data[0] == 6 || data[0] == 7))
+                    if (!entry.joined && (data[0] == 1 || data[0] == 3 || (entry.local && data[0] == LOCAL_FALLBACK) || data[0] == 7))
                         entry.result = data[0];
                 }
             }
@@ -119,15 +120,16 @@ public final class WorldEntryStaging {
             } else {
                 try {
                     if (!entry.sent) entry.sendScene(network);
-                    else if (entry.result == 1 || entry.result == 6) {
+                    else if (entry.result == 1 || entry.result == LOCAL_FALLBACK) {
                         entry.joined = true;
                         entry.continuation.mboFinishEntry(network, entry.player, entry.handler, entry.saved, entry.world);
                         pending.remove(network, entry);
                         ChannelPipeline pipeline = network.channel().pipeline();
                         if (pipeline.get(INPUT_GATE) != null) pipeline.remove(INPUT_GATE);
                         network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, new byte[]{5}));
-                        LogManager.getLogger("MBO").info("Entry scene ended for {} (ready, {} chunks sent)",
-                                entry.player.getCommandSenderName(), entry.chunksSent);
+                        LogManager.getLogger("MBO").info("Entry scene ended for {} ({}, {} chunks sent)",
+                                entry.player.getCommandSenderName(),
+                                entry.result == LOCAL_FALLBACK ? "local timeout" : "ready", entry.chunksSent);
                     } else if (entry.result == 3 || entry.result == 7 || System.nanoTime() - entry.started >= WAIT_LIMIT) {
                         entry.handler.kickPlayerFromServer("Terrain did not finish preparing. Rejoin to retry.");
                         pending.remove(network, entry);

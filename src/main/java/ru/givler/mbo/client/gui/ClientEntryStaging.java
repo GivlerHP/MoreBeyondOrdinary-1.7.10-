@@ -165,18 +165,24 @@ public final class ClientEntryStaging {
             } catch (ReflectiveOperationException ignored) {
                 celeritasInstance = null;
             }
+            // A camera inside opaque terrain can legitimately see zero sections.
             boolean stable = loaded == total && meshesReady && (celeritasInstance == null
-                    || visible > 0 && Math.abs(visible - previousVisible) <= Math.max(2, visible / 50));
+                    || visible >= 0 && previousVisible >= 0 && Math.abs(visible - previousVisible) <= Math.max(2, visible / 50));
             previousVisible = visible;
             if (!stable) stableSince = 0;
             else if (stableSince == 0) stableSince = now;
             boolean ready = stableSince != 0 && now - stableSince >= 1_750_000_000L && lodReady();
             if (!ready && now - received < 40_000_000_000L) return;
+            // The integrated server can stream the remaining chunks after entry.
+            boolean localFallback = !ready && Minecraft.getMinecraft().isIntegratedServerRunning()
+                    && !(world.getChunkFromChunkCoords(cx, cz) instanceof EmptyChunk);
             acknowledged = true;
             org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                     "Client entry scene {} ({}/{} chunks, {} visible sections)",
-                    ready ? "ready" : "timed out", loaded, total, visible);
-            handler.addToSendQueue(new C17PacketCustomPayload(WorldEntryStaging.CHANNEL, new byte[]{(byte) (ready ? 1 : 3)}));
+                    ready ? "ready" : localFallback ? "continuing after timeout" : "timed out",
+                    loaded, total, visible);
+            byte result = ready ? (byte) 1 : localFallback ? WorldEntryStaging.LOCAL_FALLBACK : (byte) 3;
+            handler.addToSendQueue(new C17PacketCustomPayload(WorldEntryStaging.CHANNEL, new byte[]{result}));
         }
 
         private boolean lodReady() {
