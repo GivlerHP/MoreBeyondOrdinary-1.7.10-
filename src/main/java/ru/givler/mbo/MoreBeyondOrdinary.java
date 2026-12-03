@@ -74,6 +74,7 @@ public class MoreBeyondOrdinary {
     VanillaBlockReplacer.replaceTrapdoor();
     proxy.preInit(event);
     proxy.initPackets();
+    ru.givler.mbo.core.WorldEntryStaging.install();
     EntityMobRegistry.registerEntities();
     MinecraftForge.EVENT_BUS.register(new FaunaEvents());
     ru.givler.mbo.network.packet.PacketWardrobe.Events wardrobeEvents = new ru.givler.mbo.network.packet.PacketWardrobe.Events();

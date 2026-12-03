@@ -2305,3 +2305,10 @@ mbo.debug.denied=Advanced F3 requires cheat permissions on this server.
 mbo.debug.timeout=The server did not confirm permission for advanced F3.
 mbo.debug.memory=Memory: %s / %s MiB
 mbo.debug.memoryPeak=Peak: %s MiB | Largest jump: +%s MiB
+
+mbo.loading.world=Preparing world
+mbo.loading.terrain=Receiving terrain
+mbo.loading.chunks=Loading chunks: %s / %s
+mbo.loading.lods=Connecting LOD terrain: %s / %s
+mbo.loading.mesh=Building terrain meshes
+mbo.loading.failed=Terrain status unavailable (Esc: menu)

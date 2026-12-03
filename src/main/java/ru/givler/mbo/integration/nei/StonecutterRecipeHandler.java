@@ -14,7 +14,7 @@ import ru.givler.mbo.recipes.stonecutter.StonecutterRecipes;
 public final class StonecutterRecipeHandler extends TemplateRecipeHandler {
     @Override
     public void loadTransferRects() {
-        transferRects.add(new RecipeTransferRect(new java.awt.Rectangle(28, 31, 16, 20), getOverlayIdentifier()));
+        transferRects.add(new RecipeTransferRect(new java.awt.Rectangle(30, 31, 14, 20), getOverlayIdentifier()));
     }
 
   private static final int ITEMS_PER_PAGE = 12;

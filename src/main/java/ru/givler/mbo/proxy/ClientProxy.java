@@ -244,6 +244,7 @@ public class ClientProxy extends CommonProxy {
 
   public void init(FMLInitializationEvent event) {
     super.init(event);
+    ru.givler.mbo.client.gui.SingleplayerLoading.install();
     FMLCommonHandler.instance().bus().register(ru.givler.mbo.client.handler.PossessionClient.INSTANCE);
     MinecraftForge.EVENT_BUS.register(ru.givler.mbo.client.handler.PossessionClient.INSTANCE);
     ru.givler.mbo.config.ColoredLightSources.reload();

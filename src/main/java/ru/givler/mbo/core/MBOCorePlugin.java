@@ -9,6 +9,8 @@ import java.util.Map;
 public class MBOCorePlugin implements IFMLLoadingPlugin {
   public String[] getASMTransformerClass() {
     return new String[] {
+      "ru.givler.mbo.core.WorldLoadingTransformer",
+      "ru.givler.mbo.core.WorldEntryTransformer",
       "ru.givler.mbo.core.TextureInterpolationTransformer",
       "ru.givler.mbo.core.TileRgbUpdateTransformer",
       "ru.givler.mbo.integration.angelica.core.AngelicaPackSettingsTransformer",

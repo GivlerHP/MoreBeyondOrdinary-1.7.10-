@@ -3082,3 +3082,10 @@ mbo.biome.Magical Forest=Магический лес
 mbo.biome.Eerie=Жуткий биом
 mbo.biome.Eldritch=Древние земли
 mbo.biome.BambooForest=Бамбуковый лес (Growthcraft)
+
+mbo.loading.world=Подготовка мира
+mbo.loading.terrain=Получение ландшафта
+mbo.loading.chunks=Загрузка чанков: %s / %s
+mbo.loading.lods=Стыковка дальнего ландшафта: %s / %s
+mbo.loading.mesh=Построение геометрии ландшафта
+mbo.loading.failed=Не удалось проверить готовность мира (Esc — меню)
