@@ -36,9 +36,11 @@ public final class WaterloggedBlockRenderer {
   public static void renderPaneWaterInChunk(World world, int x, int y, int z) {
     CHUNK_QUAD.set(new double[20]);
     CHUNK_VERTEX.set(0);
+    boolean material = ShaderWaterMaterial.begin();
     try {
       renderWater(world, new ClientWaterloggedBlocks.Position(x, y, z));
     } finally {
+      ShaderWaterMaterial.end(material);
       CHUNK_QUAD.remove();
       CHUNK_VERTEX.remove();
     }
