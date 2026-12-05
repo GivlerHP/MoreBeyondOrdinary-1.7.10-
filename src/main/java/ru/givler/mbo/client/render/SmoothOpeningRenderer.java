@@ -25,7 +25,9 @@ import ru.givler.mbo.integration.thaumcraft.client.render.ThaumcraftOpeningBridg
 
 /** Rotates vertices produced by Minecraft's own renderer, retaining native models and UVs. */
 public final class SmoothOpeningRenderer {
-  private static final int DOOR = 0, TRAPDOOR = 1, GATE = 2;
+  private static final int DOOR = 0, TRAPDOOR = 1, GATE = 2, GARAGE = 3;
+  /** Set while a garage piece is drawn with forced closed data: begin() must not read it as a state change. */
+  private static final ThreadLocal<Boolean> FORCED_GARAGE = new ThreadLocal<Boolean>();
   private static boolean thaumcraftLoaded, carpenters;
   private static boolean neodymiumLoaded;
   private static volatile boolean renderedBeforeTranslucent;
@@ -97,13 +99,22 @@ public final class SmoothOpeningRenderer {
     long now = System.currentTimeMillis();
     Key key = new Key(x, baseY, z);
     State state = STATES.get(key);
+    if (Boolean.TRUE.equals(FORCED_GARAGE.get())) {
+      if (state != null && state.active(now)) ACTIVE.set(new Context(state, renderer, now, y, false));
+      return false;
+    }
     if (state == null || state.block != block) {
       STATES.put(key, new State(block, x, baseY, z, meta, open, now, snapshot.kind));
       return OpeningJsonRenderer.render(renderer, block, x, y, z);
     }
     state.seen = now;
-    if (state.open != open) state.begin(open, meta, now);
+    if (state.open != open) {
+      if (isCarpenterBlock(block)) diag("begin carpenter " + block.getUnlocalizedName() + " at " + x + "," + baseY + "," + z + " open=" + open + " access=" + access.getClass().getName() + " thread=" + Thread.currentThread().getName());
+      state.begin(open, meta, now);
+    }
     else state.meta = meta;
+    if (!state.active(now) && !(access instanceof World) && state.rebuiltAt == 0L
+        && now - state.start >= DURATION) state.rebuiltAt = now;
     if (state.active(now))
       ACTIVE.set(
           new Context(
@@ -144,11 +155,20 @@ public final class SmoothOpeningRenderer {
     // Keep vertices in the chunk buffer (Carpenter's renderer requires
     // that), but move its static copy out of view during the transition.
     if (c.hideChunkCopy) {
-      out[1] -= 4096D;
+      // Collapse the static copy into one point inside its block: zero-area quads are
+      // never drawn. Moving it 4096 blocks down worked with display lists, but Celeritas
+      // packs positions relative to the section and clamped it back into view (doubling).
+      out[0] = c.state.x + 0.5D;
+      out[1] = c.renderY + 0.5D;
+      out[2] = c.state.z + 0.5D;
       return out;
     }
     State s = c.state;
     float shown = s.shownAngle(c.now);
+    if (s.kind == GARAGE) {
+      rollGarage(out, s, shown / 90F);
+      return out;
+    }
     float target = s.open ? 90F : 0F;
     float delta = shown - target;
     if (Math.abs(delta) < .01F) return out;
@@ -157,17 +177,34 @@ public final class SmoothOpeningRenderer {
     else rotateGate(out, c, delta);
     return out;
   }
+  /**
+   * Garage door piece drawn in its closed shape. t = 0 closed, 1 open: the piece rises to
+   * the host (topmost) piece and shrinks to the rolled-up box in its upper half.
+   */
+  private static void rollGarage(double[] p, State s, float t) {
+    if (t <= 0F) return;
+    int above = s.meta >>> 8;
+    double top = s.y + 1D;
+    double scale = 1D - 0.5D * t;
+    p[1] = top - (top - p[1]) * scale + above * t;
+  }
+
   public static boolean hasAnimationContext() { return ACTIVE.get()!=null; }
 
   private static boolean belongsToRenderedBlock(Context context, double x, double y, double z) {
     State state = context.state;
     final double epsilon = 0.001D;
-    if (x < state.x - epsilon
-        || x > state.x + 1D + epsilon
-        || z < state.z - epsilon
-        || z > state.z + 1D + epsilon) return false;
+    // Handles and hinges stick out of the block (Carpenter's door handle does); their
+    // vertices must move with the door, otherwise the handle stretches between the two
+    // positions. Neighbour geometry starts a whole block away, so 0.4 stays safe.
+    final double overhang = 0.4D;
+    if (x < state.x - overhang
+        || x > state.x + 1D + overhang
+        || z < state.z - overhang
+        || z > state.z + 1D + overhang) return false;
     // Gates and tall modded models can extend above their block; two blocks also covers a door half.
-    return y >= context.renderY - epsilon && y <= context.renderY + 2D + epsilon;
+    // Hatch handles hang below the block, the same overhang applies downwards.
+    return y >= context.renderY - overhang && y <= context.renderY + 2D + epsilon;
   }
 
   public static float[] correctColor(float red, float green, float blue) {
@@ -179,7 +216,10 @@ public final class SmoothOpeningRenderer {
     if (context == null) return out;
     // JSON models supply their own per-face shading. The legacy AO repair
     // below would brighten their dark sides every time an animation runs.
-    if (OpeningJsonRenderer.supports(context.state.block) || context.state.kind == TRAPDOOR) return out;
+    // Carpenter's colours already carry dye, cover tint and face shading; lifting them
+    // to 0.8 washed animated Carpenter blocks out to nearly white.
+    if (OpeningJsonRenderer.supports(context.state.block) || context.state.kind == TRAPDOOR
+        || isCarpenterBlock(context.state.block)) return out;
     float max = Math.max(red, Math.max(green, blue));
     // RenderBlocks calculates ambient occlusion before our vertices are
     // rotated. A face touching a neighbour therefore carries its old dark
@@ -509,6 +549,18 @@ public final class SmoothOpeningRenderer {
         viewEntity.lastTickPosZ + (viewEntity.posZ - viewEntity.lastTickPosZ) * partialTicks;
     RenderBlocks renderer = new RenderBlocks(world);
     renderer.renderAllFaces = true;
+    // With a shader pack these immediate draws need the block-entity program; inside
+    // Angelica's terrain pass the terrain program would read them wrong (white doors).
+    boolean blockEntityPhase = ru.givler.mbo.integration.angelica.client.AngelicaBlockEntityPhase.begin();
+    try {
+      renderDynamicBlocksIn(world, renderer, now, cx, cy, cz, partialTicks);
+    } finally {
+      if (blockEntityPhase) ru.givler.mbo.integration.angelica.client.AngelicaBlockEntityPhase.end();
+    }
+  }
+
+  private static void renderDynamicBlocksIn(World world, RenderBlocks renderer, long now, double cx, double cy, double cz, double partialTicks) {
+    Minecraft mc = Minecraft.getMinecraft();
     int previousPass = MinecraftForgeClient.getRenderPass();
     int previousMatrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
     GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
@@ -532,12 +584,17 @@ public final class SmoothOpeningRenderer {
       for (State state : STATES.values()) {
         if (!state.visibleDuringRestore(now)) continue;
         if (isCarpenterBlock(state.block)) {
+          // Carpenter's renderer reads its pass from a thread-local set by
+          // canRenderInPass (as the chunk builder does), not from Forge's pass.
+          // Without this it kept the last chunk's alpha pass: only glass animated.
           ForgeHooksClient.setRenderPass(0);
+          state.block.canRenderInPass(0);
           renderDynamicState(renderer, state);
           GL11.glDepthMask(false);
           GL11.glEnable(GL11.GL_BLEND);
           GL11.glBlendFunc(GL11.GL_SRC_ALPHA,GL11.GL_ONE_MINUS_SRC_ALPHA);
           ForgeHooksClient.setRenderPass(1);
+          state.block.canRenderInPass(1);
           renderDynamicState(renderer, state);
           GL11.glDisable(GL11.GL_BLEND);
           GL11.glDepthMask(true);
@@ -555,15 +612,28 @@ public final class SmoothOpeningRenderer {
     }
   }
 
-  private static void renderDynamicState(RenderBlocks renderer, State state) {
+  private static void renderDynamicState(final RenderBlocks renderer, final State state) {
     boolean jsonModel = OpeningJsonRenderer.supports(state.block);
     boolean cullingEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
     if (jsonModel) GL11.glDisable(GL11.GL_CULL_FACE);
     try {
       Tessellator.instance.startDrawingQuads();
-      renderer.renderBlockByRenderType(state.block, state.x, state.y, state.z);
+      final boolean[] drawnHolder = new boolean[1];
+      // Only while moving: after the animation the real (open or closed) shape is the end pose.
+      if (state.kind == GARAGE && state.active(System.currentTimeMillis())) {
+        FORCED_GARAGE.set(Boolean.TRUE);
+        try {
+          CarpenterOpeningBridge.renderGarageClosed(renderer.blockAccess, state.x, state.y, state.z, new Runnable() {
+            @Override public void run() { drawnHolder[0] = renderer.renderBlockByRenderType(state.block, state.x, state.y, state.z); }
+          });
+        } finally {
+          FORCED_GARAGE.set(null);
+        }
+      } else drawnHolder[0] = renderer.renderBlockByRenderType(state.block, state.x, state.y, state.z);
+      boolean drawn = drawnHolder[0];
       if (state.kind == DOOR)
         renderer.renderBlockByRenderType(state.block, state.x, state.y + 1, state.z);
+      if (isCarpenterBlock(state.block)) diag("dynamic carpenter " + state.block.getUnlocalizedName() + " pass=" + MinecraftForgeClient.getRenderPass() + " drawn=" + drawn + " vertices=" + diagVertexCount() + " active=" + state.active(System.currentTimeMillis()) + " tess=" + Tessellator.instance.getClass().getName());
       Tessellator.instance.draw();
     } finally {
       if (jsonModel && cullingEnabled) GL11.glEnable(GL11.GL_CULL_FACE);
@@ -634,7 +704,29 @@ public final class SmoothOpeningRenderer {
       Integer meta = CarpenterOpeningBridge.gate(access, x, y, z);
       return meta == null ? null : new Snapshot(GATE, y, meta);
     }
+    if (CarpenterOpeningBridge.isGarage(block)) {
+      Integer meta = CarpenterOpeningBridge.garage(access, x, y, z);
+      return meta == null ? null : new Snapshot(GARAGE, y, meta);
+    }
     return null;
+  }
+
+  // [diagnostic] temporary: Carpenter opening animation under Angelica
+  private static int diagLines;
+  private static void diag(String message) {
+    if (diagLines++ < 200) System.out.println("[MBO-OPEN] " + message);
+  }
+  private static java.lang.reflect.Field diagVertexField;
+  private static int diagVertexCount() {
+    try {
+      if (diagVertexField == null) {
+        for (String name : new String[]{"vertexCount", "field_78406_i"}) {
+          try { diagVertexField = Tessellator.class.getDeclaredField(name); break; } catch (NoSuchFieldException ignored) {}
+        }
+        diagVertexField.setAccessible(true);
+      }
+      return diagVertexField.getInt(Tessellator.instance);
+    } catch (Exception e) { return -1; }
   }
 
   private static boolean isCarpenterBlock(Block block) {
@@ -665,6 +757,8 @@ public final class SmoothOpeningRenderer {
     volatile long start, seen;
     volatile float from, to;
     volatile boolean wasActive;
+    /** When the chunk was first rebuilt after the animation ended (0 = not yet). */
+    volatile long rebuiltAt;
 
     State(Block b, int x, int y, int z, int m, boolean o, long n, int k) {
       block = b;
@@ -686,6 +780,7 @@ public final class SmoothOpeningRenderer {
       meta = m;
       start = n;
       wasActive = true;
+      rebuiltAt = 0L;
     }
 
     boolean active(long n) {
@@ -693,7 +788,13 @@ public final class SmoothOpeningRenderer {
     }
 
     boolean visibleDuringRestore(long n) {
-      return n - start < DURATION + RESTORE_GRACE;
+      if (n - start < DURATION + RESTORE_GRACE) return true;
+      // Keep drawing the end pose until the chunk really was rebuilt with the block in
+      // place (Angelica rebuilds later than the grace period: the block vanished), plus
+      // a short margin for the mesh upload. Give up after 3 s (chunk never rebuilt).
+      long rebuilt = rebuiltAt;
+      if (rebuilt == 0L) return n - start < DURATION + 3000L;
+      return n - rebuilt < 100L;
     }
 
     float shownAngle(long n) {

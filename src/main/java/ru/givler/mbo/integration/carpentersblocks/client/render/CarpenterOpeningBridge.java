@@ -8,7 +8,38 @@ public final class CarpenterOpeningBridge {
     private CarpenterOpeningBridge() {}
 
     public static boolean isAny(Block block){
-        return isDoor(block)||isHatch(block)||isGate(block);
+        return isDoor(block)||isHatch(block)||isGate(block)||isGarage(block);
+    }
+    public static boolean isGarage(Block block){return block==com.carpentersblocks.util.registry.BlockRegistry.blockCarpentersGarageDoor;}
+
+    /**
+     * Garage door piece: bit 4 = open, bits 8+ = number of pieces above it up to the
+     * topmost (host) piece, where the door rolls up to. Null if no tile entity.
+     */
+    public static Integer garage(IBlockAccess access,int x,int y,int z){
+        com.carpentersblocks.tileentity.TEBase te=(com.carpentersblocks.tileentity.TEBase)access.getTileEntity(x,y,z);
+        if(te==null)return null;
+        int above=0;
+        while(above<255 && access.getBlock(x,y+above+1,z)==com.carpentersblocks.util.registry.BlockRegistry.blockCarpentersGarageDoor)above++;
+        int meta=com.carpentersblocks.data.GarageDoor.INSTANCE.isOpen(te)?4:0;
+        return meta|above<<8;
+    }
+
+    private static java.lang.reflect.Field garageData;
+    /**
+     * Runs the renderer with the piece's closed-state data, without notifying the world.
+     * Open pieces render nothing (only the host shows a rolled-up box), but the animation
+     * needs the full panel. The tile entity is restored right after.
+     */
+    public static void renderGarageClosed(IBlockAccess access,int x,int y,int z,Runnable render){
+        com.carpentersblocks.tileentity.TEBase te=(com.carpentersblocks.tileentity.TEBase)access.getTileEntity(x,y,z);
+        if(te==null){render.run();return;}
+        try{
+            if(garageData==null){garageData=com.carpentersblocks.tileentity.TEBase.class.getDeclaredField("cbMetadata");garageData.setAccessible(true);}
+            int saved=garageData.getInt(te);
+            garageData.setInt(te,saved&~0x80);
+            try{render.run();}finally{garageData.setInt(te,saved);}
+        }catch(ReflectiveOperationException e){throw new IllegalStateException("Carpenter garage door data",e);}
     }
     public static boolean isDoor(Block block){return block==com.carpentersblocks.util.registry.BlockRegistry.blockCarpentersDoor;}
     public static boolean isHatch(Block block){return block==com.carpentersblocks.util.registry.BlockRegistry.blockCarpentersHatch;}
