@@ -149,6 +149,18 @@ public class TileEntityPlatformStation extends TileEntity {
   public void readFromNBT(NBTTagCompound tag) {
     super.readFromNBT(tag);
     readLink(tag);
+    // Точки маршрута относительно станции: переживают //copy, //move и поворот WorldEdit.
+    if (hasEndpoints && tag.hasKey("ADX")) {
+      int newAX = xCoord + tag.getInteger("ADX"), newAY = yCoord + tag.getInteger("ADY"), newAZ = zCoord + tag.getInteger("ADZ");
+      boolean moved = newAX != aX || newAY != aY || newAZ != aZ;
+      aX = newAX; aY = newAY; aZ = newAZ;
+      bX = xCoord + tag.getInteger("BDX"); bY = yCoord + tag.getInteger("BDY"); bZ = zCoord + tag.getInteger("BDZ");
+      // Станцию перенесли вместе с маршрутом — ищем платформу, перенесённой той же вставкой
+      if (moved && platformId != null) {
+        platformId = EntityMovingPlatform.relinkedId(platformId, aX, aY, aZ);
+        cachedPlatform = null;
+      }
+    }
     powered = tag.getBoolean("Powered");
     priority = tag.getBoolean("Priority");
     pendingCommand = tag.getBoolean("PendingCommand");
@@ -172,6 +184,12 @@ public class TileEntityPlatformStation extends TileEntity {
       tag.setInteger("BX", bX);
       tag.setInteger("BY", bY);
       tag.setInteger("BZ", bZ);
+      tag.setInteger("ADX", aX - xCoord);
+      tag.setInteger("ADY", aY - yCoord);
+      tag.setInteger("ADZ", aZ - zCoord);
+      tag.setInteger("BDX", bX - xCoord);
+      tag.setInteger("BDY", bY - yCoord);
+      tag.setInteger("BDZ", bZ - zCoord);
     }
   }
 

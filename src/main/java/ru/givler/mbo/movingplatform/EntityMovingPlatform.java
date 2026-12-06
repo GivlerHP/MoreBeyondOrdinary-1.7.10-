@@ -778,6 +778,16 @@ public class EntityMovingPlatform extends Entity implements IEntityAdditionalSpa
     if (value != null) platformId = value;
   }
 
+  /**
+   * Новый id для платформы/станции, перенесённой извне (WorldEdit //paste, //move).
+   * Платформа и станции из одной вставки получают одинаковую новую точку A, поэтому
+   * независимо вычисляют один и тот же id и остаются связаны, не пересекаясь с оригиналом.
+   */
+  public static UUID relinkedId(UUID oldId, int ax, int ay, int az) {
+    String key = oldId + "@" + ax + "," + ay + "," + az;
+    return UUID.nameUUIDFromBytes(key.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  }
+
   public int getEndpointAX() {
     return floor(homeX);
   }
@@ -911,6 +921,12 @@ public class EntityMovingPlatform extends Entity implements IEntityAdditionalSpa
     homeX = tag.getDouble("HomeX");
     homeY = tag.getDouble("HomeY");
     homeZ = tag.getDouble("HomeZ");
+    // LinkA — точка A на момент сохранения. Если «дом» сдвинулся без нас (WorldEdit),
+    // это копия или перенос: берём новый id, такой же, какой вычислят перенесённые станции.
+    if (tag.hasKey("LinkAX") && (tag.getInteger("LinkAX") != getEndpointAX()
+        || tag.getInteger("LinkAY") != getEndpointAY() || tag.getInteger("LinkAZ") != getEndpointAZ())) {
+      platformId = relinkedId(platformId, getEndpointAX(), getEndpointAY(), getEndpointAZ());
+    }
     sizeX = tag.getInteger("SizeX");
     sizeY = tag.getInteger("SizeY");
     sizeZ = tag.getInteger("SizeZ");
@@ -967,6 +983,9 @@ public class EntityMovingPlatform extends Entity implements IEntityAdditionalSpa
     tag.setDouble("HomeX", homeX);
     tag.setDouble("HomeY", homeY);
     tag.setDouble("HomeZ", homeZ);
+    tag.setInteger("LinkAX", getEndpointAX());
+    tag.setInteger("LinkAY", getEndpointAY());
+    tag.setInteger("LinkAZ", getEndpointAZ());
     tag.setInteger("SizeX", sizeX);
     tag.setInteger("SizeY", sizeY);
     tag.setInteger("SizeZ", sizeZ);
