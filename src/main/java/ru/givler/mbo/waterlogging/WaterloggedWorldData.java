@@ -108,6 +108,36 @@ public final class WaterloggedWorldData extends WorldSavedData {
     return changed;
   }
 
+  /**
+   * Ставит маску сторон ровно в указанное значение (а не OR-добавлением, как {@link #setMask}).
+   * Нужно для восстановления сохранённого состояния, например при вставке WorldEdit.
+   */
+  public boolean restoreMask(World world, int x, int y, int z, byte mask) {
+    if (mask == 0) return set(world, x, y, z, false);
+    if (y < -64 || y > 255) return false;
+    if (!WaterloggedBlockSupport.canWaterlog(world, x, y, z)) return false;
+    if (drained.remove(x+":"+y+":"+z)) markDirty();
+    long chunkKey = chunkKey(x >> 4, z >> 4);
+    WaterloggedChunk positions = chunks.get(chunkKey);
+    if (positions == null) {
+      positions = new WaterloggedChunk();
+      chunks.put(chunkKey, positions);
+    }
+    int packed = pack(x, y, z);
+    boolean wasPresent = positions.contains(packed);
+    if (wasPresent && positions.mask(packed) == mask) return false;
+    if (wasPresent) positions.remove(packed);
+    positions.add(packed, mask);
+    WaterloggedGeometry.invalidate();
+    extinguishCampfire(world, x, y, z);
+    markDirty();
+    world.markBlockForUpdate(x, y, z);
+    if (!wasPresent) PacketWaterloggedDelta.broadcast(world, x, y, z, true);
+    WaterloggedFlow.flow(world, this, x, y, z);
+    WaterloggedFlowQueue.scheduleAround(world, x, y, z);
+    return true;
+  }
+
   private static boolean isOpenBarrier(World world, int x, int y, int z) {
     Block block = world.getBlock(x, y, z);
     if (block instanceof BlockTrapDoor) return (world.getBlockMetadata(x, y, z) & 4) != 0;
