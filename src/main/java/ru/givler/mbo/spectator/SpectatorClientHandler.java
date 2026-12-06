@@ -1,7 +1,9 @@
 package ru.givler.mbo.spectator;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import java.util.UUID;
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.client.event.RenderBlockOverlayEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -35,10 +37,36 @@ public final class SpectatorClientHandler {
 
     @SubscribeEvent
     public void onHud(RenderGameOverlayEvent.Pre event) {
-        if ((event.type == RenderGameOverlayEvent.ElementType.HEALTH
-                || event.type == RenderGameOverlayEvent.ElementType.FOOD)
-                && SpectatorManager.isSpectator(Minecraft.getMinecraft().thePlayer)) {
-            event.setCanceled(true);
+        if (!SpectatorManager.isSpectator(Minecraft.getMinecraft().thePlayer)) return;
+        switch (event.type) {
+            case HEALTH:
+            case ARMOR:
+            case FOOD:
+            case AIR:
+            case HEALTHMOUNT:
+            case EXPERIENCE:
+            case JUMPBAR:
+                event.setCanceled(true);
+                break;
+            default:
+                break;
+        }
+    }
+
+    public static boolean useCreativeHud(boolean creative) {
+        return creative || SpectatorManager.isSpectator(Minecraft.getMinecraft().thePlayer);
+    }
+
+    public static void applyState(UUID id, boolean active) {
+        Minecraft client = Minecraft.getMinecraft();
+        EntityPlayer player = client.theWorld == null ? null : client.theWorld.func_152378_a(id);
+        boolean wasSpectator = SpectatorManager.isSpectator(player);
+        SpectatorManager.setClientState(id, active);
+        if (player == null) return;
+        if (active) {
+            SpectatorManager.apply(player);
+        } else if (wasSpectator) {
+            player.noClip = false;
         }
     }
 }

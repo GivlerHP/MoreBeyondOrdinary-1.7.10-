@@ -13,8 +13,11 @@ import net.minecraftforge.event.world.BlockEvent;
 public final class SpectatorEventHandler {
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && SpectatorManager.isSpectator(event.player)) {
-            SpectatorManager.apply(event.player);
+        if (!SpectatorManager.isSpectator(event.player)) return;
+        SpectatorManager.apply(event.player);
+        if (event.phase == TickEvent.Phase.END && event.player instanceof EntityPlayerMP
+                && event.player.ticksExisted % 20 == 0) {
+            ((EntityPlayerMP) event.player).sendPlayerAbilities();
         }
     }
 
@@ -23,7 +26,10 @@ public final class SpectatorEventHandler {
         if (!(event.player instanceof EntityPlayerMP)) return;
         EntityPlayerMP player = (EntityPlayerMP) event.player;
         SpectatorManager.syncTo(player);
-        if (SpectatorManager.isSpectator(player)) SpectatorManager.apply(player);
+        if (SpectatorManager.isSpectator(player)) {
+            SpectatorManager.apply(player);
+            player.sendPlayerAbilities();
+        }
     }
 
     @SubscribeEvent

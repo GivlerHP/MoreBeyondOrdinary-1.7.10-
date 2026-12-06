@@ -11,4 +11,8 @@ public final class SpectatorCollisionHooks {
         return vanillaResult && !(entity instanceof EntityPlayer
                 && SpectatorManager.isSpectator((EntityPlayer) entity));
     }
+
+    public static boolean filterStamina(boolean affected, EntityLivingBase entity) {
+        return affected && !(entity instanceof EntityPlayer && SpectatorManager.isSpectator((EntityPlayer) entity));
+    }
 }
