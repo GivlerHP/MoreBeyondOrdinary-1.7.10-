@@ -169,11 +169,7 @@
   "glow_squid": {
     "surface": [],
     "caves": [
-      "Ocean",
-      "FrozenOcean",
-      "Deep Ocean",
-      "Coral Reef",
-      "Kelp Forest"
+      "*"
     ]
   },
   "frog": {
@@ -193,7 +189,21 @@
       "Lush River",
       "Swampland M"
     ],
-    "caves": []
+    "caves": [
+      "Swampland",
+      "Swampland M",
+      "Bayou",
+      "Bog",
+      "Fen",
+      "Lush Swamp",
+      "Marsh",
+      "Moor",
+      "Wetland",
+      "Mangrove",
+      "Land of Lakes",
+      "Land of Lakes Marsh",
+      "Quagmire"
+    ]
   },
   "tadpole": {
     "surface": [],

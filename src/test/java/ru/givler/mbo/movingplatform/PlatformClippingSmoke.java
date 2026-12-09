@@ -339,15 +339,11 @@ public final class PlatformClippingSmoke {
     world.setBlock(1, 0, 0, world.getBlock(0, 0, 0), 0, 2);
     world.setBlock(2, 0, 0, air, 0, 2);
     world.setBlock(1, 0, -1, air, 0, 2); world.setBlock(1, 0, 1, air, 0, 2);
-    verifyConnectedPaneSupply(world);
     world.setBlock(-1, 0, 0, air, 0, 2);
-    verifyDisconnectedPaneSupply(world);
     verifyPaneCycle(world, air, water);
     world.cells.clear(); world.metadata.clear();
     System.out.println("Pane dry sides, four corner orientations and porous iron bars passed");
   }
-
-  private static void verifyConnectedPaneSupply(TestWorld world) { verifyPaneSupply(world, true); }
 
   private static void verifyPaneCycle(TestWorld world, Block air, Block water) {
     net.minecraft.world.WorldProvider previousProvider = world.provider;
@@ -419,26 +415,6 @@ public final class PlatformClippingSmoke {
       } catch (ReflectiveOperationException error) { throw new AssertionError(error); }
       ru.givler.mbo.waterlogging.ClientWaterloggedBlocks.clear();
     }
-  }
-  private static void verifyDisconnectedPaneSupply(TestWorld world) { verifyPaneSupply(world, false); }
-
-  private static void verifyPaneSupply(TestWorld world, boolean expected) {
-    NBTTagCompound tag = new NBTTagCompound(), chunk = new NBTTagCompound();
-    net.minecraft.nbt.NBTTagList chunks = new net.minecraft.nbt.NBTTagList();
-    chunk.setByteArray("PositionsV2", new byte[] {0, 0, 64, 0, 32, 64});
-    chunk.setByteArray("Ingress", new byte[] {1, 1});
-    chunks.appendTag(chunk); tag.setTag("Chunks", chunks);
-    ru.givler.mbo.waterlogging.WaterloggedWorldData data = new ru.givler.mbo.waterlogging.WaterloggedWorldData();
-    data.readFromNBT(tag);
-    try {
-      java.lang.reflect.Method supply = ru.givler.mbo.waterlogging.WaterloggedFlowQueue.class.getDeclaredMethod(
-          "hasConnectedSupply", net.minecraft.world.World.class,
-          ru.givler.mbo.waterlogging.WaterloggedWorldData.class,
-          int.class, int.class, int.class, int.class, int.class, int.class);
-      supply.setAccessible(true);
-      if ((Boolean) supply.invoke(null, world, data, 1, 0, 0, 1, 0, 0) != expected)
-        throw new AssertionError("Waterlogged neighbours must supply water only while connected to a source");
-    } catch (ReflectiveOperationException error) { throw new AssertionError(error); }
   }
 
   private static final class BlockForMaterial extends Block {

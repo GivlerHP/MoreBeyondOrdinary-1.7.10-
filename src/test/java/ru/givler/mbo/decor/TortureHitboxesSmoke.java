@@ -115,12 +115,12 @@ public final class TortureHitboxesSmoke {
             Vec3.createVectorHelper(.5,.45,2))!=null,"Bench seat must remain selectable");
 
         TileEntityModelCollision old=new TileEntityModelCollision();
-        old.configure(0,0,0,new float[]{0,0,0,1,1,1});
         old.xCoord=-1;old.setWorldObj(world);
+        old.configure(0,0,0,new float[]{0,0,0,1,1,1}); // owner is stored relative to the helper
         require(old.getBoxes().length==3,"Saved solid helper must use the current bench leg, brace and seat");
         require(!contains(old.getBoxes(),.1F,.1F,.1F),"Old helper still fills the void");
         require(contains(old.getBoxes(),.7F,.1F,.5F),"Bench leg disappeared from an existing helper");
-        old.yCoord=1;world.available=true;
+        old.yCoord=1;old.configure(0,0,0,new float[]{0,0,0,1,1,1});world.available=true; // helper above the bench
         old.checkOwner();
         require(world.removed,"Obsolete saved helper must be removed");
         System.out.println("PASS 34 torture shapes, four rotations, open gaps, ray targeting and saved helper migration");

@@ -25,7 +25,8 @@ public final class FaunaHabitats {
         return caveBiome
             && y >= -50
             && y <= maximum
-            && (id.equals("axolotl") || ocean)
+            // Glow squid live in any dark underground water, as in vanilla; guardians stay in ocean caves.
+            && (!id.equals("guardian") || ocean)
             && world.getFullBlockLightValue(x, y, z) <= (id.equals("glow_squid") ? 0 : 7)
             && safeFloor(world, x, y, z);
       }
@@ -37,6 +38,9 @@ public final class FaunaHabitats {
           && world.getFullBlockLightValue(x, y, z) <= 7
           && shallowPool(world, x, y, z);
     }
+    // Cave frogs: swamp cave pools, on dry ground next to water.
+    if (id.equals("frog") && caveBiome && caveRoof(world, x, y, z))
+      return y >= -50 && !water(world, x, y, z) && nearbyWater(world, x, y, z, 4);
     if (!surfaceBiome || y < 0) return false;
     if (id.equals("cod")
         || id.equals("salmon")

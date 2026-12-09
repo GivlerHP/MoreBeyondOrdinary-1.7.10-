@@ -1,5 +1,6 @@
 package ru.givler.mbo.core;
 
+import cpw.mods.fml.common.asm.transformers.deobf.FMLDeobfuscatingRemapper;
 import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
@@ -15,7 +16,9 @@ public final class CreativeTabOrderTransformer implements IClassTransformer, Opc
         new ClassReader(bytes).accept(node, 0);
         boolean changed = false;
         for (MethodNode method : node.methods) {
-            if (!(method.name.equals("displayAllReleventItems") || method.name.equals("func_78018_a"))
+            // Production bytes still carry obfuscated names here; map them like the other transformers.
+            String mapped = FMLDeobfuscatingRemapper.INSTANCE.mapMethodName(node.name, method.name, method.desc);
+            if (!(mapped.equals("displayAllReleventItems") || mapped.equals("func_78018_a"))
                     || !method.desc.equals("(Ljava/util/List;)V")) continue;
             for (AbstractInsnNode insn : method.instructions.toArray()) {
                 if (insn.getOpcode() != RETURN) continue;

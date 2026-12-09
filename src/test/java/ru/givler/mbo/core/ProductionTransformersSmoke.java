@@ -127,6 +127,8 @@ public final class ProductionTransformersSmoke {
     if (!cached.add(owner)) return;
     Map<String,String> ownMethods = new HashMap<>(), ownFields = new HashMap<>();
     methods.put(owner,ownMethods); fields.put(owner,ownFields);
+    // JDK classes are never obfuscated, and on Java 9+ their class files are too new for ASM 5.
+    if (owner.startsWith("java/") || owner.startsWith("javax/")) return;
     byte[] bytes = resource(toMcp.map(owner)); if (bytes == null) return;
     ClassNode node = read(bytes);
     List<String> parents = new ArrayList<>(node.interfaces); if (node.superName != null) parents.add(node.superName);

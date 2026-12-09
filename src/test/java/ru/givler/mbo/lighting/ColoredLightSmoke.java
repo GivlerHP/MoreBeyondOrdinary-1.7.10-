@@ -1249,8 +1249,10 @@ public final class ColoredLightSmoke {
       screen.width = width; screen.height = 240;
       List<net.minecraft.client.gui.GuiButton> buttons = new ArrayList<>();
       menu.init(new net.minecraftforge.client.event.GuiScreenEvent.InitGuiEvent.Post(screen,buttons));
-      check(buttons.size() == 1, "Video settings must receive one torch button");
-      net.minecraft.client.gui.GuiButton button = buttons.get(0);
+      net.minecraft.client.gui.GuiButton button = null; int torches = 0;
+      for (net.minecraft.client.gui.GuiButton b : buttons)
+        if (b instanceof ru.givler.mbo.client.lighting.ColoredLightMenu.TorchButton) { button = b; torches++; }
+      check(torches == 1, "Video settings must receive one torch button");
       check(button.width == 20 && button.height == 20 && button.xPosition >= 0 && button.xPosition+20 <= width, "Torch button must fit scaled screen");
     }
     ru.givler.mbo.config.ColoredLightConfig.enabled = false;

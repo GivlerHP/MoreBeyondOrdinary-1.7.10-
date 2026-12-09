@@ -59,7 +59,7 @@ public final class AngelicaDefaultCtmSmoke {
   static void check(boolean good,String message){if(!good)throw new AssertionError(message);}
   static void verifyPaneDiagnostics()throws Exception {
     String name="com.prupe.mcpatcher.ctm.GlassPaneRenderer";
-    try(InputStream in=AngelicaDefaultCtmSmoke.class.getClassLoader().getResourceAsStream(name.replace('.','/')+".class")) {
+    try(InputStream in=baseClass(name.replace('.','/')+".class")) {
       if(in==null)return;
       ClassReader reader=new ClassReader(in);ClassWriter source=new ClassWriter(0);reader.accept(source,0);
       ru.givler.mbo.integration.angelica.core.AngelicaCtmTransformer transformer=new ru.givler.mbo.integration.angelica.core.AngelicaCtmTransformer();
@@ -112,7 +112,7 @@ public final class AngelicaDefaultCtmSmoke {
     check("99999999999999".equals(AngelicaLegacyBlockIds.resolve("99999999999999")),"Numeric overflow");
     check("3999".equals(AngelicaLegacyBlockIds.resolve("3999")),"Unknown ID must not become air");
     final String name="com.prupe.mcpatcher.mal.block.BlockAPI";
-    try(InputStream in=AngelicaDefaultCtmSmoke.class.getClassLoader().getResourceAsStream(name.replace('.','/')+".class")) {
+    try(InputStream in=baseClass(name.replace('.','/')+".class")) {
       if(in==null)return;
       ClassReader reader=new ClassReader(in);ClassWriter writer=new ClassWriter(0);reader.accept(writer,0);
       ru.givler.mbo.integration.angelica.core.AngelicaCtmTransformer transformer=new ru.givler.mbo.integration.angelica.core.AngelicaCtmTransformer();
@@ -142,9 +142,16 @@ public final class AngelicaDefaultCtmSmoke {
       System.out.println("Actual Angelica parser: numeric glass/mod IDs, namespaced selectors and metadata masks passed");
     }
   }
+  /** Java 8 entry of a multi-release jar: Angelica also ships Java 17 copies that ASM 5 cannot read. */
+  static InputStream baseClass(String path)throws IOException {
+    java.net.URL url=AngelicaDefaultCtmSmoke.class.getClassLoader().getResource(path);
+    if(url==null)return null;
+    String s=url.toString();int v=s.indexOf("!/META-INF/versions/");
+    return v<0?url.openStream():new java.net.URL(s.substring(0,v+2)+path).openStream();
+  }
   static void verifyActual()throws Exception {
     String name="com.prupe.mcpatcher.ctm.TileOverride";
-    try(InputStream in=AngelicaDefaultCtmSmoke.class.getClassLoader().getResourceAsStream(name.replace('.','/')+".class")) {
+    try(InputStream in=baseClass(name.replace('.','/')+".class")) {
       if(in==null)return;
       ClassReader reader=new ClassReader(in);ClassWriter original=new ClassWriter(0);reader.accept(original,0);
       ru.givler.mbo.integration.angelica.core.AngelicaCtmTransformer transformer=new ru.givler.mbo.integration.angelica.core.AngelicaCtmTransformer();

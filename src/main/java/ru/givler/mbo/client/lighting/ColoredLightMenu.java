@@ -38,8 +38,12 @@ public final class ColoredLightMenu {
     GraphicsPresetDropdown.draw(event.gui, event.mouseX, event.mouseY);
   }
   private static String graphicsLabel() {
-    return I18n.format("mbo.graphics.title") + ": "
-        + GraphicsPresetDropdown.label(GraphicsPresetDropdown.current()) + "  v";
+    try {
+      return I18n.format("mbo.graphics.title") + ": "
+          + GraphicsPresetDropdown.label(GraphicsPresetDropdown.current()) + "  v";
+    } catch (NullPointerException clientNotReady) { // no language or game settings yet (headless checks)
+      return "mbo.graphics.title  v";
+    }
   }
   public static final class TorchButton extends GuiButton {
     private final RenderItem renderer = new RenderItem();

@@ -76,7 +76,7 @@ public final class MobSpawnConfig {
       add(config, "pufferfish", 5, 1, 3, 15, 255, 0);
       add(config, "fox", 8, 2, 4, 0, 255, 9);
       add(config, "axolotl", 10, 4, 6, -50, 63, 0);
-      add(config, "glow_squid", 20, 4, 6, -50, 14, 0);
+      add(config, "glow_squid", 20, 4, 6, -50, 30, 0);
       add(config, "frog", 10, 2, 5, 0, 255, 9);
       add(config, "tadpole", 0, 1, 1, 0, 255, 0);
       add(config, "camel", 1, 1, 1, 0, 255, 9);
@@ -321,7 +321,9 @@ public final class MobSpawnConfig {
 
   public static boolean allowsPosition(String id, World world, int x, int y, int z) {
     Rule rule = rule(id);
-    if (!rule.enabled || rule.weight == 0 || y < rule.minY || y > rule.maxY) return false;
+    // Frogs in swamp caves ignore the surface height and daylight limits; their habitat checks the cave.
+    boolean caveFrog = id.equals("frog") && FaunaHabitats.caveRoof(world, x, y, z);
+    if (!rule.enabled || rule.weight == 0 || y > rule.maxY || y < (caveFrog ? -50 : rule.minY)) return false;
     boolean dimension = false;
     for (int allowed : rule.dimensions)
       if (world.provider.dimensionId == allowed) {
@@ -333,7 +335,7 @@ public final class MobSpawnConfig {
         id.equals("stone_golem")
             ? world.getBlockLightValue(x, y, z)
             : world.getFullBlockLightValue(x, y, z);
-    if (light < rule.minLight || light > rule.maxLight) return false;
+    if ((light < rule.minLight && !caveFrog) || light > rule.maxLight) return false;
     String biome = world.getBiomeGenForCoords(x, z).biomeName.toLowerCase(Locale.ROOT);
     return FaunaHabitats.allows(
         id,
