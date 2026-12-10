@@ -45,6 +45,8 @@ public final class BlockRegistry {
 
     private static final List<BlockGroundCover> GROUND_COVERS = new ArrayList<>();
     private static final List<BlockVerticalSlab> VERTICAL_SLABS = new ArrayList<>();
+    private static final java.util.Map<BlockVerticalSlab, BlockWallCladding> WALL_CLADDINGS =
+            new java.util.LinkedHashMap<>();
     private static final java.util.Map<BlockVerticalSlab,BlockQuarterColumn> QUARTER_COLUMNS = new java.util.IdentityHashMap<>();
     private static final java.util.Map<BlockVerticalSlab,BlockQuarterColumn> QUARTER_CUBES = new java.util.IdentityHashMap<>();
 
@@ -67,6 +69,7 @@ public final class BlockRegistry {
         // Derived shapes: vertical slabs, quarter columns and cubes, ground covers.
         registerVerticalSlabs();
         registerQuarterColumns();
+        registerWallCladdings();
         registerGroundCovers();
     }
 
@@ -511,6 +514,52 @@ public final class BlockRegistry {
         VERTICAL_SLABS.add(slab);
     }
 
+    private static void registerWallCladdings() {
+        for (BlockVerticalSlab slab : VERTICAL_SLABS) {
+            Block source = slab.source;
+            GameRegistry.UniqueIdentifier id = GameRegistry.findUniqueIdentifierFor(source);
+            if (id == null || !supportsWallCladding(source, id)) continue;
+            int meta = slab.getSourceMetadata();
+            BlockWallCladding cladding = slab instanceof BlockMetaVerticalSlab
+                    ? new BlockMetaWallCladding(source, meta) : new BlockWallCladding(source);
+            String name = "WallCladding_" + id.modId + "_" + id.name + "_" + meta;
+            GameRegistry.registerBlock(cladding.setBlockName(name), BlockWallCladding.ItemWallCladding.class, name);
+            WALL_CLADDINGS.put(slab, cladding);
+        }
+    }
+
+    private static boolean supportsWallCladding(Block source, GameRegistry.UniqueIdentifier id) {
+        if ("minecraft".equals(id.modId)) return source != Blocks.planks && source != Blocks.dirt;
+        if ("mbo".equals(id.modId)) {
+            return source == MboBlocks.greyStone || source == MboBlocks.greyCobblestone
+                    || source == MboBlocks.smoothStone || source == MboBlocks.stonebrick
+                    || source == MboBlocks.sandstone || source == MboBlocks.tuff || source == MboBlocks.prismarine
+                    || source == MboBlocks.irgadBrick || source == MboBlocks.imperialBrick
+                    || source == MboBlocks.heneizenBrick || source == MboBlocks.ashgarBrick
+                    || source == MboBlocks.endbrick || source == MboBlocks.firedClay;
+        }
+        if ("Thaumcraft".equals(id.modId)) return "blockCosmeticSolid".equals(id.name);
+        if (!"minefantasy2".equals(id.modId)) return false;
+        switch (id.name) {
+            case "mud_brick":
+            case "mud_pavement":
+            case "cobble_brick":
+            case "cobble_pavement":
+            case "firebricks":
+            case "reinforced_stone":
+            case "reinforced_stone_bricks":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    public static java.util.Collection<BlockWallCladding> getWallCladdings() {
+        return Collections.unmodifiableCollection(WALL_CLADDINGS.values());
+    }
+
+    public static BlockWallCladding claddingFor(BlockVerticalSlab slab) { return WALL_CLADDINGS.get(slab); }
+
     private static void registerQuarterColumns() {
         BlockQuarterColumn[] columns = new BlockQuarterColumn[12];
         BlockQuarterColumn[] cubes = new BlockQuarterColumn[12];
@@ -551,6 +600,8 @@ public final class BlockRegistry {
                 list.add(new ItemStack(slab));
                 list.add(new ItemStack(columnFor(slab)));
                 list.add(new ItemStack(cubeFor(slab)));
+                BlockWallCladding cladding = claddingFor(slab);
+                if (cladding != null) list.add(new ItemStack(cladding));
             }
         }
     }
@@ -602,7 +653,10 @@ public final class BlockRegistry {
             Block horizontal = GameRegistry.findBlock(id.modId, meta < 8 ? "woodenSingleSlab1" : "woodenSingleSlab2");
             if (horizontal != null) anchor = new ItemStack(horizontal, 1, meta & 7);
         }
-        CreativeTabOrder.register(tab, anchor, new ItemStack(slab), new ItemStack(column), new ItemStack(cube));
+        BlockWallCladding cladding = claddingFor(slab);
+        if (cladding != null) cladding.setCreativeTab(tab);
+        CreativeTabOrder.register(tab, anchor, new ItemStack(slab), new ItemStack(column), new ItemStack(cube),
+                cladding == null ? null : new ItemStack(cladding));
     }
 
     private static String[] copperTextures(String... stages) {

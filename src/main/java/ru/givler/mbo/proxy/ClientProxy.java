@@ -287,6 +287,8 @@ public class ClientProxy extends CommonProxy {
     ClientRegistry.bindTileEntitySpecialRenderer(ru.givler.mbo.tileentity.TileEntityShelf.class, new ru.givler.mbo.client.render.RenderShelfItems());
     ru.givler.mbo.block.BlockVerticalSlab.renderId = RenderingRegistry.getNextAvailableRenderId();
     RenderingRegistry.registerBlockHandler(new ru.givler.mbo.client.render.RenderVerticalSlab());
+    ru.givler.mbo.block.BlockWallCladding.renderId = RenderingRegistry.getNextAvailableRenderId();
+    RenderingRegistry.registerBlockHandler(new ru.givler.mbo.client.render.RenderWallCladding());
 
     ru.givler.mbo.block.BlockGroundCover.renderId = RenderingRegistry.getNextAvailableRenderId();
     RenderingRegistry.registerBlockHandler(new ru.givler.mbo.client.render.RenderGroundCover());

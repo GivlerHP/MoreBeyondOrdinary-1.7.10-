@@ -15,6 +15,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import ru.givler.mbo.block.BlockVerticalSlab;
+import ru.givler.mbo.block.BlockWallCladding;
 import ru.givler.mbo.block.BlockQuarterColumn;
 import ru.givler.mbo.data.world.FenceConnectionData;
 import ru.givler.mbo.integration.minefantasy2.MineFantasyTools;
@@ -26,11 +27,11 @@ public final class BlockConnectionEvents {
     if (event.action != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) return;
     Block block = event.world.getBlock(event.x, event.y, event.z);
     if (block instanceof BlockQuarterColumn) return;
-    if (!(isFenceOrWall(block) || block instanceof BlockVerticalSlab)
+    if (!(isFenceOrWall(block) || block instanceof BlockVerticalSlab || block instanceof BlockWallCladding)
         || !MineFantasyTools.isSaw(event.entityPlayer.getCurrentEquippedItem())) return;
-    if (block instanceof BlockVerticalSlab) {
+    if (block instanceof BlockVerticalSlab || block instanceof BlockWallCladding) {
       int meta = event.world.getBlockMetadata(event.x, event.y, event.z);
-      if (BlockVerticalSlab.isDouble(meta)) return;
+      if (block instanceof BlockVerticalSlab && BlockVerticalSlab.isDouble(meta)) return;
       ItemStack saw = event.entityPlayer.getCurrentEquippedItem();
       if (!event.world.canMineBlock(event.entityPlayer, event.x, event.y, event.z)
           || !event.entityPlayer.canPlayerEdit(event.x, event.y, event.z, event.face, saw)) return;
@@ -39,9 +40,14 @@ public final class BlockConnectionEvents {
         return;
       }
       event.setCanceled(true);
-      if (((BlockVerticalSlab) block).toggleConnections(event.world, event.x, event.y, event.z)) {
+      boolean cladding = block instanceof BlockWallCladding;
+      boolean changed = cladding
+          ? ((BlockWallCladding) block).toggleConnections(event.world, event.x, event.y, event.z)
+          : ((BlockVerticalSlab) block).toggleConnections(event.world, event.x, event.y, event.z);
+      if (changed) {
         event.entityPlayer.swingItem();
-        playSawFeedback(event, !BlockVerticalSlab.connectionsDisabled(meta));
+        playSawFeedback(event, cladding ? !BlockWallCladding.connectionsDisabled(meta)
+            : !BlockVerticalSlab.connectionsDisabled(meta));
       }
       return;
     }

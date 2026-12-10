@@ -11,6 +11,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import ru.givler.mbo.api.content.MboBlocks;
 import ru.givler.mbo.block.BlockVerticalSlab;
+import ru.givler.mbo.block.BlockWallCladding;
 import ru.givler.mbo.block.craft.BlockStonecutter;
 import ru.givler.mbo.recipes.stonecutter.StonecutterRecipe;
 import ru.givler.mbo.recipes.stonecutter.StonecutterRecipes;
@@ -152,6 +153,9 @@ public final class StonecutterRecipeRegistry {
   private static void registerCutShapes() {
     // Use the existing full-block conversions as sources of variants, without following recipe chains.
     List<StonecutterRecipe> conversions = new ArrayList<>(StonecutterRecipes.getAllRecipes());
+    for (BlockWallCladding cladding : BlockRegistry.getWallCladdings()) {
+      addShapeOnce(cladding.ingredient(), new ItemStack(cladding, 5));
+    }
     for (BlockVerticalSlab slab : BlockRegistry.getVerticalSlabs()) {
       ItemStack material = slab.ingredient();
       if (slab.source.getMaterial()!=Material.rock && BlockRegistry.columnFor(slab).getCopperState()<0) continue;
@@ -162,6 +166,8 @@ public final class StonecutterRecipeRegistry {
         ItemStack input = conversion.getInput();
         if (input.isItemEqual(material)) continue;
         addShapes(input,slab);
+        BlockWallCladding cladding = BlockRegistry.claddingFor(slab);
+        if (cladding != null) addShapeOnce(input, new ItemStack(cladding, 5));
       }
       add(new ItemStack(slab),new ItemStack(BlockRegistry.columnFor(slab),2));
       add(new ItemStack(slab),new ItemStack(BlockRegistry.cubeFor(slab),4));

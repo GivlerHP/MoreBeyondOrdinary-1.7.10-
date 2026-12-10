@@ -26,6 +26,7 @@ import ru.givler.mbo.block.BlockDecorModel;
 import ru.givler.mbo.block.DoorBase;
 import ru.givler.mbo.block.BlockCampfire;
 import ru.givler.mbo.block.BlockVerticalSlab;
+import ru.givler.mbo.block.BlockWallCladding;
 import ru.givler.mbo.block.BlockGroundCover;
 import ru.givler.mbo.block.model.BlockModelCollision;
 
@@ -119,7 +120,7 @@ public final class WaterloggedBlockSupport {
   /** Shared block eligibility for server flow, bucket use and client rendering. */
   public static boolean supportsWaterlogging(Block block) {
     if(block==null || block.getMaterial()==Material.lava) return false;
-    if (block instanceof BlockStairs || block instanceof BlockVerticalSlab || block instanceof BlockGroundCover) return true;
+    if (block instanceof BlockStairs || block instanceof BlockVerticalSlab || block instanceof BlockGroundCover || block instanceof BlockWallCladding) return true;
     if (block instanceof BlockChest || block instanceof BlockCampfire
         || block instanceof ru.givler.mbo.block.BlockShelf) return true;
     if (block instanceof BlockSlab) return !block.isOpaqueCube();

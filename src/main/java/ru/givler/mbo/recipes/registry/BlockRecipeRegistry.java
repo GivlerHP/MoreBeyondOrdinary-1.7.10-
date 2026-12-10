@@ -201,6 +201,9 @@ public final class BlockRecipeRegistry {
             GameRegistry.addShapelessRecipe(new ItemStack(cube, 2), new ItemStack(column));
             GameRegistry.addShapelessRecipe(new ItemStack(column), new ItemStack(cube), new ItemStack(cube));
         }
+        for (BlockWallCladding cladding : BlockRegistry.getWallCladdings()) {
+            GameRegistry.addRecipe(new ItemStack(cladding, 12), "XX", "X ", 'X', cladding.ingredient());
+        }
         for (BlockGroundCover cover : BlockRegistry.getGroundCovers()) {
             ItemStack source = cover.ingredient();
             GameRegistry.addRecipe(new ItemStack(cover, 4), "XX", 'X', source);

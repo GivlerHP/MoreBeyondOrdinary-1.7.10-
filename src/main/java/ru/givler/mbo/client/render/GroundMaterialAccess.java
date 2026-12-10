@@ -7,6 +7,7 @@ import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.util.ForgeDirection;
 import ru.givler.mbo.block.BlockGroundCover;
 import ru.givler.mbo.block.BlockVerticalSlab;
+import ru.givler.mbo.block.BlockWallCladding;
 
 /** Material rules see source metadata, which is independent of slab direction and connections. */
 final class GroundMaterialAccess implements IBlockAccess {
@@ -19,12 +20,14 @@ final class GroundMaterialAccess implements IBlockAccess {
     @Override public Block getBlock(int x, int y, int z) {
         Block block = world.getBlock(x, y, z);
         if (block instanceof BlockGroundCover) return ((BlockGroundCover) block).source;
+        if (block instanceof BlockWallCladding) return ((BlockWallCladding) block).source;
         return block instanceof BlockVerticalSlab ? ((BlockVerticalSlab) block).source : block;
     }
 
     @Override public int getBlockMetadata(int x, int y, int z) {
         Block block = world.getBlock(x, y, z);
         if (block instanceof BlockGroundCover) return ((BlockGroundCover) block).getSourceMetadata();
+        if (block instanceof BlockWallCladding) return ((BlockWallCladding) block).getSourceMetadata();
         return block instanceof BlockVerticalSlab ? ((BlockVerticalSlab) block).getSourceMetadata()
                 : world.getBlockMetadata(x, y, z);
     }
