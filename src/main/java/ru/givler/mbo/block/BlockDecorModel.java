@@ -151,6 +151,18 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
     return result == null ? new float[0][] : result;
   }
 
+  /** Every cell of the shape for a facing, as {dx, dy, dz} offsets from the owner and its boxes. */
+  public void forEachShapeCell(int facing, ShapeCellVisitor visitor) {
+    String prefix = (facing & 3) + ":";
+    for (java.util.Map.Entry<String,float[][]> entry : currentShapeCells.entrySet()) {
+      if (!entry.getKey().startsWith(prefix)) continue;
+      String[] xyz = entry.getKey().substring(prefix.length()).split(",");
+      visitor.visit(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2]), entry.getValue());
+    }
+  }
+
+  public interface ShapeCellVisitor { void visit(int dx, int dy, int dz, float[][] boxes); }
+
   public BlockDecorModel withMultipartCollisionBoxes(float[][] boxes) {
     java.util.Map<String,float[][]> cells = ru.givler.mbo.block.model.CollisionShapeParts.cells(boxes);
     collisionBoxes = cells.remove("0,0,0");
@@ -175,6 +187,132 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
     return this;
   }
 
+  /** Decor with hand-made or behaviour-specific shapes keeps them. */
+  private static final java.util.Set<String> CUSTOM_SHAPES = new java.util.HashSet<String>(java.util.Arrays.asList(
+      "iron_cage", "bed_on_chains", "hook", "hanged_corpse", "suspended_corpse", "rope_around_the_neck", "rope_core"));
+
+  /**
+   * Replaces the configured bounds with the hitboxes baked from the geo model
+   * (ModelHitboxes builds them from the geo file). A block that was a single cell stays a single cell:
+   * the shape is clipped to it, so no new helper blocks appear in existing worlds or around
+   * placements. Multi-cell decor keeps its cells, now with the model's real shape.
+   */
+  public void applyModelHitboxes() {
+    // Legacy stacked decor (setModelHeight) places same-block top parts with TOP_META_OFFSET;
+    // converting it would give those parts the base cell's shape in existing worlds.
+    if (blockHeight > 1) return;
+    if (modelName == null || this instanceof ru.givler.mbo.block.model.BlockConnectedRope
+        || this instanceof ru.givler.mbo.block.model.BlockDecorCage
+        || this instanceof ru.givler.mbo.block.craft.BlockDescriptionWorkbench) return;
+    String local = ru.givler.mbo.client.model.decormodels.DecorResourcePaths.localName(modelName);
+    if (CUSTOM_SHAPES.contains(local) || local.matches("rope(_[1-5])?")) return;
+    // Hand-tuned shapes (withMultipartCollisionBoxes) stay as written.
+    if (collisionBoxes != null && !modelCells) return;
+    float[][] boxes = ru.givler.mbo.block.model.ModelHitboxes.get(local);
+    if (boxes == null || boxes.length == 0) return;
+    double[][] parts = ru.givler.mbo.block.model.ModelHitboxes.parts(local);
+    if (parts != null) {
+      modelParts = new double[4][][];
+      modelPartInverses = new double[4][][];
+      for (int f = 0; f < 4; f++) {
+        modelParts[f] = ru.givler.mbo.block.model.ModelParts.rotate(parts, f, modelOffsetY);
+        modelPartInverses[f] = ru.givler.mbo.block.model.ModelParts.inverses(modelParts[f]);
+      }
+    }
+    for (float[] box : boxes) { box[1] += modelOffsetY; box[4] += modelOffsetY; }
+    boolean multiCell = modelCells || !collisionParts.isEmpty();
+    if (!multiCell) {
+      // Clip sideways to the cell, but keep up to two blocks of height: 1.7.10 collects
+      // collision from the block below an entity, so tall single-cell decor (dummy, broom)
+      // keeps its full height without a helper block above it.
+      java.util.List<float[]> clipped = new java.util.ArrayList<float[]>();
+      for (float[] b : boxes) {
+        float[] c = {Math.max(0, b[0]), Math.max(0, b[1]), Math.max(0, b[2]),
+            Math.min(1, b[3]), Math.min(2, b[4]), Math.min(1, b[5])};
+        if (c[0] < c[3] && c[1] < c[4] && c[2] < c[5]) clipped.add(c);
+      }
+      if (clipped.isEmpty()) return;
+      applySingleCellShape(clipped.toArray(new float[clipped.size()][]));
+      return;
+    }
+    // Decor stands on its floor: nothing reaches into the supporting block below.
+    java.util.List<float[]> above = new java.util.ArrayList<float[]>();
+    for (float[] b : boxes) {
+      if (b[4] <= 0) continue;
+      float[] c = b.clone(); c[1] = Math.max(0, c[1]); above.add(c);
+    }
+    if (above.isEmpty()) return;
+    boxes = above.toArray(new float[above.size()][]);
+    if (!ru.givler.mbo.block.model.CollisionShapeParts.cells(boxes).containsKey("0,0,0")) return;
+    withMultipartCollisionBoxes(boxes);
+  }
+
+  /** Oriented model cubes per facing (owner-relative), for exact selection; null if absent. */
+  private double[][][] modelParts, modelPartInverses;
+  private final float[][] modelOutlines = new float[4][];
+
+  public boolean hasModelParts() { return modelParts != null; }
+
+  /** Silhouette outline segments (owner-relative) for a facing, built on first use. */
+  public float[] getModelOutline(int facing) {
+    if (modelParts == null) return null;
+    facing &= 3;
+    if (modelOutlines[facing] == null) {
+      if (facing == 0) modelOutlines[0] = ru.givler.mbo.block.model.ModelParts.outline(modelParts[0]);
+      else {
+        float[] base = getModelOutline(0);
+        float[] out = new float[base.length];
+        for (int i = 0; i < base.length; i += 3) {
+          float x = base[i] - .5F, z = base[i + 2] - .5F, rx, rz;
+          switch (facing) {
+            case 1: rx = -z; rz = x; break;
+            case 2: rx = -x; rz = -z; break;
+            default: rx = z; rz = -x; break;
+          }
+          out[i] = rx + .5F; out[i + 1] = base[i + 1]; out[i + 2] = rz + .5F;
+        }
+        modelOutlines[facing] = out;
+      }
+    }
+    return modelOutlines[facing];
+  }
+
+  /**
+   * Ray trace against the model cubes, for the cell (cx, cy, cz) of the structure owned at
+   * (ox, oy, oz). Only hits inside that cell count, so each helper block reports its own part.
+   */
+  public MovingObjectPosition rayTraceModel(World world, int ox, int oy, int oz, int cx, int cy, int cz,
+      net.minecraft.util.Vec3 start, net.minecraft.util.Vec3 end) {
+    int facing = world.getBlockMetadata(ox, oy, oz) & 3;
+    double[] hit = ru.givler.mbo.block.model.ModelParts.rayTrace(modelParts[facing], modelPartInverses[facing],
+        start.xCoord - ox, start.yCoord - oy, start.zCoord - oz, end.xCoord - ox, end.yCoord - oy, end.zCoord - oz);
+    if (hit == null) return null;
+    double e = 1e-4;
+    double top = cx == ox && cy == oy && cz == oz && collisionParts.isEmpty() ? 2 : 1;
+    double lx = hit[1] - (cx - ox), ly = hit[2] - (cy - oy), lz = hit[3] - (cz - oz);
+    if (lx < -e || lx > 1 + e || ly < -e || ly > top + e || lz < -e || lz > 1 + e) return null;
+    return new MovingObjectPosition(cx, cy, cz, (int) hit[4],
+        net.minecraft.util.Vec3.createVectorHelper(hit[1] + ox, hit[2] + oy, hit[3] + oz));
+  }
+
+  private boolean modelCells;
+
+  /** Lets the model hitboxes span several blocks (helper blocks fill the cells around the owner). */
+  public BlockDecorModel withModelCells() {
+    modelCells = true;
+    return this;
+  }
+
+  /** One-cell shape that may rise above the cell; no helper parts. */
+  private void applySingleCellShape(float[][] boxes) {
+    collisionBoxes = boxes;
+    collisionParts.clear();
+    float[] b = ru.givler.mbo.block.model.CollisionShapeParts.envelope(boxes);
+    withRotatingBounds(b[0], b[1], b[2], b[3], b[4], b[5]);
+    currentShapeCells.clear();
+    for (int facing = 0; facing < 4; facing++) currentShapeCells.put(facing + ":0,0,0", rotateShape(boxes, facing));
+  }
+
   private float[][] rotateShape(float[][] boxes, int facing) {
     float[][] result=new float[boxes.length][];
     for(int i=0;i<boxes.length;i++) result[i]=rotateBounds(boxes[i],facing);
@@ -186,8 +324,8 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
       java.util.List list,net.minecraft.entity.Entity entity) {
     if (collisionBoxes == null) { super.addCollisionBoxesToList(world,x,y,z,query,list,entity); return; }
     if (disableCollision) return;
-    for(float[] box:collisionBoxes) {
-      float[] b=rotateBounds(box,world.getBlockMetadata(x,y,z)&3);
+    // Rotations are precomputed per facing; no per-query allocation or metadata read per box.
+    for(float[] b:getMultipartBoxesForCell(0,0,0,world.getBlockMetadata(x,y,z))) {
       if(!includesModelCollisionBox(world,x,y,z,b))continue;
       AxisAlignedBB a=AxisAlignedBB.getBoundingBox(x+b[0],y+b[1],z+b[2],x+b[3],y+b[4],z+b[5]);
       if(a.intersectsWith(query)) list.add(a);
@@ -295,12 +433,15 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
   public net.minecraft.util.MovingObjectPosition collisionRayTrace(World world, int x, int y, int z,
       net.minecraft.util.Vec3 start, net.minecraft.util.Vec3 end) {
     if (ru.givler.mbo.core.HangingCameraContext.ignore(world, x, y, z)) return null;
+    if (collisionBoxes != null && modelParts != null) {
+      MovingObjectPosition hit = rayTraceModel(world, x, y, z, x, y, z, start, end);
+      setBlockBoundsBasedOnState(world,x,y,z);
+      return hit;
+    }
     if (collisionBoxes != null) {
       MovingObjectPosition closest=null;
-      for(float[] box:collisionBoxes) {
-        float[] b=rotateBounds(box,world.getBlockMetadata(x,y,z)&3);
+      for(float[] b:getMultipartBoxesForCell(0,0,0,world.getBlockMetadata(x,y,z))) {
         if(!includesModelCollisionBox(world,x,y,z,b))continue;
-        setBlockBounds(b[0],b[1],b[2],b[3],b[4],b[5]);
         MovingObjectPosition raw=AxisAlignedBB.getBoundingBox(x+b[0],y+b[1],z+b[2],x+b[3],y+b[4],z+b[5]).calculateIntercept(start,end);
         MovingObjectPosition hit=raw==null?null:new MovingObjectPosition(x,y,z,raw.sideHit,raw.hitVec);
         if(hit!=null && (closest==null || start.squareDistanceTo(hit.hitVec)<start.squareDistanceTo(closest.hitVec))) closest=hit;

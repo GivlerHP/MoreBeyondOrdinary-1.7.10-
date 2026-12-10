@@ -61,6 +61,9 @@ public class BlockModelCollision extends Block implements ITileEntityProvider {
     TileEntityModelCollision part=tile(world,x,y,z);
     if(part!=null) {
       if(world.isRemote)particleSource(world,x,y,z);
+      BlockDecorModel model=part.getOwnerBlock();
+      if(model!=null&&model.hasModelParts()&&world.getBlock(part.getOwnerX(),part.getOwnerY(),part.getOwnerZ())==model)
+        return model.rayTraceModel(world,part.getOwnerX(),part.getOwnerY(),part.getOwnerZ(),x,y,z,start,end);
       MovingObjectPosition closest=null;
       for(float[] b:part.getBoxes()) {
         BlockDecorModel owner=part.getOwnerBlock();

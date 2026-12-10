@@ -41,6 +41,7 @@ public final class TortureHitboxesSmoke {
         TestWorld world=(TestWorld)((sun.misc.Unsafe)access.get(null)).allocateInstance(TestWorld.class);
         Method register=ru.givler.mbo.registry.DecorBlockRegistry.class.getDeclaredMethod("registerTortureModels");
         register.setAccessible(true);register.invoke(null);
+        for(BlockDecorModel model:BlockDecorModel.getAllModels()) model.applyModelHitboxes();
         checkDescriptions();
         int count=0;
         java.util.Set<String> special=new java.util.HashSet<String>(java.util.Arrays.asList(
