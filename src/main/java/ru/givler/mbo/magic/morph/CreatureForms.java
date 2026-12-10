@@ -55,7 +55,7 @@ public final class CreatureForms {
     }
     if (!player.isEntityAlive() || !player.canCommandSenderUseCommand(2, "gamemode")
         || player.isPotionActive(MboPotions.arcaneJammer)
-        || creature(id) == null) return;
+        || !CreatureFormCatalog.forms().containsKey(id)) return;
 
     PacketCreatureForm current = forms.get(owner);
     if (current != null && id.equals(current.form())) return;

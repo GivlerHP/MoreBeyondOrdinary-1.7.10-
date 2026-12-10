@@ -15,7 +15,7 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.settings.KeyBinding;
-import net.minecraft.entity.EntityList;
+import ru.givler.mbo.magic.morph.CreatureFormCatalog;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.boss.BossStatus;
 import net.minecraft.entity.boss.EntityDragon;
@@ -94,7 +94,7 @@ public final class CreatureFormClient {
     if (model == null || model.worldObj != player.worldObj) {
       if (models.containsKey(id) && model == null) return;
       try {
-        model = (EntityLivingBase) EntityList.createEntityByName(form, player.worldObj);
+        model = CreatureFormCatalog.create(form, player.worldObj);
       } catch (RuntimeException | LinkageError e) {
         model = null;
       }

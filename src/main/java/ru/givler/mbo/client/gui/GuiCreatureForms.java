@@ -7,7 +7,7 @@ import java.util.Locale;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
-import net.minecraft.entity.EntityList;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.boss.BossStatus;
 import net.minecraft.entity.passive.EntityBat;
@@ -15,11 +15,12 @@ import net.minecraft.util.StatCollector;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import ru.givler.mbo.client.handler.CreatureFormClient;
-import ru.givler.mbo.magic.morph.CreatureForms;
+import ru.givler.mbo.magic.morph.CreatureFormCatalog;
+import ru.givler.mbo.magic.morph.CreatureFormCatalog.Form;
 
 public final class GuiCreatureForms extends GuiScreen {
   private static final int ROW_HEIGHT = 15;
-  private final List<String> catalog = new ArrayList<>(CreatureForms.creatures().keySet());
+  private final List<String> catalog = new ArrayList<>(CreatureFormCatalog.forms().keySet());
   private final List<String> matches = new ArrayList<>();
   private GuiTextField search;
   private GuiButton apply;
@@ -80,7 +81,8 @@ public final class GuiCreatureForms extends GuiScreen {
     matches.clear();
     for (String id : catalog) {
       if (id.toLowerCase(Locale.ROOT).contains(query)
-          || name(id).toLowerCase(Locale.ROOT).contains(query)) matches.add(id);
+          || name(id).toLowerCase(Locale.ROOT).contains(query)
+          || baseName(CreatureFormCatalog.forms().get(id)).toLowerCase(Locale.ROOT).contains(query)) matches.add(id);
     }
     firstRow = Math.min(firstRow, lastOffset());
     if (!matches.contains(selection)) select(matches.isEmpty() ? null : matches.get(0));
@@ -94,7 +96,7 @@ public final class GuiCreatureForms extends GuiScreen {
     preview = null;
     if (id != null && mc.theWorld != null) {
       try {
-        EntityLivingBase entity = (EntityLivingBase) EntityList.createEntityByName(id, mc.theWorld);
+        EntityLivingBase entity = CreatureFormCatalog.create(id, mc.theWorld);
         if (entity != null && net.minecraft.client.renderer.entity.RenderManager.instance
             .getEntityRenderObject(entity) != null) {
           entity.setPosition(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ);
@@ -224,9 +226,25 @@ public final class GuiCreatureForms extends GuiScreen {
   }
 
   private static String name(String id) {
-    String key = "entity." + id + ".name";
-    String translated = StatCollector.translateToLocal(key);
-    return key.equals(translated) ? id : translated;
+    Form form = CreatureFormCatalog.forms().get(id);
+    if (form.translation == null) return baseName(form);
+    String translated = form.argument == null ? I18n.format(form.translation)
+        : I18n.format(form.translation, I18n.format(form.argument));
+    return form.translation.equals(translated) ? baseName(form) : translated;
+  }
+
+  private static String baseName(Form form) {
+    String unqualified = form.shortName.substring(
+        Math.max(form.shortName.lastIndexOf('.'), form.shortName.lastIndexOf(':')) + 1);
+    for (String entityName : new String[] {form.baseId, form.shortName, unqualified}) {
+      String key = "entity." + entityName + ".name";
+      String translated = I18n.format(key);
+      if (!key.equals(translated)) return translated;
+    }
+    String readable = unqualified.replaceFirst("^(MBO|MF_)", "")
+        .replaceAll("([a-z0-9])([A-Z])", "$1 $2").replace('_', ' ').trim();
+    return readable.isEmpty() ? unqualified
+        : Character.toUpperCase(readable.charAt(0)) + readable.substring(1);
   }
 
   private static String tr(String key) {

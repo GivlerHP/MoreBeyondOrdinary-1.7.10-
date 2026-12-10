@@ -13,6 +13,14 @@ public final class EntityMBOTropicalFish extends EntityMBOFish {
     {9, 14, 0}, {6, 0, 4}, {0, 14, 0}, {1, 7, 0}, {3, 9, 4}, {6, 4, 4}
   };
 
+  public static int commonVariantCount() { return COMMON.length; }
+
+  public static int commonVariant(int index) {
+    int[] common = COMMON[index];
+    int pattern = common[0];
+    return (pattern >= 6 ? 1 : 0) | (pattern % 6) << 8 | common[1] << 16 | common[2] << 24;
+  }
+
   public EntityMBOTropicalFish(World world) {
     super(world);
   }
@@ -38,9 +46,7 @@ public final class EntityMBOTropicalFish extends EntityMBOFish {
       setVariant(group.variant);
       follow(group.leader);
     } else if (rand.nextFloat() < .9F) {
-      int[] common = COMMON[rand.nextInt(COMMON.length)];
-      int pattern = common[0];
-      setVariant((pattern >= 6 ? 1 : 0) | (pattern % 6) << 8 | common[1] << 16 | common[2] << 24);
+      setVariant(commonVariant(rand.nextInt(commonVariantCount())));
       data = new Group(this, variant());
     } else {
       school = false;

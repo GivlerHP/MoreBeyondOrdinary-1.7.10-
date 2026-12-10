@@ -96,6 +96,10 @@ public final class EntityMBOFox extends EntityAnimal {
     return dataWatcher.getWatchableObjectByte(20) != 0;
   }
 
+  public void setSnowy(boolean snow) {
+    dataWatcher.updateObject(20, Byte.valueOf((byte) (snow ? 1 : 0)));
+  }
+
   public int state() {
     return dataWatcher.getWatchableObjectByte(21);
   }
@@ -452,8 +456,7 @@ public final class EntityMBOFox extends EntityAnimal {
   @Override
   public void readEntityFromNBT(NBTTagCompound tag) {
     super.readEntityFromNBT(tag);
-    dataWatcher.updateObject(
-        20, Byte.valueOf((byte) ("snow".equals(tag.getString("Type")) ? 1 : 0)));
+    setSnowy("snow".equals(tag.getString("Type")));
     trusted1 = uuid(tag.getString("Trusted1"));
     trusted2 = uuid(tag.getString("Trusted2"));
     state(tag.getBoolean("Sleeping") ? 1 : 0, 0);
