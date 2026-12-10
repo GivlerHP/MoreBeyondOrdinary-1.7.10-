@@ -3089,3 +3089,13 @@ mbo.loading.chunks=Загрузка чанков: %s / %s
 mbo.loading.lods=Стыковка дальнего ландшафта: %s / %s
 mbo.loading.mesh=Построение геометрии ландшафта
 mbo.loading.failed=Не удалось проверить готовность мира (Esc — меню)
+
+mbo.spellTier.divine=Божественный
+mbo.spell.divine_form=Облик любого существа
+mbo.spell.divine_form.desc=Открывает книгу обликов. Выбери существо, чтобы принять его вид. Чтобы вернуться к своему облику, нажми клавишу «Вернуть свой облик» или выбери эту команду в книге.
+mbo.creatureForm.title=Книга обликов
+mbo.creatureForm.search=Поиск по имени или ID
+mbo.creatureForm.empty=Существа не найдены
+mbo.creatureForm.back=Назад
+mbo.creatureForm.restore=Вернуть свой облик
+mbo.creatureForm.apply=Принять облик

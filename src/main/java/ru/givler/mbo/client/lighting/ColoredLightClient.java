@@ -5,6 +5,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import java.util.*;
 import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
@@ -183,9 +184,15 @@ public final class ColoredLightClient {
     for (Section s : requests) { waiting.add(s); scans.addLast(s); }
   }
 
+  private static final long SCAN_TIME_LIMIT_NANOS = 2_000_000L;
+
   private void scanInputs() {
     int budget = ColoredLightConfig.scanWorkBudget(!scans.isEmpty() || (scanning != null && !known.contains(scanning)));
+    // Cell budget alone does not bound frame time: a 131072-cell urgent budget with slow
+    // block lookups took tens of ms. Cap wall time too; the cursor resumes next tick.
+    long deadline = System.nanoTime() + SCAN_TIME_LIMIT_NANOS;
     while (budget > 0) {
+      if (System.nanoTime() > deadline) return;
       if (scanning != null && loadedChunk(scanning.x, scanning.z) == null) {
         waiting.remove(scanning); scanning = null;
       }
@@ -210,10 +217,14 @@ public final class ColoredLightClient {
       int end = Math.min(4096, cursor + budget);
       ColoredLightAllocationDiagnostics.work(ColoredLightAllocationDiagnostics.SCAN,end-cursor);
       for (; cursor < end; cursor++, budget--) {
+        if ((cursor & 255) == 0 && System.nanoTime() > deadline) break;
         int x = scanning.x * 16 + (cursor & 15), y = scanning.y * 16 + (cursor >> 8), z = scanning.z * 16 + (cursor >> 4 & 15);
         scanEmission[cursor]=0;
         if (!world.blockExists(x, y, z)) { scanOpacity[cursor] = 15; continue; }
         Block block = world.getBlock(x, y, z);
+        // Vanilla air: fully transparent, emits nothing. Skips the opacity call and emission
+        // lookups. Not Material.air in general: mods use it for invisible light sources.
+        if (block == Blocks.air) { scanOpacity[cursor] = 1; continue; }
         scanOpacity[cursor] = (byte) Math.max(1, Math.min(15, block.getLightOpacity(world, x, y, z)));
         scanEmission[cursor] = ColoredLightApi.sample(block, world, x, y, z);
       }

@@ -63,6 +63,8 @@ public class PacketManager {
       ReflectionHelper.findField(SimpleNetworkWrapper.class, "packetCodec");
 
   public static int nextID = 0;
+  private static final int SELECT_CREATURE_FORM_ID = 118;
+  private static final int CREATURE_FORM_STATE_ID = 119;
   private static final int EQUIPMENT_SKIN_PACKET_ID = 120;
   private static final int SILVER_MIRROR_VIEW_PACKET_ID = 121;
   private static final int WARDROBE_OPEN_PACKET_ID = 122;
@@ -81,6 +83,10 @@ public class PacketManager {
         ru.givler.mbo.network.packet.PacketWardrobe.Open.class, WARDROBE_OPEN_PACKET_ID, Side.SERVER);
     INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketSilverMirrorView.Handler.class,
         ru.givler.mbo.network.packet.PacketSilverMirrorView.class, SILVER_MIRROR_VIEW_PACKET_ID, Side.SERVER);
+    INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketSelectCreatureForm.Handler.class,
+        ru.givler.mbo.network.packet.PacketSelectCreatureForm.class, SELECT_CREATURE_FORM_ID, Side.SERVER);
+    INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketCreatureForm.Handler.class,
+        ru.givler.mbo.network.packet.PacketCreatureForm.class, CREATURE_FORM_STATE_ID, Side.CLIENT);
     INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketPossessionInput.Handler.class,ru.givler.mbo.network.packet.PacketPossessionInput.class,nextID++,Side.SERVER);
     INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketPossessionState.Handler.class,ru.givler.mbo.network.packet.PacketPossessionState.class,nextID++,Side.CLIENT);
     INSTANCE.registerMessage(ru.givler.mbo.network.packet.PacketHangingEscape.Handler.class,

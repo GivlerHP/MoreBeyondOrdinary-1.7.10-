@@ -10,6 +10,11 @@ final class MannequinPreview {
 
     static void draw(Minecraft mc, EntityLivingBase entity, int x, int y, int w, int h, int scale,
                      int screenWidth, int screenHeight, float yaw, float pitch) {
+        draw(mc, entity, x, y, w, h, scale, screenWidth, screenHeight, yaw, pitch, scale);
+    }
+
+    static void draw(Minecraft mc, EntityLivingBase entity, int x, int y, int w, int h, int scale,
+                     int screenWidth, int screenHeight, float yaw, float pitch, int anchor) {
         GL11.glPushAttrib(GL11.GL_SCISSOR_BIT | GL11.GL_ENABLE_BIT | GL11.GL_DEPTH_BUFFER_BIT);
         GL11.glPushMatrix();
         try {
@@ -24,7 +29,7 @@ final class MannequinPreview {
             GL11.glRotatef(pitch, 1, 0, 0);
             GL11.glRotatef(yaw, 0, 1, 0);
             GL11.glTranslatef(-centerX, -centerY, -50);
-            GuiInventory.func_147046_a(centerX, centerY + scale, scale, 0, 0, entity);
+            GuiInventory.func_147046_a(centerX, centerY + anchor, scale, 0, 0, entity);
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();

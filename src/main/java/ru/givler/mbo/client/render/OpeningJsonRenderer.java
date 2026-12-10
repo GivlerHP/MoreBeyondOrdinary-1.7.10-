@@ -105,7 +105,21 @@ public final class OpeningJsonRenderer {
         }
     }
 
+    /** Per-block result of {@link #computeSupports}; block properties do not change after init. */
+    private static final java.util.Map<Block, Boolean> SUPPORTS =
+            new java.util.concurrent.ConcurrentHashMap<Block, Boolean>();
+
     public static boolean supports(Block block) {
+        if (block == null) return false;
+        Boolean cached = SUPPORTS.get(block);
+        if (cached == null) {
+            cached = computeSupports(block);
+            SUPPORTS.put(block, cached);
+        }
+        return cached;
+    }
+
+    private static boolean computeSupports(Block block) {
         return block == Blocks.wooden_door || block == Blocks.iron_door
                 || block == MboBlocks.ironTrapdoor
                 || block instanceof DoorBase && (

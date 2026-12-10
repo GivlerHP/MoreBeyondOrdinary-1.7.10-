@@ -1074,6 +1074,14 @@ public final class MagicSpells {
             50,
             150,
             new SummonSpiritHorseExecutor());
+    register(ru.givler.mbo.magic.morph.CreatureForms.SPELL, MagicElement.SORCERY,
+        SpellTier.DIVINE, 0, 0, context -> {
+          if (context.world().isRemote && context.caster() instanceof net.minecraft.entity.player.EntityPlayer) {
+            ru.givler.mbo.MoreBeyondOrdinary.proxy.openCreatureForms();
+          }
+          return ru.givler.mbo.magic.api.SpellResult.PASS;
+        });
+
     SpellRegistry.freeze();
   }
 

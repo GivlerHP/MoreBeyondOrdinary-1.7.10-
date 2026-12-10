@@ -51,6 +51,11 @@ import ru.givler.mbo.tileentity.TileEntityTemporaryMagicBlock;
 import ru.givler.mbo.waterlogging.WaterloggingEventHandler;
 
 public class CommonProxy {
+  public final ru.givler.mbo.magic.morph.CreatureForms creatureForms =
+      new ru.givler.mbo.magic.morph.CreatureForms();
+
+  public void openCreatureForms() {}
+  public void creatureForm(java.util.UUID owner, String form, boolean flying) {}
     public float camelForwardInput(EntityPlayer player) {
         return player.moveForward;
     }
@@ -107,6 +112,7 @@ public class CommonProxy {
     BiomesOPlentyCompat.preInit();
     // After all registries: decor models are also created in BlockRegistry (description workbench).
     DecorBlockRegistry.registerModels();
+    cpw.mods.fml.common.FMLCommonHandler.instance().bus().register(creatureForms);
     MinecraftForge.EVENT_BUS.register(new PotionEvents());
     MinecraftForge.EVENT_BUS.register(new RabbitEvents());
     MinecraftForge.EVENT_BUS.register(new BeltEvents());

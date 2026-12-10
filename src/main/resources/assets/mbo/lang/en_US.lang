@@ -2312,3 +2312,13 @@ mbo.loading.chunks=Loading chunks: %s / %s
 mbo.loading.lods=Connecting LOD terrain: %s / %s
 mbo.loading.mesh=Building terrain meshes
 mbo.loading.failed=Terrain status unavailable (Esc: menu)
+
+mbo.spellTier.divine=Divine
+mbo.spell.divine_form=Any Creature's Form
+mbo.spell.divine_form.desc=Opens the book of forms. Choose a creature to assume its appearance. Use the Restore Own Form key or the matching button in the book to return to your own form.
+mbo.creatureForm.title=Book of Forms
+mbo.creatureForm.search=Search by name or ID
+mbo.creatureForm.empty=No creatures found
+mbo.creatureForm.back=Back
+mbo.creatureForm.restore=Restore Own Form
+mbo.creatureForm.apply=Assume Form

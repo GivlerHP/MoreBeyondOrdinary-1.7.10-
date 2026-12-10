@@ -109,8 +109,11 @@ public final class SmoothOpeningRenderer {
     }
     state.seen = now;
     if (state.open != open) {
-      if (isCarpenterBlock(block)) diag("begin carpenter " + block.getUnlocalizedName() + " at " + x + "," + baseY + "," + z + " open=" + open + " access=" + access.getClass().getName() + " thread=" + Thread.currentThread().getName());
-      state.begin(open, meta, now);
+      // Chunk builders read snapshots that can lag or disagree with the world
+      // (incomplete neighbours, missing tile data). Without a real block change
+      // at this door, adopt the new pose silently instead of animating.
+      if (recentlyChanged(x, baseY, z, now)) state.begin(open, meta, now);
+      else state.settle(open, meta);
     }
     else state.meta = meta;
     if (!state.active(now) && !(access instanceof World) && state.rebuiltAt == 0L
@@ -439,17 +442,50 @@ public final class SmoothOpeningRenderer {
     p[1] = py + x * s + y * c;
   }
 
+  /** Positions (door base and the block above) with a real block change, by time. */
+  private static final ConcurrentMap<Long, Long> CHANGES = new ConcurrentHashMap<Long, Long>();
+  private static final long CHANGE_WINDOW = 3000L;
+  private static final OpeningChangeWatcher WATCHER = new OpeningChangeWatcher();
+  private static World watchedWorld;
+
+  static void blockChanged(int x, int y, int z) {
+    CHANGES.put(packedPosition(x, y, z), System.currentTimeMillis());
+  }
+
+  private static boolean recentlyChanged(int x, int baseY, int z, long now) {
+    // A door's open bit lives in its lower half; the upper half can change too.
+    return changedSince(packedPosition(x, baseY, z), now) || changedSince(packedPosition(x, baseY + 1, z), now);
+  }
+
+  private static boolean changedSince(long key, long now) {
+    Long at = CHANGES.get(key);
+    return at != null && now - at <= CHANGE_WINDOW;
+  }
+
+  private static long packedPosition(int x, int y, int z) {
+    return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFF);
+  }
+
   @SubscribeEvent
   public void tick(TickEvent.ClientTickEvent e) {
     if (e.phase != TickEvent.Phase.END) return;
     renderedBeforeTranslucent = false;
     Minecraft mc = Minecraft.getMinecraft();
     World w = mc.theWorld;
+    if (w != watchedWorld) {
+      if (watchedWorld != null) watchedWorld.removeWorldAccess(WATCHER);
+      if (w != null) w.addWorldAccess(WATCHER);
+      watchedWorld = w;
+      CHANGES.clear();
+    }
     if (w == null) {
       STATES.clear();
       return;
     }
     long now = System.currentTimeMillis();
+    if (!CHANGES.isEmpty())
+      for (Map.Entry<Long, Long> change : CHANGES.entrySet())
+        if (now - change.getValue() > CHANGE_WINDOW) CHANGES.remove(change.getKey(), change.getValue());
 
     // Weakly-consistent iteration is safe while chunk worker threads call begin().
     // Conditional remove avoids deleting a newer State that may have replaced this entry.
@@ -476,6 +512,7 @@ public final class SmoothOpeningRenderer {
     Snapshot snapshot = snapshot(event.world, block, event.x, event.y, event.z);
     if (snapshot == null || event.world.getBlock(event.x, snapshot.baseY, event.z) != block) return;
     long now = System.currentTimeMillis();
+    blockChanged(event.x, snapshot.baseY, event.z);
     Key key = new Key(event.x, snapshot.baseY, event.z);
     State state = STATES.get(key);
     boolean open = (snapshot.meta & 4) != 0;
@@ -630,10 +667,8 @@ public final class SmoothOpeningRenderer {
           FORCED_GARAGE.set(null);
         }
       } else drawnHolder[0] = renderer.renderBlockByRenderType(state.block, state.x, state.y, state.z);
-      boolean drawn = drawnHolder[0];
       if (state.kind == DOOR)
         renderer.renderBlockByRenderType(state.block, state.x, state.y + 1, state.z);
-      if (isCarpenterBlock(state.block)) diag("dynamic carpenter " + state.block.getUnlocalizedName() + " pass=" + MinecraftForgeClient.getRenderPass() + " drawn=" + drawn + " vertices=" + diagVertexCount() + " active=" + state.active(System.currentTimeMillis()) + " tess=" + Tessellator.instance.getClass().getName());
       Tessellator.instance.draw();
     } finally {
       if (jsonModel && cullingEnabled) GL11.glEnable(GL11.GL_CULL_FACE);
@@ -711,24 +746,6 @@ public final class SmoothOpeningRenderer {
     return null;
   }
 
-  // [diagnostic] temporary: Carpenter opening animation under Angelica
-  private static int diagLines;
-  private static void diag(String message) {
-    if (diagLines++ < 200) System.out.println("[MBO-OPEN] " + message);
-  }
-  private static java.lang.reflect.Field diagVertexField;
-  private static int diagVertexCount() {
-    try {
-      if (diagVertexField == null) {
-        for (String name : new String[]{"vertexCount", "field_78406_i"}) {
-          try { diagVertexField = Tessellator.class.getDeclaredField(name); break; } catch (NoSuchFieldException ignored) {}
-        }
-        diagVertexField.setAccessible(true);
-      }
-      return diagVertexField.getInt(Tessellator.instance);
-    } catch (Exception e) { return -1; }
-  }
-
   private static boolean isCarpenterBlock(Block block) {
     return carpenters && CarpenterOpeningBridge.isAny(block);
   }
@@ -771,6 +788,9 @@ public final class SmoothOpeningRenderer {
       from = to = o ? 90 : 0;
       seen = n;
       kind = k;
+      // Never animated: the chunk mesh already holds this pose, nothing to restore.
+      // Left at 0 it drew every newly seen door each frame for ~2.5 s.
+      rebuiltAt = n - 1000L;
     }
 
     synchronized void begin(boolean o, int m, long n) {
@@ -781,6 +801,12 @@ public final class SmoothOpeningRenderer {
       start = n;
       wasActive = true;
       rebuiltAt = 0L;
+    }
+
+    synchronized void settle(boolean o, int m) {
+      open = o;
+      meta = m;
+      from = to = o ? 90 : 0;
     }
 
     boolean active(long n) {

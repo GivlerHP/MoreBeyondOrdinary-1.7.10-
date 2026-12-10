@@ -239,6 +239,15 @@ public class ClientProxy extends CommonProxy {
     Minecraft.getMinecraft().displayGuiScreen(new GuiAdminFireColor(stack));
   }
 
+  @Override public void openCreatureForms() {
+    net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(
+        new ru.givler.mbo.client.gui.GuiCreatureForms());
+  }
+
+  @Override public void creatureForm(java.util.UUID owner, String form, boolean flying) {
+    ru.givler.mbo.client.handler.CreatureFormClient.INSTANCE.state(owner, form, flying);
+  }
+
   @Override public void possessionState(ru.givler.mbo.network.packet.PacketPossessionState state) {
     ru.givler.mbo.client.handler.PossessionClient.INSTANCE.state(state);
   }
@@ -263,6 +272,11 @@ public class ClientProxy extends CommonProxy {
     ru.givler.mbo.client.gui.SingleplayerLoading.install();
     FMLCommonHandler.instance().bus().register(ru.givler.mbo.client.handler.PossessionClient.INSTANCE);
     MinecraftForge.EVENT_BUS.register(ru.givler.mbo.client.handler.PossessionClient.INSTANCE);
+    ru.givler.mbo.client.handler.CreatureFormClient creatureFormClient =
+        ru.givler.mbo.client.handler.CreatureFormClient.INSTANCE;
+    creatureFormClient.registerKey();
+    FMLCommonHandler.instance().bus().register(creatureFormClient);
+    MinecraftForge.EVENT_BUS.register(creatureFormClient);
     ru.givler.mbo.config.ColoredLightSources.reload();
     net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new ru.givler.mbo.client.lighting.ColoredLightCommand());
     FMLCommonHandler.instance().bus().register(ru.givler.mbo.client.lighting.ColoredLightClient.INSTANCE);
