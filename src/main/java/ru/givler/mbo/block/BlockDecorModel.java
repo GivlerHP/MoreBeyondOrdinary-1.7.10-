@@ -1,5 +1,7 @@
 package ru.givler.mbo.block;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -683,7 +685,7 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
   private void placeCollisionParts(World world, int x, int y, int z, int facing) {
     for (ModelCollisionPart part : collisionParts) {
       int[] pos = collisionPosition(x, y, z, facing, part);
-      world.setBlock(pos[0], pos[1], pos[2], BlockRegistry.ModelCollisionPart, 0, 3);
+      world.setBlock(pos[0], pos[1], pos[2], MboBlocks.modelCollisionPart, 0, 3);
       TileEntity tile = world.getTileEntity(pos[0], pos[1], pos[2]);
       if (tile instanceof TileEntityModelCollision) {
         float[][] boxes=new float[part.boxes.length][];
@@ -794,7 +796,7 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
   private void removeCollisionParts(World world, int x, int y, int z, int facing) {
     for (ModelCollisionPart part : collisionParts) {
       int[] pos = collisionPosition(x, y, z, facing, part);
-      if (world.getBlock(pos[0], pos[1], pos[2]) == BlockRegistry.ModelCollisionPart) {
+      if (world.getBlock(pos[0], pos[1], pos[2]) == MboBlocks.modelCollisionPart) {
         TileEntity tile = world.getTileEntity(pos[0], pos[1], pos[2]);
         if (tile instanceof TileEntityModelCollision) {
           TileEntityModelCollision collision = (TileEntityModelCollision) tile;

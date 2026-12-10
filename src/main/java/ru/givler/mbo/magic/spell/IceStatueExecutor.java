@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.block.Block;
 import net.minecraft.entity.*;
 import net.minecraft.util.Vec3;
@@ -35,7 +37,7 @@ public final class IceStatueExecutor implements SpellExecutor {
     t.extinguish();
     t.hurtTime = 0;
     for (int i = 1; i <= n; i++) {
-      c.world().setBlock(x, y + i - 1, z, BlockRegistry.FrozenStatue);
+      c.world().setBlock(x, y + i - 1, z, MboBlocks.frozenStatue);
       if (c.world().getTileEntity(x, y + i - 1, z) instanceof TileEntityPetrifiedStatue)
         ((TileEntityPetrifiedStatue) c.world().getTileEntity(x, y + i - 1, z))
             .configure(t, i, n, Math.max(1, (int) (base * c.duration())));

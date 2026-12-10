@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.util.Facing;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
@@ -29,7 +31,7 @@ public final class LightExecutor implements SpellExecutor {
     }
     if (!context.world().isAirBlock(x, y, z)) return SpellResult.PASS;
     if (!context.world().isRemote) {
-      context.world().setBlock(x, y, z, BlockRegistry.TemporaryLight);
+      context.world().setBlock(x, y, z, MboBlocks.temporaryLight);
       if (context.world().getTileEntity(x, y, z) instanceof TileEntityTemporaryMagicBlock) {
         ((TileEntityTemporaryMagicBlock) context.world().getTileEntity(x, y, z))
             .setLifetime(Math.max(1, (int) (600 * context.duration())));

@@ -1,5 +1,9 @@
 package ru.givler.mbo.integration.attackdelay;
 
+import ru.givler.mbo.api.content.MboEnchantments;
+
+import ru.givler.mbo.api.content.MboPotions;
+
 import java.lang.reflect.Proxy;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -8,7 +12,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import ru.givler.mbo.registry.EnchantmentRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Optional API bridge: AttackDelay owns combat timings; MBO contributes enchantment/effect factors. */
 public final class AttackDelayCombatIntegration {
@@ -37,16 +40,16 @@ public final class AttackDelayCombatIntegration {
         }
     }
     public static float speed(EntityLivingBase user,ItemStack stack) {
-        return (1F+.1F*level(EnchantmentRegistry.ATTACK_SPEED,stack))
-                *(1F+.1F*effectLevel(user,PotionRegistry.AttackHaste))
-                *reduction(.1F,level(EnchantmentRegistry.ATTACK_SLOWNESS,stack))
-                *reduction(.1F,effectLevel(user,PotionRegistry.AttackSlowness));
+        return (1F+.1F*level(MboEnchantments.attackSpeed,stack))
+                *(1F+.1F*effectLevel(user,MboPotions.attackHaste))
+                *reduction(.1F,level(MboEnchantments.attackSlowness,stack))
+                *reduction(.1F,effectLevel(user,MboPotions.attackSlowness));
     }
     public static float reach(EntityLivingBase user,ItemStack stack) {
-        return (1F+.1F*level(EnchantmentRegistry.EXTENDED_REACH,stack))
-                *(1F+.1F*effectLevel(user,PotionRegistry.LongReach))
-                *reduction(.1F,level(EnchantmentRegistry.SHORT_REACH,stack))
-                *reduction(.1F,effectLevel(user,PotionRegistry.ShortReach));
+        return (1F+.1F*level(MboEnchantments.extendedReach,stack))
+                *(1F+.1F*effectLevel(user,MboPotions.longReach))
+                *reduction(.1F,level(MboEnchantments.shortReach,stack))
+                *reduction(.1F,effectLevel(user,MboPotions.shortReach));
     }
     private static float reduction(float perLevel,int level) { return Math.max(.1F,1F-perLevel*level); }
     private static int level(Enchantment enchantment,ItemStack stack) {

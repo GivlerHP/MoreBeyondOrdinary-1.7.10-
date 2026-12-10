@@ -1,5 +1,7 @@
 package ru.givler.mbo.network.packet;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
@@ -26,8 +28,8 @@ public final class PacketAdminFireColor implements IMessage {
         @Override public void run() {
           ItemStack held = player.getCurrentEquippedItem();
           if (message.color >= 0 && message.color <= 16
-              && BuilderAccess.canUseTool(player, ItemRegistry.AdminLighter)
-              && held != null && held.getItem() == ItemRegistry.AdminLighter)
+              && BuilderAccess.canUseTool(player, MboItems.adminLighter)
+              && held != null && held.getItem() == MboItems.adminLighter)
             held.setItemDamage(message.color == 16 ? 0 : message.color + 1);
         }
       });

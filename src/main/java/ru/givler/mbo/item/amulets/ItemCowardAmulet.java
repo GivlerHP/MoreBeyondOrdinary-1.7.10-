@@ -1,5 +1,7 @@
 package ru.givler.mbo.item.amulets;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -9,7 +11,6 @@ import net.minecraft.potion.PotionEffect;
 import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.item.ItemAmuletBase;
 import ru.givler.mbo.registry.CreativeTabRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public class ItemCowardAmulet extends ItemAmuletBase {
 
@@ -26,7 +27,7 @@ public class ItemCowardAmulet extends ItemAmuletBase {
     public void activate(EntityPlayer player, ItemStack stack) {
         player.addPotionEffect(new PotionEffect(Potion.invisibility.id, 600, 0));
         player.addPotionEffect(new PotionEffect(Potion.resistance.id, 160, 4));
-        player.addPotionEffect(new PotionEffect(PotionRegistry.Disarm.id, 600, 0));
+        player.addPotionEffect(new PotionEffect(MboPotions.disarm.id, 600, 0));
         player.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 200, 0));
     }
 

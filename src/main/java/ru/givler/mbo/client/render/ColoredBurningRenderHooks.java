@@ -1,5 +1,9 @@
 package ru.givler.mbo.client.render;
 
+import ru.givler.mbo.block.BlockColourFire;
+
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.block.BlockFire;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
@@ -40,7 +44,7 @@ public final class ColoredBurningRenderHooks {
   private static IIcon icon(BlockFire vanilla, int layer, Entity entity) {
     int color = color(entity);
     if (color >= 0) {
-        IIcon colored = BlockRegistry.ColourFire.getColoredFireIcon(color, layer);
+        IIcon colored = ((BlockColourFire) MboBlocks.colourFire).getColoredFireIcon(color, layer);
         if (colored != null) return colored;
     }
     return vanilla.getFireIcon(layer);

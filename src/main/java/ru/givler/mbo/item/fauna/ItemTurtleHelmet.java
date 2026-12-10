@@ -1,5 +1,7 @@
 package ru.givler.mbo.item.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -25,6 +27,6 @@ public final class ItemTurtleHelmet extends ItemCustomArmor {
 
   @Override
   public boolean getIsRepairable(ItemStack armor, ItemStack ingredient) {
-    return ingredient != null && ingredient.getItem() == ItemRegistry.turtleScute;
+    return ingredient != null && ingredient.getItem() == MboItems.turtleScute;
   }
 }

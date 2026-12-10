@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.gui;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiChest;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -16,7 +18,7 @@ public class GuiLockableChest extends GuiChest {
     @Override public void initGui(){
         super.initGui();
         ItemStack held=mc.thePlayer.getCurrentEquippedItem();
-        if(mc.thePlayer.capabilities.isCreativeMode && held!=null && held.getItem()==ItemRegistry.AdminKey)
+        if(mc.thePlayer.capabilities.isCreativeMode && held!=null && held.getItem()==MboItems.adminKey)
             buttonList.add(new GuiButton(901,guiLeft+xSize-82,guiTop-24,76,20,StatCollector.translateToLocal("mbo.lock.gui.configure")));
     }
     @Override protected void actionPerformed(GuiButton button){

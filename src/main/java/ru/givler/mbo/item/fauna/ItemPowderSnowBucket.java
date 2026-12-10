@@ -1,5 +1,7 @@
 package ru.givler.mbo.item.fauna;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -28,7 +30,7 @@ public final class ItemPowderSnowBucket extends ItemBase {
     }
     if (!player.canPlayerEdit(x, y, z, hit.sideHit, stack)
         || !world.getBlock(x, y, z).isReplaceable(world, x, y, z)) return stack;
-    if (!world.isRemote && world.setBlock(x, y, z, BlockRegistry.powderSnow, 0, 3)) {
+    if (!world.isRemote && world.setBlock(x, y, z, MboBlocks.powderSnow, 0, 3)) {
       world.playSoundEffect(x + .5, y + .5, z + .5, "mbo:item.bucket.empty_powder_snow", 1, 1);
       if (!player.capabilities.isCreativeMode) return new ItemStack(Items.bucket);
     }

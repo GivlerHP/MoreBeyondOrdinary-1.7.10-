@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.magic;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
@@ -14,7 +16,6 @@ import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.particles.ParticleSettings;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Frost charge which freezes an area and releases ten ice shards on impact. */
 public final class EntityIceCharge extends EntityThrowable implements IEntityAdditionalSpawnData {
@@ -61,7 +62,7 @@ public final class EntityIceCharge extends EntityThrowable implements IEntityAdd
       direct.attackEntityFrom(
           DamageSource.causeIndirectMagicDamage(this, getThrower()).setProjectile(),
           4.0F * damageMultiplier);
-      SyncedPotionEffects.apply(direct, new PotionEffect(PotionRegistry.Frost.id, 120, 1, true));
+      SyncedPotionEffects.apply(direct, new PotionEffect(MboPotions.frost.id, 120, 1, true));
     }
     playSound("random.glass", 1.5F, rand.nextFloat() * 0.4F + 0.6F);
     playSound("mbo:ice", 1.2F, rand.nextFloat() * 0.4F + 1.2F);
@@ -72,7 +73,7 @@ public final class EntityIceCharge extends EntityThrowable implements IEntityAdd
             EntityLivingBase.class, boundingBox.expand(radius, radius, radius));
     for (EntityLivingBase target : targets)
       if (target != direct && target != getThrower()) {
-        SyncedPotionEffects.apply(target, new PotionEffect(PotionRegistry.Frost.id, 100, 0, true));
+        SyncedPotionEffects.apply(target, new PotionEffect(MboPotions.frost.id, 100, 0, true));
       }
     EntityLivingBase caster = getThrower();
     if (caster != null)

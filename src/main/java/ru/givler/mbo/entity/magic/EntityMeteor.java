@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.magic;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.item.EntityFallingBlock;
@@ -17,7 +19,7 @@ public final class EntityMeteor extends EntityFallingBlock implements IEntityAdd
   }
 
   public EntityMeteor(World world, double x, double y, double z, float area) {
-    super(world, x, y, z, BlockRegistry.MeteorBlock);
+    super(world, x, y, z, MboBlocks.meteorBlock);
     this.area = area;
     setSize(.98F, .98F);
     motionY = -1;

@@ -1,5 +1,7 @@
 package ru.givler.mbo.core;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.block.Block;
 import net.minecraft.world.World;
 import net.minecraft.util.Facing;
@@ -11,14 +13,14 @@ public final class ObserverHooks {
     private ObserverHooks() {}
 
     public static void onBlockChanged(World world, int x, int y, int z) {
-        if (world.isRemote || BlockRegistry.Observer == null) return;
+        if (world.isRemote || MboBlocks.observer == null) return;
         for (int side = 0; side < 6; side++) {
             int nx = x + Facing.offsetsXForSide[side];
             int ny = y + Facing.offsetsYForSide[side];
             int nz = z + Facing.offsetsZForSide[side];
             if (ny < ru.givler.mbo.lighting.ColoredLightApi.minimumY(world) || ny >= world.getActualHeight() || !world.blockExists(nx, ny, nz)) continue;
             Block neighbor = world.getBlock(nx, ny, nz);
-            if (neighbor == BlockRegistry.Observer)
+            if (neighbor == MboBlocks.observer)
                 ((BlockObserver) neighbor).observedChange(world, nx, ny, nz, x, y, z);
         }
     }

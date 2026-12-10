@@ -1,5 +1,9 @@
 package ru.givler.mbo.recipes.registry;
 
+import ru.givler.mbo.api.content.MboItems;
+
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.Loader;
 import net.minecraft.item.Item;
@@ -8,161 +12,168 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
-import ru.givler.mbo.block.BlockMeta;
-import ru.givler.mbo.block.BlockMetaSlab;
+import java.util.Arrays;
+import net.minecraft.block.Block;
+import ru.givler.mbo.block.*;
 import ru.givler.mbo.registry.BlockRegistry;
 import ru.givler.mbo.registry.ItemRegistry;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
-public class BlockRecipeRegistry {
-    public static void init() {
+/** MBO block recipes. */
+public final class BlockRecipeRegistry {
+    private BlockRecipeRegistry() {}
+
+    public static void register() {
+        registerDerivedShapes();
+        registerShelvesSlabsAndFences();
+        registerBanner();
         registerHoneycomb("BiomesOPlenty", "food", 9);
         registerHoneycomb("Growthcraft|Bees", "grc.honeyCombFilled", 0);
-        GameRegistry.addShapelessRecipe(new ItemStack(BlockRegistry.FramelessGlass), Blocks.glass);
+        GameRegistry.addShapelessRecipe(new ItemStack(MboBlocks.framelessGlass), Blocks.glass);
         for (int color = 0; color < 16; color++)
-            GameRegistry.addShapelessRecipe(new ItemStack(BlockRegistry.FramelessStainedGlass, 1, color),
+            GameRegistry.addShapelessRecipe(new ItemStack(MboBlocks.framelessStainedGlass, 1, color),
                     new ItemStack(Blocks.stained_glass, 1, color));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.Observer),
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.observer),
                 "CCC", "RRQ", "CCC", 'C', Blocks.cobblestone, 'R', "dustRedstone",
                 'Q', Items.quartz));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.CopperBlock),
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.copperBlock),
                 "III", "III", "III", 'I', "ingotCopper"));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ItemRegistry.CopperIngot, 9),
-                "B", 'B', new ItemStack(BlockRegistry.CopperBlock)));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.CutCopper, 4),
-                "BB", "BB", 'B', new ItemStack(BlockRegistry.CopperBlock)));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.ChiseledCopper),
-                "B", "B", 'B', new ItemStack(BlockRegistry.CutCopperSlabs[0])));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.CopperGrate, 4),
-                " B ", "B B", " B ", 'B', new ItemStack(BlockRegistry.CopperBlock)));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.CutCopperStairs[0], 4),
-                "B  ", "BB ", "BBB", 'B', new ItemStack(BlockRegistry.CutCopper)));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.CutCopperSlabs[0], 6),
-                "BBB", 'B', new ItemStack(BlockRegistry.CutCopper)));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.CopperTrapdoors[0], 2),
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboItems.copperIngot, 9),
+                "B", 'B', new ItemStack(MboBlocks.copperBlock)));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.cutCopper, 4),
+                "BB", "BB", 'B', new ItemStack(MboBlocks.copperBlock)));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.chiseledCopper),
+                "B", "B", 'B', new ItemStack(MboBlocks.cutCopperSlabs[0])));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.copperGrate, 4),
+                " B ", "B B", " B ", 'B', new ItemStack(MboBlocks.copperBlock)));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.cutCopperStairs[0], 4),
+                "B  ", "BB ", "BBB", 'B', new ItemStack(MboBlocks.cutCopper)));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.cutCopperSlabs[0], 6),
+                "BBB", 'B', new ItemStack(MboBlocks.cutCopper)));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.copperTrapdoors[0], 2),
                 "III", "III", 'I', "ingotCopper"));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ItemRegistry.CopperDoorItems[0], 3),
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboItems.copperDoorItems[0], 3),
                 "II", "II", "II", 'I', "ingotCopper"));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.CopperBulbs[0], 4),
-                " C ", "CBC", " R ", 'C', new ItemStack(BlockRegistry.CopperBlock),
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.copperBulbs[0], 4),
+                " C ", "CBC", " R ", 'C', new ItemStack(MboBlocks.copperBlock),
                 'B', Items.blaze_rod, 'R', "dustRedstone"));
         if (!Loader.isModLoaded("BiomesOPlenty") && !Loader.isModLoaded("Growthcraft|Bees")) {
-            GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ItemRegistry.Honeycomb),
+            GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboItems.honeycomb),
                     " S ", "SLS", " S ", 'S', Items.sugar, 'L', Items.slime_ball));
         }
         for (int stage = 0; stage < 4; stage++) {
-            addWaxRecipe(new ItemStack(BlockRegistry.CopperBlock, 1, stage),
-                    new ItemStack(BlockRegistry.CopperBlock, 1, stage + 8));
-            addWaxRecipe(new ItemStack(BlockRegistry.CutCopper, 1, stage),
-                    new ItemStack(BlockRegistry.CutCopper, 1, stage + 8));
-            addWaxRecipe(new ItemStack(BlockRegistry.ChiseledCopper, 1, stage),
-                    new ItemStack(BlockRegistry.ChiseledCopper, 1, stage + 8));
-            addWaxRecipe(new ItemStack(BlockRegistry.CopperGrate, 1, stage),
-                    new ItemStack(BlockRegistry.CopperGrate, 1, stage + 8));
-            addWaxRecipe(new ItemStack(BlockRegistry.CutCopperStairs[stage]),
-                    new ItemStack(BlockRegistry.CutCopperStairs[stage + 8]));
-            addWaxRecipe(new ItemStack(BlockRegistry.CutCopperSlabs[stage]),
-                    new ItemStack(BlockRegistry.CutCopperSlabs[stage + 8]));
-            addWaxRecipe(new ItemStack(BlockRegistry.CopperTrapdoors[stage]),
-                    new ItemStack(BlockRegistry.CopperTrapdoors[stage + 8]));
-            addWaxRecipe(new ItemStack(ItemRegistry.CopperDoorItems[stage]),
-                    new ItemStack(ItemRegistry.CopperDoorItems[stage + 8]));
-            addWaxRecipe(new ItemStack(BlockRegistry.CopperBulbs[stage]),
-                    new ItemStack(BlockRegistry.CopperBulbs[stage + 8]));
+            addWaxRecipe(new ItemStack(MboBlocks.copperBlock, 1, stage),
+                    new ItemStack(MboBlocks.copperBlock, 1, stage + 8));
+            addWaxRecipe(new ItemStack(MboBlocks.cutCopper, 1, stage),
+                    new ItemStack(MboBlocks.cutCopper, 1, stage + 8));
+            addWaxRecipe(new ItemStack(MboBlocks.chiseledCopper, 1, stage),
+                    new ItemStack(MboBlocks.chiseledCopper, 1, stage + 8));
+            addWaxRecipe(new ItemStack(MboBlocks.copperGrate, 1, stage),
+                    new ItemStack(MboBlocks.copperGrate, 1, stage + 8));
+            addWaxRecipe(new ItemStack(MboBlocks.cutCopperStairs[stage]),
+                    new ItemStack(MboBlocks.cutCopperStairs[stage + 8]));
+            addWaxRecipe(new ItemStack(MboBlocks.cutCopperSlabs[stage]),
+                    new ItemStack(MboBlocks.cutCopperSlabs[stage + 8]));
+            addWaxRecipe(new ItemStack(MboBlocks.copperTrapdoors[stage]),
+                    new ItemStack(MboBlocks.copperTrapdoors[stage + 8]));
+            addWaxRecipe(new ItemStack(MboItems.copperDoorItems[stage]),
+                    new ItemStack(MboItems.copperDoorItems[stage + 8]));
+            addWaxRecipe(new ItemStack(MboBlocks.copperBulbs[stage]),
+                    new ItemStack(MboBlocks.copperBulbs[stage + 8]));
         }
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.IronTrapdoor),
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.ironTrapdoor),
                 "II", "II", 'I', "ingotIron"));
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockRegistry.Barrel),
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(MboBlocks.barrel),
                 "PSP", "P P", "PSP", 'P', "plankWood", 'S', "slabWood"));
-        //Серый камень
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockGreyStone, 8),
+        //Grey stone
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.greyStone, 8),
                 "xxx",
                 "xyx",
                 "xxx",
                 'x', Blocks.stone,
                 'y', new ItemStack(Items.dye, 1, 8)
         );
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockGreyCobblestone, 8),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.greyCobblestone, 8),
                 "xxx",
                 "xyx",
                 "xxx",
                 'x', Blocks.cobblestone,
                 'y', new ItemStack(Items.dye, 1, 8)
         );
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockGreyCobblesMossy, 1, 2),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.greyCobblesMossy, 1, 2),
                 "xy",
-                'x', new ItemStack(BlockRegistry.BlockGreyCobblestone, 1, 0),
+                'x', new ItemStack(MboBlocks.greyCobblestone, 1, 0),
                 'y', Blocks.vine
         );
-        //Серые кирпичи
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockStonebrick, 4, 0),
+        //Grey bricks
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.stonebrick, 4, 0),
                 "xx",
                 "xx",
-                'x', BlockRegistry.BlockGreyStone
+                'x', MboBlocks.greyStone
         );
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockStonebrick, 1, 1),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.stonebrick, 1, 1),
                 "x",
-                'x', new ItemStack(BlockRegistry.BlockStonebrick, 1, 0)
+                'x', new ItemStack(MboBlocks.stonebrick, 1, 0)
         );
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockStonebrick, 1, 2),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.stonebrick, 1, 2),
                 "xy",
-                'x', new ItemStack(BlockRegistry.BlockStonebrick, 1, 0),
+                'x', new ItemStack(MboBlocks.stonebrick, 1, 0),
                 'y', Blocks.vine
         );
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.TotemStone, 6),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.totemStone, 6),
                 "xyx",
                 "x x",
                 "xyx",
                 'x', new ItemStack(Blocks.stonebrick, 1),
                 'y', Blocks.stone_slab
         );
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockStonebrick, 4, 3),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.stonebrick, 4, 3),
                 " x ",
                 "x x",
                 " x ",
-                'x', new ItemStack(BlockRegistry.BlockStonebrick, 1, 0)
+                'x', new ItemStack(MboBlocks.stonebrick, 1, 0)
         );
-        //Обоженные глиняные кирпичи
+        //Fired clay bricks
         GameRegistry.addSmelting(new ItemStack(Blocks.brick_block, 1, 0),
-                new ItemStack(BlockRegistry.BlockFiredClay, 1, 0), 0.2F);
-        //Крепкий песчаник
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockSandstone, 8, 0),
+                new ItemStack(MboBlocks.firedClay, 1, 0), 0.2F);
+        //Hardened sandstone
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.sandstone, 8, 0),
                 "xyx",
                 "yyy",
                 "xyx",
                 'x', Blocks.sandstone,
                 'y', Blocks.sand
         );
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockSandstone, 4, 1),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.sandstone, 4, 1),
                 "xx",
                 "xx",
-                'x', new ItemStack(BlockRegistry.BlockSandstone, 8, 0)
+                'x', new ItemStack(MboBlocks.sandstone, 8, 0)
         );
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockSandstone, 4, 2),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.sandstone, 4, 2),
                 " x ",
                 "x x",
                 " x ",
-                'x', new ItemStack(BlockRegistry.BlockSandstone, 8, 0)
+                'x', new ItemStack(MboBlocks.sandstone, 8, 0)
         );
-        //МФ кирпичи
-        // Туф
+        //MF bricks
+        // Tuff
         BlockMetaSlab.addStandardRecipes(
-                BlockRegistry.SlabTuff, (BlockMeta) BlockRegistry.BlockTuff);
+                ((BlockMetaSlab[]) MboBlocks.slabTuff), (BlockMeta) MboBlocks.tuff);
 
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockChiseledTuff),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.chiseledTuff),
                 "x",
                 "x",
-                'x', new ItemStack(BlockRegistry.SlabTuff[0])
+                'x', new ItemStack(MboBlocks.slabTuff[0])
         );
-        GameRegistry.addRecipe(new ItemStack(BlockRegistry.BlockChiseledTuffBricks),
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.chiseledTuffBricks),
                 "x",
                 "x",
-                'x', new ItemStack(BlockRegistry.SlabTuff[2])
+                'x', new ItemStack(MboBlocks.slabTuff[2])
         );
 
-        // Призмарин
+        // Prismarine
         BlockMetaSlab.addStandardRecipes(
-                BlockRegistry.SlabPrismarine, (BlockMeta) BlockRegistry.BlockPrismarine);
+                ((BlockMetaSlab[]) MboBlocks.slabPrismarine), (BlockMeta) MboBlocks.prismarine);
 
     }
 
@@ -174,5 +185,73 @@ public class BlockRecipeRegistry {
         Item item = GameRegistry.findItem(modId, name);
         if (item != null)
             OreDictionary.registerOre("materialHoneycomb", new ItemStack(item, 1, metadata));
+    }
+
+    /** Vertical slabs, quarter columns and cubes, ground covers from their source blocks. */
+    private static void registerDerivedShapes() {
+        for (BlockVerticalSlab slab : BlockRegistry.getVerticalSlabs()) {
+            ItemStack source = slab.ingredient();
+            BlockQuarterColumn column = BlockRegistry.columnFor(slab);
+            BlockQuarterColumn cube = BlockRegistry.cubeFor(slab);
+            GameRegistry.addRecipe(new ItemStack(slab, 6), "X", "X", "X", 'X', source);
+            GameRegistry.addShapelessRecipe(new ItemStack(column, 2), new ItemStack(slab));
+            GameRegistry.addShapelessRecipe(new ItemStack(slab), new ItemStack(column), new ItemStack(column));
+            GameRegistry.addShapelessRecipe(source, new ItemStack(column), new ItemStack(column),
+                    new ItemStack(column), new ItemStack(column));
+            GameRegistry.addShapelessRecipe(new ItemStack(cube, 2), new ItemStack(column));
+            GameRegistry.addShapelessRecipe(new ItemStack(column), new ItemStack(cube), new ItemStack(cube));
+        }
+        for (BlockGroundCover cover : BlockRegistry.getGroundCovers()) {
+            ItemStack source = cover.ingredient();
+            GameRegistry.addRecipe(new ItemStack(cover, 4), "XX", 'X', source);
+            Object[] layers = new Object[8];
+            Arrays.fill(layers, Item.getItemFromBlock(cover));
+            GameRegistry.addShapelessRecipe(source, layers);
+        }
+    }
+
+    /** Shelves, slabs, slime, fences and fence gates. */
+    private static void registerShelvesSlabsAndFences() {
+        Block[] shelfLogs = {MboBlocks.debarkedOak, MboBlocks.debarkedSpruce, MboBlocks.debarkedBirch,
+                MboBlocks.debarkedJungle, MboBlocks.debarkedAcacia, MboBlocks.debarkedBigOak};
+        for (int i = 0; i < MboBlocks.shelves.length; i++) {
+            GameRegistry.addRecipe(new ItemStack(MboBlocks.shelves[i], 6), "LLL", "   ", "LLL",
+                    'L', new ItemStack(shelfLogs[i], 1, OreDictionary.WILDCARD_VALUE));
+        }
+
+        BlockMetaSlab.addStandardRecipes(MboBlocks.slabRoofStandart,  MboBlocks.roofStandart);
+        BlockMetaSlab.addStandardRecipes(MboBlocks.slabRoofLaminated, MboBlocks.roofLaminated);
+        BlockMetaSlab.addStandardRecipes(MboBlocks.slabRoofSheet,     MboBlocks.roofSheet);
+        BlockMetaSlab.addStandardRecipes(MboBlocks.slabRoofFlake,     MboBlocks.roofFlake);
+        BlockMetaSlab.addStandardRecipes(MboBlocks.slabRoofWood,      MboBlocks.roofWood);
+
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabCobblestone,   MboBlocks.greyCobblestone);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabStone,         MboBlocks.greyStone);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabStonebrick,    MboBlocks.stonebrick);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabSandstone,     MboBlocks.sandstone);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabIrgadBrick,    MboBlocks.irgadBrick);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabEndbrick,      MboBlocks.endbrick);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabImperialBrick, MboBlocks.imperialBrick);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabHeneizenBrick, MboBlocks.heneizenBrick);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabAshgarBrick,   MboBlocks.ashgarBrick);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabFiredClay,     MboBlocks.firedClay);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabSmoothStone,   MboBlocks.smoothStone);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabDirt,          Blocks.dirt);
+
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.slimeBlock), "SSS", "SSS", "SSS", 'S', Items.slime_ball);
+        GameRegistry.addShapelessRecipe(new ItemStack(Items.slime_ball, 9), MboBlocks.slimeBlock);
+
+        ((BlockBasicFence) MboBlocks.fenceVanilla).addStandardRecipes();
+        for (Block gate : new Block[] {MboBlocks.fenceGateSpruce, MboBlocks.fenceGateBirch,
+                MboBlocks.fenceGateJungle, MboBlocks.fenceGateAcacia, MboBlocks.fenceGateDarkOak})
+            ((BlockBasicFenceGate) gate).addStandardRecipe();
+    }
+
+    /** Banners of all 16 colours and the loom. */
+    private static void registerBanner() {
+        for (int color = 0; color < 16; color++)
+            GameRegistry.addRecipe(new ItemStack(MboBlocks.banner, 1, color), "WWW", "WWW", " S ",
+                    'W', new ItemStack(Blocks.wool, 1, color), 'S', Items.stick);
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.loom), "SS", "PP", 'S', Items.string, 'P', Blocks.planks);
     }
 }

@@ -1,5 +1,7 @@
 package ru.givler.mbo.proxy;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.FMLCommonHandler;
 import ru.givler.mbo.integration.biomesoplenty.BiomesOPlentyCompat;
 import ru.givler.mbo.integration.minefantasy2.MineFantasyCompat;
@@ -21,7 +23,7 @@ import ru.givler.mbo.dungeon.DungeonTriggerEventHandler;
 import ru.givler.mbo.dungeon.IllusoryWallHitHandler;
 import ru.givler.mbo.editor.AreaEditorInteractionHandler;
 import ru.givler.mbo.handler.*;
-import ru.givler.mbo.fire.ColoredBurning;
+import ru.givler.mbo.handler.ColoredBurning;
 import ru.givler.mbo.magic.MagicModule;
 import ru.givler.mbo.magic.item.SpectralItemEvents;
 import ru.givler.mbo.movingplatform.MovingPlatformTickHandler;
@@ -30,8 +32,7 @@ import ru.givler.mbo.network.EditorNetworkTickHandler;
 import ru.givler.mbo.network.PacketManager;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.particles.ParticleSettings;
-import ru.givler.mbo.recipes.registry.BlockRecipeRegistry;
-import ru.givler.mbo.recipes.registry.RoofRecipeRegistry;
+import ru.givler.mbo.recipes.registry.*;
 import ru.givler.mbo.registry.*;
 import ru.givler.mbo.registry.PotionArrayExpander;
 import ru.givler.mbo.spectator.SpectatorEventHandler;
@@ -84,25 +85,28 @@ public class CommonProxy {
   public void openAdminFireColorGui(ItemStack stack) {}
 
   public void preInit(FMLPreInitializationEvent event) {
+    // Content: every registry creates objects directly into the api.content holders.
     PotionArrayExpander.expand(256);
-    BlockRegistry.preLoad(event);
-    ItemRegistry.preLoad(event);
-    PotionRegistry.preLoad(event);
+    VanillaBlockReplacer.tuneWaterOpacity();
+    PotionRegistry.register();
     EnchantmentRegistry.register();
-    DecorBlockRegistry.preInit(event);
-    DrinkRegistry.preLoad(event);
-    FoodRegistry.preLoad(event);
-    PlantRegistry.preLoad(event);
-    ArmorRegistry.preLoad(event);
-    MagicItemRegistry.preLoad(event);
+    BlockRegistry.register();
+    ItemRegistry.register();
+    ArmorRegistry.register();
+    FoodRegistry.register();
+    DrinkRegistry.register();
+    MagicItemRegistry.register();
+    DecorBlockRegistry.register();
+    BoatRegistry.register();
+    BannerRegistry.register();
+    StonecutterRegistry.register();
     MagicModule.preInit(event);
     FMLCommonHandler.instance().bus().register(ru.givler.mbo.mirror.SilverMirrorStreaming.INSTANCE);
     net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(ru.givler.mbo.mirror.SilverMirrorStreaming.INSTANCE);
     ThaumcraftCompat.preInit(event);
     BiomesOPlentyCompat.preInit();
-    BoatRegistry.init();
-    BannerRegistry.init();
-    StonecutterRegistry.init();
+    // After all registries: decor models are also created in BlockRegistry (description workbench).
+    DecorBlockRegistry.registerModels();
     MinecraftForge.EVENT_BUS.register(new PotionEvents());
     MinecraftForge.EVENT_BUS.register(new RabbitEvents());
     MinecraftForge.EVENT_BUS.register(new BeltEvents());
@@ -146,9 +150,7 @@ public class CommonProxy {
   public void init(FMLInitializationEvent event) {
     ru.givler.mbo.integration.attackdelay.AttackDelayCombatIntegration.register();
     CreativeTabRegistry.init(event);
-    BoatRegistry.registerRecipes();
     BiomesOPlentyCompat.init();
-    DecorBlockRegistry.init(event);
     MineFantasyCompat.init();
     ThaumcraftCompat.init();
     GameRegistry.registerTileEntity(ModelTileBase.class, "ModelTileBase");
@@ -169,14 +171,16 @@ public class CommonProxy {
     GameRegistry.registerTileEntity(TileEntityPetrifiedStatue.class, "mbo_petrified_statue");
     GameRegistry.registerTileEntity(TileEntityTemporaryMagicBlock.class, "mbo_temporary_magic_block");
 
-    BlockRecipeRegistry.init();
-    RoofRecipeRegistry.init();
+    BlockRegistry.orderCreativeTabs();
+    BlockRecipeRegistry.register();
+    RoofRecipeRegistry.register();
+    ItemRecipeRegistry.register();
+    BoatRecipeRegistry.register();
+    StonecutterRecipeRegistry.register();
     MineFantasyCompat.registerArcanumRecipes();
-    BlockRegistry.initRecipe();
-    StonecutterRegistry.registerRecipes();
     GameRegistry.addSmelting(
         net.minecraft.init.Blocks.stone,
-        new net.minecraft.item.ItemStack(BlockRegistry.SmoothStone),
+        new net.minecraft.item.ItemStack(MboBlocks.smoothStone),
         0.1F);
   }
 

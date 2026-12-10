@@ -1,5 +1,7 @@
 package ru.givler.mbo.item;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import java.lang.reflect.*;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.EntityLivingBase;
@@ -7,7 +9,6 @@ import net.minecraft.item.*;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import ru.givler.mbo.registry.EnchantmentRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 import ru.givler.mbo.integration.attackdelay.AttackDelayCombatIntegration;
 
 /** Exercise the real AttackDelay API with MBO enchantments/effects, not tooltip-only calculations. */
@@ -16,8 +17,8 @@ public final class CombatModifiersSmoke {
         PotionEffect haste,reach,slowness,shortReach;
         private Fighter(){super(null,null,null,null);}
         @Override public PotionEffect getActivePotionEffect(Potion potion) {
-            return potion==PotionRegistry.AttackHaste?haste:potion==PotionRegistry.LongReach?reach
-                    :potion==PotionRegistry.AttackSlowness?slowness:potion==PotionRegistry.ShortReach?shortReach:null;
+            return potion==MboPotions.attackHaste?haste:potion==MboPotions.longReach?reach
+                    :potion==MboPotions.attackSlowness?slowness:potion==MboPotions.shortReach?shortReach:null;
         }
     }
     private static void check(boolean value,String message) {if(!value)throw new AssertionError(message);}
@@ -27,19 +28,19 @@ public final class CombatModifiersSmoke {
         int potionId=-1;
         for(int i=24;i<Potion.potionTypes.length;i++)if(Potion.potionTypes[i]==null){potionId=i;break;}
         check(potionId>=0,"No test potion slot");
-        PotionRegistry.AttackHaste=new ru.givler.mbo.potion.CombatStatPotion(potionId,"potion.attack_haste",0);
+        MboPotions.attackHaste=new ru.givler.mbo.potion.CombatStatPotion(potionId,"potion.attack_haste",0);
         for(int i=potionId+1;i<Potion.potionTypes.length;i++)if(Potion.potionTypes[i]==null){potionId=i;break;}
-        PotionRegistry.LongReach=new ru.givler.mbo.potion.CombatStatPotion(potionId,"potion.long_reach",0);
-        PotionRegistry.AttackSlowness=new ru.givler.mbo.potion.CombatStatPotion(freePotion(),"potion.attack_slowness",0,true);
-        PotionRegistry.ShortReach=new ru.givler.mbo.potion.CombatStatPotion(freePotion(),"potion.short_reach",0,true);
+        MboPotions.longReach=new ru.givler.mbo.potion.CombatStatPotion(potionId,"potion.long_reach",0);
+        MboPotions.attackSlowness=new ru.givler.mbo.potion.CombatStatPotion(freePotion(),"potion.attack_slowness",0,true);
+        MboPotions.shortReach=new ru.givler.mbo.potion.CombatStatPotion(freePotion(),"potion.short_reach",0,true);
         ItemStack weapon=new ItemStack(new ItemSword(Item.ToolMaterial.IRON));
         WeaponSettings.write(weapon,new double[]{8,300,125,200,0,100,0});
-        weapon.addEnchantment(EnchantmentRegistry.ATTACK_SPEED,3);
-        weapon.addEnchantment(EnchantmentRegistry.EXTENDED_REACH,2);
+        weapon.addEnchantment(ru.givler.mbo.api.content.MboEnchantments.attackSpeed,3);
+        weapon.addEnchantment(ru.givler.mbo.api.content.MboEnchantments.extendedReach,2);
         String nbt=weapon.getTagCompound().toString();
         Fighter user=(Fighter)unsafe.allocateInstance(Fighter.class);
-        user.haste=new PotionEffect(PotionRegistry.AttackHaste.id,200,1);
-        user.reach=new PotionEffect(PotionRegistry.LongReach.id,200,0);
+        user.haste=new PotionEffect(MboPotions.attackHaste.id,200,1);
+        user.reach=new PotionEffect(MboPotions.longReach.id,200,0);
         check(Math.abs(AttackDelayCombatIntegration.speed(user,weapon)-1.56F)<.001,"Speed stacking mismatch");
         check(Math.abs(AttackDelayCombatIntegration.reach(user,weapon)-1.32F)<.001,"Reach stacking mismatch");
         AttackDelayCombatIntegration.registerApi();
@@ -58,40 +59,40 @@ public final class CombatModifiersSmoke {
         check(((Number)time.invoke(null,plain,user)).intValue()==20,"Enchantments leaked across weapons");
         check(((Number)reach.invoke(null,plain,user)).floatValue()==1F,"Reach leaked across weapons");
         check(nbt.equals(weapon.getTagCompound().toString()),"Combat bonus evaluation changed weapon NBT");
-        check(EnchantmentRegistry.ATTACK_SPEED.getMaxLevel()==3&&EnchantmentRegistry.EXTENDED_REACH.getMaxLevel()==3,"Wrong enchantment levels");
-        check(EnchantmentRegistry.ATTACK_SPEED.canApplyAtEnchantingTable(weapon)
-                && !EnchantmentRegistry.ATTACK_SPEED.canApplyAtEnchantingTable(new ItemStack(new Item())),"Enchanting eligibility mismatch");
-        check(!EnchantmentRegistry.isTemporary(EnchantmentRegistry.ATTACK_SPEED.effectId),"Permanent enchantment marked temporary");
-        boolean inBooks=false;for(Enchantment enchantment:Enchantment.enchantmentsBookList)if(enchantment==EnchantmentRegistry.ATTACK_SPEED)inBooks=true;
+        check(ru.givler.mbo.api.content.MboEnchantments.attackSpeed.getMaxLevel()==3&&ru.givler.mbo.api.content.MboEnchantments.extendedReach.getMaxLevel()==3,"Wrong enchantment levels");
+        check(ru.givler.mbo.api.content.MboEnchantments.attackSpeed.canApplyAtEnchantingTable(weapon)
+                && !ru.givler.mbo.api.content.MboEnchantments.attackSpeed.canApplyAtEnchantingTable(new ItemStack(new Item())),"Enchanting eligibility mismatch");
+        check(!EnchantmentRegistry.isTemporary(ru.givler.mbo.api.content.MboEnchantments.attackSpeed.effectId),"Permanent enchantment marked temporary");
+        boolean inBooks=false;for(Enchantment enchantment:Enchantment.enchantmentsBookList)if(enchantment==ru.givler.mbo.api.content.MboEnchantments.attackSpeed)inBooks=true;
         check(inBooks,"Permanent enchantment missing from book list");
         ItemStack cursed=new ItemStack(new ru.givler.mbo.item.magic.ItemSpectralWeapon(Item.ToolMaterial.IRON,300));
-        cursed.addEnchantment(EnchantmentRegistry.ATTACK_SLOWNESS,2);
-        cursed.addEnchantment(EnchantmentRegistry.SHORT_REACH,3);
+        cursed.addEnchantment(ru.givler.mbo.api.content.MboEnchantments.attackSlowness,2);
+        cursed.addEnchantment(ru.givler.mbo.api.content.MboEnchantments.shortReach,3);
         check(((Number)time.invoke(null,cursed,user)).intValue()==25,"Negative speed enchantment ignored");
         check(Math.abs(((Number)reach.invoke(null,cursed,user)).floatValue()-.7F)<.001,"Negative reach enchantment ignored");
-        user.slowness=new PotionEffect(PotionRegistry.AttackSlowness.id,200,1);
-        user.shortReach=new PotionEffect(PotionRegistry.ShortReach.id,200,0);
+        user.slowness=new PotionEffect(MboPotions.attackSlowness.id,200,1);
+        user.shortReach=new PotionEffect(MboPotions.shortReach.id,200,0);
         check(((Number)time.invoke(null,cursed,user)).intValue()==31,"Negative enchantment+effect speed stacking mismatch");
         check(Math.abs(((Number)reach.invoke(null,cursed,user)).floatValue()-.63F)<.001,"Negative reach stacking mismatch");
-        user.haste=new PotionEffect(PotionRegistry.AttackHaste.id,200,1);
-        user.reach=new PotionEffect(PotionRegistry.LongReach.id,200,0);
+        user.haste=new PotionEffect(MboPotions.attackHaste.id,200,1);
+        user.reach=new PotionEffect(MboPotions.longReach.id,200,0);
         check(Math.abs(AttackDelayCombatIntegration.speed(user,weapon)-1.248F)<.001,"Buff/debuff speed combination mismatch");
         check(Math.abs(AttackDelayCombatIntegration.reach(user,weapon)-1.188F)<.001,"Buff/debuff reach combination mismatch");
         user.haste=null;user.reach=null;
-        user.slowness=new PotionEffect(PotionRegistry.AttackSlowness.id,200,255);
-        user.shortReach=new PotionEffect(PotionRegistry.ShortReach.id,200,255);
+        user.slowness=new PotionEffect(MboPotions.attackSlowness.id,200,255);
+        user.shortReach=new PotionEffect(MboPotions.shortReach.id,200,255);
         check(((Number)time.invoke(null,cursed,user)).intValue()>0
                 && ((Number)reach.invoke(null,cursed,user)).floatValue()>0,"High-level penalties became invalid/negative");
         user.slowness=null;user.shortReach=null;
         check(((Number)time.invoke(null,cursed,user)).intValue()==25,"Removed negative effect remained active");
-        check(PotionRegistry.AttackSlowness.isBadEffect()&&PotionRegistry.ShortReach.isBadEffect(),"Debuffs not marked harmful");
-        check(!EnchantmentRegistry.ATTACK_SPEED.canApplyTogether(EnchantmentRegistry.ATTACK_SLOWNESS)
-                && !EnchantmentRegistry.ATTACK_SLOWNESS.canApplyTogether(EnchantmentRegistry.ATTACK_SPEED)
-                && !EnchantmentRegistry.SHORT_REACH.canApplyTogether(EnchantmentRegistry.EXTENDED_REACH),"Opposite enchantments compatible");
-        check(!EnchantmentRegistry.ATTACK_SLOWNESS.canApplyAtEnchantingTable(cursed)
-                && EnchantmentRegistry.ATTACK_SLOWNESS.canApply(cursed),"Negative enchantment application rules");
+        check(MboPotions.attackSlowness.isBadEffect()&&MboPotions.shortReach.isBadEffect(),"Debuffs not marked harmful");
+        check(!ru.givler.mbo.api.content.MboEnchantments.attackSpeed.canApplyTogether(ru.givler.mbo.api.content.MboEnchantments.attackSlowness)
+                && !ru.givler.mbo.api.content.MboEnchantments.attackSlowness.canApplyTogether(ru.givler.mbo.api.content.MboEnchantments.attackSpeed)
+                && !ru.givler.mbo.api.content.MboEnchantments.shortReach.canApplyTogether(ru.givler.mbo.api.content.MboEnchantments.extendedReach),"Opposite enchantments compatible");
+        check(!ru.givler.mbo.api.content.MboEnchantments.attackSlowness.canApplyAtEnchantingTable(cursed)
+                && ru.givler.mbo.api.content.MboEnchantments.attackSlowness.canApply(cursed),"Negative enchantment application rules");
         java.util.List<String> rows=new java.util.ArrayList<String>(java.util.Arrays.asList("Sword",
-                EnchantmentRegistry.ATTACK_SLOWNESS.getTranslatedName(2),EnchantmentRegistry.SHORT_REACH.getTranslatedName(3)));
+                ru.givler.mbo.api.content.MboEnchantments.attackSlowness.getTranslatedName(2),ru.givler.mbo.api.content.MboEnchantments.shortReach.getTranslatedName(3)));
         ru.givler.mbo.client.gui.EquipmentTooltipDetails.decorate(cursed,rows,true);
         check(rows.toString().contains("<mbo:enchants>"),"Red negative enchantment names lost their tooltip section");
         System.out.println("Combat modifiers passed: real AttackDelay/MBO integration, enchantment+effect stacking, item overrides, expiry, weapon switch, book/table support and immutable NBT");

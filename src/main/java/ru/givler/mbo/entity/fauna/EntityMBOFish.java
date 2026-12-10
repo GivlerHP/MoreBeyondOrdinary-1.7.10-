@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import java.util.List;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.*;
@@ -355,7 +357,7 @@ public abstract class EntityMBOFish extends EntityWaterMob implements IBucketabl
     if (held == null || held.getItem() != Items.water_bucket || !isEntityAlive())
       return super.interact(player);
     if (!worldObj.isRemote) {
-      ItemStack bucket = new ItemStack(ItemRegistry.fishBuckets[foodMeta()]);
+      ItemStack bucket = new ItemStack(MboItems.fishBuckets[foodMeta()]);
       bucket.setTagCompound(bucketData());
       if (hasCustomNameTag()) bucket.setStackDisplayName(getCustomNameTag());
       if (!player.capabilities.isCreativeMode)

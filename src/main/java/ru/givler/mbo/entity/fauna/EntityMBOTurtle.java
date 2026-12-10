@@ -1,5 +1,9 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
+import ru.givler.mbo.api.content.MboBlocks;
+
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -44,7 +48,7 @@ public final class EntityMBOTurtle extends EntityAnimal {
     getNavigator().setCanSwim(true);
     tasks.addTask(0, new EntityAIPanic(this, 1.2D));
     tasks.addTask(1, new Breed());
-    tasks.addTask(2, new EntityAITempt(this, 1.1D, ItemRegistry.seagrass, false));
+    tasks.addTask(2, new EntityAITempt(this, 1.1D, MboItems.seagrass, false));
     tasks.addTask(8, new EntityAIWatchClosest(this, EntityPlayer.class, 8F));
     tasks.addTask(
         9,
@@ -105,7 +109,7 @@ public final class EntityMBOTurtle extends EntityAnimal {
 
   @Override
   public boolean isBreedingItem(ItemStack stack) {
-    return stack != null && stack.getItem() == ItemRegistry.seagrass && !hasEgg();
+    return stack != null && stack.getItem() == MboItems.seagrass && !hasEgg();
   }
 
   @Override
@@ -156,7 +160,7 @@ public final class EntityMBOTurtle extends EntityAnimal {
     if ((child || wasBaby)
         && !isChild()
         && worldObj.getGameRules().getGameRuleBooleanValue("doMobLoot"))
-      entityDropItem(new ItemStack(ItemRegistry.turtleScute), 0F);
+      entityDropItem(new ItemStack(MboItems.turtleScute), 0F);
     wasBaby = isChild();
     if (!homeSet)
       setHome(
@@ -259,7 +263,7 @@ public final class EntityMBOTurtle extends EntityAnimal {
     layTicks++;
     if (layTicks % 5 == 0)
       worldObj.playAuxSFX(2001, x, y - 1, z, Block.getIdFromBlock(Blocks.sand));
-    if (layTicks > 200 && worldObj.setBlock(x, y, z, BlockRegistry.turtleEgg, rand.nextInt(4), 3)) {
+    if (layTicks > 200 && worldObj.setBlock(x, y, z, MboBlocks.turtleEgg, rand.nextInt(4), 3)) {
       playSound("mbo:entity.turtle.lay_egg", .3F, .9F + rand.nextFloat() * .2F);
       eggState(false, false);
       layTicks = 0;
@@ -306,7 +310,7 @@ public final class EntityMBOTurtle extends EntityAnimal {
   @Override
   protected void dropFewItems(boolean hit, int looting) {
     int count = rand.nextInt(3) + Math.round(rand.nextFloat() * looting);
-    if (!isChild() && count > 0) entityDropItem(new ItemStack(ItemRegistry.seagrass, count), 0F);
+    if (!isChild() && count > 0) entityDropItem(new ItemStack(MboItems.seagrass, count), 0F);
   }
 
   @Override

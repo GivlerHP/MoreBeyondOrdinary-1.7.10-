@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.boat;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
@@ -30,7 +32,7 @@ public class EntityMBOChestBoat extends EntityMBOBoat implements IInventory {
   protected ItemStack getBoatDrop() {
     boolean bop = getBoatType() >= 6;
     return new ItemStack(
-        bop ? BoatRegistry.bopChestBoats : BoatRegistry.vanillaChestBoats,
+        bop ? MboItems.bopChestBoats : MboItems.vanillaChestBoats,
         1,
         bop ? getBoatType() - 6 : getBoatType());
   }

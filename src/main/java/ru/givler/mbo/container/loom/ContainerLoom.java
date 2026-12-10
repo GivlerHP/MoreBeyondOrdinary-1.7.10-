@@ -1,5 +1,7 @@
 package ru.givler.mbo.container.loom;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.init.Items;
@@ -37,7 +39,7 @@ public class ContainerLoom extends Container {
         new Slot(inputs, 0, 13, 26) {
           @Override
           public boolean isItemValid(ItemStack stack) {
-            return stack.getItem() == Item.getItemFromBlock(BannerRegistry.banner);
+            return stack.getItem() == Item.getItemFromBlock(MboBlocks.banner);
           }
         });
     addSlotToContainer(
@@ -147,7 +149,7 @@ public class ContainerLoom extends Container {
 
   @Override
   public boolean canInteractWith(EntityPlayer player) {
-    return world.getBlock(x, y, z) == BannerRegistry.loom
+    return world.getBlock(x, y, z) == MboBlocks.loom
         && player.getDistanceSq(x + .5, y + .5, z + .5) <= 64;
   }
 
@@ -173,7 +175,7 @@ public class ContainerLoom extends Container {
       if (!mergeItemStack(stack, 4, 40, true)) return null;
       slot.onSlotChange(stack, result);
     } else if (index >= 4) {
-      if (stack.getItem() == Item.getItemFromBlock(BannerRegistry.banner)) {
+      if (stack.getItem() == Item.getItemFromBlock(MboBlocks.banner)) {
         if (!mergeItemStack(stack, 0, 1, false)) return null;
       } else if (stack.getItem() == Items.dye) {
         if (!mergeItemStack(stack, 1, 2, false)) return null;

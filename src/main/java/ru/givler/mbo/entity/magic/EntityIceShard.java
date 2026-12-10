@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.magic;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.nbt.NBTTagCompound;
@@ -12,7 +14,6 @@ import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.particles.ParticleSettings;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Arrow-like ice shard with gravity, deceleration, six damage and a ten-second slow. */
 public final class EntityIceShard extends EntityThrowable {
@@ -65,7 +66,7 @@ public final class EntityIceShard extends EntityThrowable {
       target.attackEntityFrom(
           DamageSource.causeIndirectMagicDamage(this, getThrower()).setProjectile(),
           6.0F * damageMultiplier);
-      SyncedPotionEffects.apply(target, new PotionEffect(PotionRegistry.Frost.id, 200, 0, true));
+      SyncedPotionEffects.apply(target, new PotionEffect(MboPotions.frost.id, 200, 0, true));
       playSound("game.neutral.hurt", 1.0F, 1.2F / (rand.nextFloat() * 0.2F + 0.9F));
     } else {
       playSound("game.potion.smash", 1.0F, rand.nextFloat() * 0.4F + 1.2F);

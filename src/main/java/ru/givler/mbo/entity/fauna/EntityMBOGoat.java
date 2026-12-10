@@ -1,5 +1,9 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
+import ru.givler.mbo.api.content.MboBlocks;
+
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
@@ -175,9 +179,9 @@ public final class EntityMBOGoat extends EntityAnimal {
             i++) {
           PathPoint point = path.getPathPointFromIndex(i);
           if (worldObj.getBlock(point.xCoord, point.yCoord, point.zCoord)
-                  == BlockRegistry.powderSnow
+                  == MboBlocks.powderSnow
               || worldObj.getBlock(point.xCoord, point.yCoord - 1, point.zCoord)
-                  == BlockRegistry.powderSnow) {
+                  == MboBlocks.powderSnow) {
             getNavigator().clearPathEntity();
             break;
           }
@@ -251,8 +255,8 @@ public final class EntityMBOGoat extends EntityAnimal {
   private boolean safeGround(int x, int y, int z) {
     return worldObj.blockExists(x, y, z)
         && worldObj.getBlock(x, y - 1, z).isNormalCube()
-        && worldObj.getBlock(x, y - 1, z) != BlockRegistry.powderSnow
-        && worldObj.getBlock(x, y, z) != BlockRegistry.powderSnow
+        && worldObj.getBlock(x, y - 1, z) != MboBlocks.powderSnow
+        && worldObj.getBlock(x, y, z) != MboBlocks.powderSnow
         && worldObj
             .getCollidingBoundingBoxes(
                 this,
@@ -286,7 +290,7 @@ public final class EntityMBOGoat extends EntityAnimal {
     int mask = !leftHorn() ? 4 : !rightHorn() ? 2 : rand.nextBoolean() ? 2 : 4;
     ItemStack drop =
         new ItemStack(
-            ItemRegistry.goatHorn,
+            MboItems.goatHorn,
             1,
             new Random(getUniqueID().hashCode()).nextInt(4) + (screaming() ? 4 : 0));
     if (worldObj.getGameRules().getGameRuleBooleanValue("doMobLoot")

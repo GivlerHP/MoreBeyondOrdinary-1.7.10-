@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.handler;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -13,7 +15,6 @@ import net.minecraftforge.client.event.RenderLivingEvent;
 import org.lwjgl.opengl.GL11;
 import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.potion.PotionEnum;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public class PotionRenderEvents {
 
@@ -77,7 +78,7 @@ public class PotionRenderEvents {
         if (mc.thePlayer.isPotionActive(PotionEnum.SIXTH)) {
             drawOverlay(mc, event, overlay);
         }
-        if (mc.thePlayer.isPotionActive(PotionRegistry.Frost)) {
+        if (mc.thePlayer.isPotionActive(MboPotions.frost)) {
             drawOverlay(mc, event, frostOverlay);
         }
     }

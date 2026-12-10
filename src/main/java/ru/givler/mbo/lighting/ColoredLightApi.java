@@ -1,5 +1,7 @@
 package ru.givler.mbo.lighting;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.block.Block;
@@ -83,7 +85,7 @@ public final class ColoredLightApi {
     if (provider != null) return provider.getEmission(stack, holder);
       int lantern=ru.givler.mbo.client.lighting.ColoredLightAuto.lanternEmission(stack);
       if(lantern!=0)return lantern;
-    if (block != null && block == BlockRegistry.ColourFire) return emission(BlockColourFire.COLORS[stack.getItemDamage() & 15], 15);
+    if (block != null && block == MboBlocks.colourFire) return emission(BlockColourFire.COLORS[stack.getItemDamage() & 15], 15);
     return 0;
   }
   public static int entityEmission(Entity entity) {
@@ -117,7 +119,7 @@ public final class ColoredLightApi {
     ColoredLightRule rule = ColoredLightSources.block(block, metadata);
     if (rule != null) packed = rule.emission(rule.brightness < 0 ? block.getLightValue(world, x, y, z) : 0);
     else if (provider != null) packed = provider.getEmission(world, x, y, z);
-    else if (block == BlockRegistry.ColourFire) {
+    else if (block == MboBlocks.colourFire) {
       packed = emission(BlockColourFire.COLORS[metadata & 15], 15);
     } else if (block.hasTileEntity(metadata)) {
       TileEntity tile = world.getTileEntity(x, y, z);

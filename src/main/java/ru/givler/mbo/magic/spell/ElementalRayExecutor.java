@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityBlaze;
 import net.minecraft.entity.monster.EntityMagmaCube;
@@ -17,7 +19,6 @@ import ru.givler.mbo.magic.api.SpellResult;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.particles.ParticleSettings;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Shared channelled beam for flame ray, frost ray and firestorm. */
 public final class ElementalRayExecutor implements SpellExecutor {
@@ -71,7 +72,7 @@ public final class ElementalRayExecutor implements SpellExecutor {
       if (target instanceof EntitySnowman) return;
       SyncedPotionEffects.apply(
           target,
-          new PotionEffect(PotionRegistry.Frost.id, (int) (200 * context.duration()), 0, true));
+          new PotionEffect(MboPotions.frost.id, (int) (200 * context.duration()), 0, true));
       damageWithoutKnockback(
           context,
           target,

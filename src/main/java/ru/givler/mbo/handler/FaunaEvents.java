@@ -1,5 +1,11 @@
 package ru.givler.mbo.handler;
 
+import ru.givler.mbo.api.content.MboItems;
+
+import ru.givler.mbo.api.content.MboBlocks;
+
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import java.util.List;
@@ -28,7 +34,6 @@ import ru.givler.mbo.entity.fauna.EntityMBOPolarBear;
 import ru.givler.mbo.entity.monster.EntityMBOStray;
 import ru.givler.mbo.registry.BlockRegistry;
 import ru.givler.mbo.registry.ItemRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public final class FaunaEvents {
   @SubscribeEvent
@@ -56,7 +61,7 @@ public final class FaunaEvents {
   public void seagrassBonemeal(BonemealEvent event) {
     if (event.isCanceled() || event.world.isRemote) return;
     int x = event.x, y = event.y + 1, z = event.z;
-    if (!BlockRegistry.seagrassBlock.canPlaceBlockAt(event.world, x, y, z)) return;
+    if (!MboBlocks.seagrassBlock.canPlaceBlockAt(event.world, x, y, z)) return;
     boolean placed = false;
     for (int i = 0; i < 48; i++) {
       int sx = i == 0 ? x : x + event.world.rand.nextInt(9) - 4,
@@ -66,8 +71,8 @@ public final class FaunaEvents {
           && event.world.canMineBlock(event.entityPlayer, sx, sy, sz)
           && event.entityPlayer.canPlayerEdit(
               sx, sy, sz, 1, event.entityPlayer.getCurrentEquippedItem())
-          && BlockRegistry.seagrassBlock.canPlaceBlockAt(event.world, sx, sy, sz))
-        placed |= event.world.setBlock(sx, sy, sz, BlockRegistry.seagrassBlock, 0, 3);
+          && MboBlocks.seagrassBlock.canPlaceBlockAt(event.world, sx, sy, sz))
+        placed |= event.world.setBlock(sx, sy, sz, MboBlocks.seagrassBlock, 0, 3);
     }
     if (placed) event.setResult(Event.Result.ALLOW);
   }
@@ -108,8 +113,8 @@ public final class FaunaEvents {
     frozen = inside && !freezeImmune(entity) ? Math.min(140, frozen + 1) : Math.max(0, frozen - 2);
     if (frozen > 0) data.setInteger("MBOFrozenTicks", frozen);
     else data.removeTag("MBOFrozenTicks");
-    if (inside && frozen == 140 && entity.ticksExisted % 20 == 0 && PotionRegistry.Frost != null)
-      entity.addPotionEffect(new PotionEffect(PotionRegistry.Frost.id, 40, 0));
+    if (inside && frozen == 140 && entity.ticksExisted % 20 == 0 && MboPotions.frost != null)
+      entity.addPotionEffect(new PotionEffect(MboPotions.frost.id, 40, 0));
     if (frozen == 140
         && entity.ticksExisted % 40 == 0
         && entity.worldObj.getGameRules().getGameRuleBooleanValue("doFreezeDamage"))
@@ -122,16 +127,16 @@ public final class FaunaEvents {
     if (event.isCanceled() || event.current.getItem() != Items.bucket || event.target == null)
       return;
     int x = event.target.blockX, y = event.target.blockY, z = event.target.blockZ;
-    if (event.world.getBlock(x, y, z) == BlockRegistry.seagrassBlock) {
+    if (event.world.getBlock(x, y, z) == MboBlocks.seagrassBlock) {
       event.setCanceled(true);
       return;
     }
-    if (event.world.getBlock(x, y, z) != BlockRegistry.powderSnow) return;
+    if (event.world.getBlock(x, y, z) != MboBlocks.powderSnow) return;
     if (!event.world.canMineBlock(event.entityPlayer, x, y, z)
         || !event.entityPlayer.canPlayerEdit(x, y, z, event.target.sideHit, event.current)) return;
     if (!event.world.isRemote) {
       event.world.setBlockToAir(x, y, z);
-      event.result = new ItemStack(ItemRegistry.powderSnowBucket);
+      event.result = new ItemStack(MboItems.powderSnowBucket);
       event.world.playSoundEffect(x + .5, y + .5, z + .5, "mbo:item.bucket.fill_powder_snow", 1, 1);
       event.setResult(Event.Result.ALLOW);
     }

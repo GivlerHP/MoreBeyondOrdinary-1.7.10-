@@ -1,5 +1,7 @@
 package ru.givler.mbo.network.packet;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
@@ -69,7 +71,7 @@ public final class PacketDungeonEditorSettings implements IMessage {
 
     private static void apply(PacketDungeonEditorSettings m, EntityPlayerMP p) {
       ItemStack held = EditorPacketAccess.heldEditor(p);
-      if (held == null || held.getItem() != ItemRegistry.DungeonEditor) return;
+      if (held == null || held.getItem() != MboItems.dungeonEditor) return;
       int type = Math.max(0, Math.min(3, m.type)),
           restoreMode = Math.max(0, Math.min(2, m.restoreMode)),
           restoreSeconds = Math.max(1, Math.min(86400, m.restoreSeconds));

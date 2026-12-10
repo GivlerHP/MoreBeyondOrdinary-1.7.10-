@@ -1,5 +1,7 @@
 package ru.givler.mbo.network.packet;
 
+import ru.givler.mbo.api.content.MboDecor;
+
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
@@ -67,7 +69,7 @@ public class PacketLootContainerGiveItem implements IMessage {
                 return;
             }
 
-            ItemStack stack = new ItemStack(DecorBlockRegistry.LootContainer, 1, 0);
+            ItemStack stack = new ItemStack(MboDecor.lootContainer, 1, 0);
             ItemBlockLootContainer.writeData(stack, data);
             if (!player.inventory.addItemStackToInventory(stack)) {
                 player.dropPlayerItemWithRandomChoice(stack, false);

@@ -1,5 +1,8 @@
 package ru.givler.mbo.network.packet;
 
+import ru.givler.mbo.api.event.MboEvents;
+import ru.givler.mbo.api.event.LockEvent;
+
 import cpw.mods.fml.common.network.simpleimpl.*;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -46,11 +49,14 @@ public class PacketLockpickSuccess implements IMessage {
           || p.getDistanceSq(m.x + .5, m.y + .5, m.z + .5) > 64) return;
       if (!tile.getLockData().isLocked()) return;
       tile.getLockData().clearAttempt(p.getUniqueID());
+      if (MboEvents.post(new LockEvent.Pick(p.worldObj, m.x, m.y, m.z, p,
+          tile.getLockData().getDifficulty().name()))) { p.closeScreen(); return; }
       tile.getLockData().unlock();
       p.closeScreen();
       tile.onUnlocked(p);
       tile.asTileEntity().markDirty();
       p.worldObj.playSoundEffect(m.x + .5, m.y + .5, m.z + .5, "mbo:lock_open", 1F, 1F);
+      MboEvents.post(new LockEvent.Unlocked(p.worldObj, m.x, m.y, m.z, p));
     }
   }
 }

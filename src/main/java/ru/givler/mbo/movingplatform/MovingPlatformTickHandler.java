@@ -506,6 +506,21 @@ public final class MovingPlatformTickHandler {
     }
   }
 
+  /** Platform currently carrying the entity (server: tracked riders; client: own player and offsets), or null. */
+  public static EntityMovingPlatform carrierOf(Entity entity) {
+    if (entity == null || entity.worldObj == null) return null;
+    Integer id = null;
+    Map<Entity, Integer> entities = ENTITY_CARRIERS.get(entity.worldObj);
+    if (entities != null) id = entities.get(entity);
+    if (id == null) {
+      Map<UUID, Integer> players = CARRIERS.get(entity.worldObj);
+      if (players != null) id = players.get(entity.getUniqueID());
+    }
+    if (id == null) return null;
+    Entity platform = entity.worldObj.getEntityByID(id.intValue());
+    return platform instanceof EntityMovingPlatform && !platform.isDead ? (EntityMovingPlatform) platform : null;
+  }
+
   private static boolean carried(EntityLivingBase entity) {
     Map<Entity,Integer> carriers=ENTITY_CARRIERS.get(entity.worldObj);
     return carriers!=null && carriers.containsKey(entity);

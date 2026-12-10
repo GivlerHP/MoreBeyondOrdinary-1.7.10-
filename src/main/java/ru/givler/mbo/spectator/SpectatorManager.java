@@ -1,5 +1,8 @@
 package ru.givler.mbo.spectator;
 
+import ru.givler.mbo.api.event.MboEvents;
+import ru.givler.mbo.api.event.SpectatorEvent;
+
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import java.lang.reflect.Field;
 import net.minecraft.entity.player.EntityPlayer;
@@ -40,6 +43,7 @@ public final class SpectatorManager {
         apply(player);
         player.sendPlayerAbilities();
         syncAll(player, true);
+        MboEvents.post(new SpectatorEvent(player, true));
     }
 
     public static void leave(EntityPlayerMP player) {
@@ -61,6 +65,7 @@ public final class SpectatorManager {
         player.capabilities.allowEdit = true;
         player.sendPlayerAbilities();
         syncAll(player, false);
+        MboEvents.post(new SpectatorEvent(player, false));
     }
 
     public static void apply(EntityPlayer player) {

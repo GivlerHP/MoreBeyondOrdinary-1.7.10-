@@ -1,5 +1,7 @@
 package ru.givler.mbo.enchantment;
 
+import ru.givler.mbo.api.content.MboEnchantments;
+
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnumEnchantmentType;
 import net.minecraft.item.ItemStack;
@@ -23,10 +25,10 @@ public final class EnchantmentCombatStat extends Enchantment {
     }
     @Override public boolean canApplyTogether(Enchantment other) {
         if(!super.canApplyTogether(other))return false;
-        net.minecraft.enchantment.Enchantment speed=ru.givler.mbo.registry.EnchantmentRegistry.ATTACK_SPEED;
-        net.minecraft.enchantment.Enchantment slow=ru.givler.mbo.registry.EnchantmentRegistry.ATTACK_SLOWNESS;
-        net.minecraft.enchantment.Enchantment reach=ru.givler.mbo.registry.EnchantmentRegistry.EXTENDED_REACH;
-        net.minecraft.enchantment.Enchantment shorter=ru.givler.mbo.registry.EnchantmentRegistry.SHORT_REACH;
+        net.minecraft.enchantment.Enchantment speed=MboEnchantments.attackSpeed;
+        net.minecraft.enchantment.Enchantment slow=MboEnchantments.attackSlowness;
+        net.minecraft.enchantment.Enchantment reach=MboEnchantments.extendedReach;
+        net.minecraft.enchantment.Enchantment shorter=MboEnchantments.shortReach;
         return !((this==speed && other==slow)||(this==slow && other==speed)
                 ||(this==reach && other==shorter)||(this==shorter && other==reach));
     }

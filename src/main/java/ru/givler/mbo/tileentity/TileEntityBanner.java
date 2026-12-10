@@ -1,5 +1,7 @@
 package ru.givler.mbo.tileentity;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -27,7 +29,7 @@ public class TileEntityBanner extends TileEntity {
     public NBTTagList getPatterns() { return patterns; }
 
     public ItemStack createStack() {
-        ItemStack stack = new ItemStack(BannerRegistry.banner, 1, baseColor);
+        ItemStack stack = new ItemStack(MboBlocks.banner, 1, baseColor);
         NBTTagCompound tag = new NBTTagCompound();
         tag.setInteger("Base", baseColor);
         if (patterns != null && patterns.tagCount() > 0) tag.setTag("Patterns", patterns.copy());

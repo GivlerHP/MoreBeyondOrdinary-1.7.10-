@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.render.light;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import baubles.api.BaublesApi;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.block.Block;
@@ -55,7 +57,7 @@ public final class PortableLights {
     MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(Blocks.redstone_torch),torch);
     Item unlitRed=Item.getItemFromBlock(Blocks.unlit_redstone_torch);
     if(unlitRed!=null)MinecraftForgeClient.registerItemRenderer(unlitRed,torch);
-    MinecraftForgeClient.registerItemRenderer(ru.givler.mbo.registry.ItemRegistry.TorchWeapon,torch);
+    MinecraftForgeClient.registerItemRenderer(MboItems.torchWeapon,torch);
     for(Object entry:Item.itemRegistry) {
       Item item=(Item)entry;
       if(isMFLantern(new ItemStack(item)))MinecraftForgeClient.registerItemRenderer(item,LANTERN);

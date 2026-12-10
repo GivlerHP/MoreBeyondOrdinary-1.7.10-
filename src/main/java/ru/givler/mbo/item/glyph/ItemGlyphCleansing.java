@@ -1,5 +1,7 @@
 package ru.givler.mbo.item.glyph;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,7 +14,6 @@ import net.minecraft.world.World;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.network.packet.PacketSpawnParticle;
 import ru.givler.mbo.registry.CreativeTabRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public class ItemGlyphCleansing extends ItemGlyphBasic {
 
@@ -36,8 +37,8 @@ public class ItemGlyphCleansing extends ItemGlyphBasic {
                     Potion.wither.getId(),
                     Potion.confusion.getId(),
                     Potion.blindness.getId(),
-                    PotionRegistry.Disarm.getId(),
-                    PotionRegistry.DodgeHit.getId()
+                    MboPotions.disarm.getId(),
+                    MboPotions.dodgeHit.getId()
             };
         }
         return REMOVABLE_EFFECTS;

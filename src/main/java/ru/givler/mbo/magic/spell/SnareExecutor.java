@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
@@ -32,7 +34,7 @@ public final class SnareExecutor implements SpellExecutor {
 
     int y = hit.blockY + 1;
     if (!context.world().isRemote) {
-      context.world().setBlock(hit.blockX, y, hit.blockZ, BlockRegistry.MagicSnare);
+      context.world().setBlock(hit.blockX, y, hit.blockZ, MboBlocks.magicSnare);
       TileEntity tile = context.world().getTileEntity(hit.blockX, y, hit.blockZ);
       if (tile instanceof TileEntityMagicSnare) {
         ((TileEntityMagicSnare) tile).setCaster(context.caster());

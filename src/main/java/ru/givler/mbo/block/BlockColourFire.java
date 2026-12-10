@@ -66,7 +66,7 @@ public final class BlockColourFire extends BlockFire {
     if (!entity.isImmuneToFire()) {
       entity.attackEntityFrom(DamageSource.inFire, 1.0F);
       entity.setFire(8);
-      ru.givler.mbo.fire.ColoredBurning.onFireContact(entity,
+      ru.givler.mbo.handler.ColoredBurning.onFireContact(entity,
           colored ? world.getBlockMetadata(x, y, z) & 15 : -1);
     }
   }

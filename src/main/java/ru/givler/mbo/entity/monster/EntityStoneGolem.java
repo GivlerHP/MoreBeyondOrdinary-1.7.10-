@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.monster;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import net.minecraft.block.Block;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -105,12 +107,12 @@ public class EntityStoneGolem extends EntityIronGolem {
   @Override
   protected void dropFewItems(boolean wasRecentlyHit, int lootingLevel) {
     int count = 1 + this.rand.nextInt(2);
-    this.dropItem(ItemRegistry.SapphireEye, count);
+    this.dropItem(MboItems.sapphireEye, count);
     this.dropItem(Item.getItemFromBlock(Blocks.stone), 10);
     this.dropItem(Item.getItemFromBlock(Blocks.cobblestone), 5);
 
     if (this.rand.nextFloat() < 0.10F) {
-      this.dropItem(ItemRegistry.SapphireHeart, 1);
+      this.dropItem(MboItems.sapphireHeart, 1);
     }
   }
 

@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.block.Block;
@@ -371,7 +373,7 @@ public final class EntityMBOFox extends EntityAnimal {
                   : chance < .2
                       ? Items.egg
                       : chance < .4
-                          ? (rand.nextBoolean() ? ItemRegistry.RabbitFoot : ItemRegistry.RabbitHide)
+                          ? (rand.nextBoolean() ? MboItems.rabbitFoot : MboItems.rabbitHide)
                           : chance < .6
                               ? Items.wheat
                               : chance < .8 ? Items.leather : Items.feather));

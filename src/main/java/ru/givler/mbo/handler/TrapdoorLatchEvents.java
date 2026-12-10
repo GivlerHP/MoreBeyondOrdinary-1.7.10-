@@ -1,5 +1,8 @@
 package ru.givler.mbo.handler;
 
+import ru.givler.mbo.api.event.MboEvents;
+import ru.givler.mbo.api.event.LatchEvent;
+
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
@@ -30,6 +33,8 @@ public final class TrapdoorLatchEvents {
     TrapdoorLatchData data = TrapdoorLatchData.get(event.world);
     if (spanner) {
       event.setCanceled(true);
+      if (MboEvents.post(new LatchEvent.Toggle(event.world, event.x, event.y, event.z,
+          event.entityPlayer, held, !data.contains(event.x, event.y, event.z)))) return;
       event.entityPlayer.swingItem();
       boolean latched = data.toggle(event.world, event.x, event.y, event.z);
       event.world.playSoundEffect(event.x + .5D, event.y + .5D, event.z + .5D,

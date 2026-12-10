@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
@@ -490,7 +492,7 @@ public final class UtilitySpellExecutors {
                     MathHelper.floor_double(c.caster().posX),
                     floorY,
                     MathHelper.floor_double(c.caster().posZ));
-        if (standing == Blocks.air || standing == BlockRegistry.TemporarySpectral)
+        if (standing == Blocks.air || standing == MboBlocks.temporarySpectral)
           return SpellResult.PASS;
         boolean placed = false;
         if (!c.world().isRemote)
@@ -503,7 +505,7 @@ public final class UtilitySpellExecutors {
               Block old = c.world().getBlock(x, floorY, z);
               if ((c.world().isAirBlock(x, floorY, z) || old.isReplaceable(c.world(), x, floorY, z))
                   && !old.getMaterial().isLiquid()) {
-                c.world().setBlock(x, floorY, z, BlockRegistry.TemporarySpectral);
+                c.world().setBlock(x, floorY, z, MboBlocks.temporarySpectral);
                 if (c.world().getTileEntity(x, floorY, z) instanceof TileEntityTemporaryMagicBlock)
                   ((TileEntityTemporaryMagicBlock) c.world().getTileEntity(x, floorY, z))
                       .setLifetime((int) (1200 * c.duration()));

@@ -1,9 +1,15 @@
 package ru.givler.mbo.registry;
 
+import ru.givler.mbo.block.BlockBasicFence;
+
+import ru.givler.mbo.api.content.MboItems;
+
+import ru.givler.mbo.api.content.MboDecor;
+
+import ru.givler.mbo.api.content.MboBlocks;
+
 import static ru.givler.mbo.registry.ArmorRegistry.*;
 import static ru.givler.mbo.registry.BlockRegistry.*;
-import static ru.givler.mbo.registry.BoatRegistry.vanillaBoats;
-import static ru.givler.mbo.registry.BoatRegistry.vanillaChestBoats;
 import static ru.givler.mbo.registry.DrinkRegistry.*;
 import static ru.givler.mbo.registry.FoodRegistry.*;
 import static ru.givler.mbo.registry.ItemRegistry.*;
@@ -22,7 +28,7 @@ public class CreativeTabRegistry {
       new CreativeTabs("MBOmagic") {
         @Override
         public Item getTabIconItem() {
-          return MagicItemRegistry.spellScroll;
+          return MboItems.spellScroll;
         }
       };
 
@@ -30,7 +36,7 @@ public class CreativeTabRegistry {
       new CreativeTabs("MBOblocks") {
         @Override
         public Item getTabIconItem() {
-          return Item.getItemFromBlock(BlockImperialBrick);
+          return Item.getItemFromBlock(MboBlocks.imperialBrick);
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
@@ -38,244 +44,244 @@ public class CreativeTabRegistry {
         @SideOnly(Side.CLIENT)
         // list.add(new ItemStack());
         public void displayAllReleventItems(List list) {
-          if (BlockRegistry.PlatformStation != null)
-            list.add(new ItemStack(BlockRegistry.PlatformStation));
-          list.add(new ItemStack(StairsDirt));
-          list.add(new ItemStack(SlabDirt));
+          if (MboBlocks.platformStation != null)
+            list.add(new ItemStack(MboBlocks.platformStation));
+          list.add(new ItemStack(MboBlocks.stairsDirt));
+          list.add(new ItemStack(MboBlocks.slabDirt));
 
-          list.add(new ItemStack(BlockGreyStone));
-          list.add(new ItemStack(StairsStone));
-          list.add(new ItemStack(SlabStone));
-          addVerticalSlabs(list, BlockGreyStone, -1);
+          list.add(new ItemStack(MboBlocks.greyStone));
+          list.add(new ItemStack(MboBlocks.stairsStone));
+          list.add(new ItemStack(MboBlocks.slabStone));
+          addVerticalSlabs(list, MboBlocks.greyStone, -1);
 
-          list.add(new ItemStack(BlockGreyCobblestone));
-          list.add(new ItemStack(BlockGreyCobblesMossy));
-          list.add(new ItemStack(StairsGreyCobblestone));
-          list.add(new ItemStack(SlabCobblestone));
-          addVerticalSlabs(list, BlockGreyCobblestone, -1);
+          list.add(new ItemStack(MboBlocks.greyCobblestone));
+          list.add(new ItemStack(MboBlocks.greyCobblesMossy));
+          list.add(new ItemStack(MboBlocks.stairsGreyCobblestone));
+          list.add(new ItemStack(MboBlocks.slabCobblestone));
+          addVerticalSlabs(list, MboBlocks.greyCobblestone, -1);
 
           for (int i = 0; i <= 3; i++) {
-            list.add(new ItemStack(BlockStonebrick, 1, i));
+            list.add(new ItemStack(MboBlocks.stonebrick, 1, i));
           }
-          list.add(new ItemStack(StairsStonebrick));
-          list.add(new ItemStack(SlabStonebrick));
-          addVerticalSlabs(list, BlockStonebrick, -1);
-          list.add(new ItemStack(WallStonebrick));
+          list.add(new ItemStack(MboBlocks.stairsStonebrick));
+          list.add(new ItemStack(MboBlocks.slabStonebrick));
+          addVerticalSlabs(list, MboBlocks.stonebrick, -1);
+          list.add(new ItemStack(MboBlocks.wallStonebrick));
 
-          list.add(new ItemStack(SmoothStone));
-          list.add(new ItemStack(StairsSmoothStone));
-          list.add(new ItemStack(SlabSmoothStone));
-          addVerticalSlabs(list, SmoothStone, -1);
-          list.add(new ItemStack(WallSmoothStone));
+          list.add(new ItemStack(MboBlocks.smoothStone));
+          list.add(new ItemStack(MboBlocks.stairsSmoothStone));
+          list.add(new ItemStack(MboBlocks.slabSmoothStone));
+          addVerticalSlabs(list, MboBlocks.smoothStone, -1);
+          list.add(new ItemStack(MboBlocks.wallSmoothStone));
 
-          list.add(new ItemStack(WallVanillaStonebrick));
-          list.add(new ItemStack(WallVanillaBrick));
-          list.add(new ItemStack(TotemStone));
+          list.add(new ItemStack(MboBlocks.wallVanillaStonebrick));
+          list.add(new ItemStack(MboBlocks.wallVanillaBrick));
+          list.add(new ItemStack(MboBlocks.totemStone));
 
           for (int i = 0; i <= 2; i++) {
-            list.add(new ItemStack(BlockSandstone, 1, i));
+            list.add(new ItemStack(MboBlocks.sandstone, 1, i));
           }
-          list.add(new ItemStack(StairsSandstone));
-          list.add(new ItemStack(SlabSandstone));
-          addVerticalSlabs(list, BlockSandstone, -1);
-          list.add(new ItemStack(WallSandstone));
-          list.add(new ItemStack(WallVanillaSandstone));
+          list.add(new ItemStack(MboBlocks.stairsSandstone));
+          list.add(new ItemStack(MboBlocks.slabSandstone));
+          addVerticalSlabs(list, MboBlocks.sandstone, -1);
+          list.add(new ItemStack(MboBlocks.wallSandstone));
+          list.add(new ItemStack(MboBlocks.wallVanillaSandstone));
 
-          list.add(new ItemStack(BlockImperialBrick));
-          list.add(new ItemStack(StairsImperialBrick));
-          list.add(new ItemStack(SlabImperialBrick));
-          addVerticalSlabs(list, BlockImperialBrick, -1);
+          list.add(new ItemStack(MboBlocks.imperialBrick));
+          list.add(new ItemStack(MboBlocks.stairsImperialBrick));
+          list.add(new ItemStack(MboBlocks.slabImperialBrick));
+          addVerticalSlabs(list, MboBlocks.imperialBrick, -1);
 
-          list.add(new ItemStack(BlockHeneizenBrick));
-          list.add(new ItemStack(StairsHeneizenBrick));
-          list.add(new ItemStack(SlabHeneizenBrick));
-          addVerticalSlabs(list, BlockHeneizenBrick, -1);
+          list.add(new ItemStack(MboBlocks.heneizenBrick));
+          list.add(new ItemStack(MboBlocks.stairsHeneizenBrick));
+          list.add(new ItemStack(MboBlocks.slabHeneizenBrick));
+          addVerticalSlabs(list, MboBlocks.heneizenBrick, -1);
 
-          list.add(new ItemStack(BlockIrgadBrick));
-          list.add(new ItemStack(StairsIrgadBrick));
-          list.add(new ItemStack(SlabIrgadBrick));
-          addVerticalSlabs(list, BlockIrgadBrick, -1);
+          list.add(new ItemStack(MboBlocks.irgadBrick));
+          list.add(new ItemStack(MboBlocks.stairsIrgadBrick));
+          list.add(new ItemStack(MboBlocks.slabIrgadBrick));
+          addVerticalSlabs(list, MboBlocks.irgadBrick, -1);
 
-          list.add(new ItemStack(BlockAshgarBrick));
-          list.add(new ItemStack(StairsAshgarBrick));
-          list.add(new ItemStack(SlabAshgarBrick));
-          addVerticalSlabs(list, BlockAshgarBrick, -1);
-          list.add(new ItemStack(WallAshgarBrick));
+          list.add(new ItemStack(MboBlocks.ashgarBrick));
+          list.add(new ItemStack(MboBlocks.stairsAshgarBrick));
+          list.add(new ItemStack(MboBlocks.slabAshgarBrick));
+          addVerticalSlabs(list, MboBlocks.ashgarBrick, -1);
+          list.add(new ItemStack(MboBlocks.wallAshgarBrick));
 
-          list.add(new ItemStack(BlockEndbrick));
-          list.add(new ItemStack(StairsEndbrick));
-          list.add(new ItemStack(SlabEndbrick));
-          addVerticalSlabs(list, BlockEndbrick, -1);
+          list.add(new ItemStack(MboBlocks.endbrick));
+          list.add(new ItemStack(MboBlocks.stairsEndbrick));
+          list.add(new ItemStack(MboBlocks.slabEndbrick));
+          addVerticalSlabs(list, MboBlocks.endbrick, -1);
 
-          list.add(new ItemStack(BlockFiredClay));
-          list.add(new ItemStack(StairsFiredClay));
-          list.add(new ItemStack(SlabFiredClay));
-          addVerticalSlabs(list, BlockFiredClay, -1);
-          list.add(new ItemStack(WallFiredClay));
+          list.add(new ItemStack(MboBlocks.firedClay));
+          list.add(new ItemStack(MboBlocks.stairsFiredClay));
+          list.add(new ItemStack(MboBlocks.slabFiredClay));
+          addVerticalSlabs(list, MboBlocks.firedClay, -1);
+          list.add(new ItemStack(MboBlocks.wallFiredClay));
 
           for (int meta = 0; meta < 3; meta++) {
-            list.add(new ItemStack(BlockTuff, 1, meta));
-            list.add(new ItemStack(StairsTuff[meta]));
-            list.add(new ItemStack(SlabTuff[meta]));
-            addVerticalSlabs(list, BlockTuff, meta);
-            list.add(new ItemStack(WallTuff[meta]));
+            list.add(new ItemStack(MboBlocks.tuff, 1, meta));
+            list.add(new ItemStack(MboBlocks.stairsTuff[meta]));
+            list.add(new ItemStack(MboBlocks.slabTuff[meta]));
+            addVerticalSlabs(list, MboBlocks.tuff, meta);
+            list.add(new ItemStack(MboBlocks.wallTuff[meta]));
           }
-          list.add(new ItemStack(BlockChiseledTuff));
-          list.add(new ItemStack(BlockChiseledTuffBricks));
+          list.add(new ItemStack(MboBlocks.chiseledTuff));
+          list.add(new ItemStack(MboBlocks.chiseledTuffBricks));
 
           for (int meta = 0; meta < 3; meta++) {
-            list.add(new ItemStack(BlockPrismarine, 1, meta));
-            list.add(new ItemStack(StairsPrismarine[meta]));
-            list.add(new ItemStack(SlabPrismarine[meta]));
-            addVerticalSlabs(list, BlockPrismarine, meta);
-            list.add(new ItemStack(WallPrismarine[meta]));
+            list.add(new ItemStack(MboBlocks.prismarine, 1, meta));
+            list.add(new ItemStack(MboBlocks.stairsPrismarine[meta]));
+            list.add(new ItemStack(MboBlocks.slabPrismarine[meta]));
+            addVerticalSlabs(list, MboBlocks.prismarine, meta);
+            list.add(new ItemStack(MboBlocks.wallPrismarine[meta]));
           }
-          list.add(new ItemStack(BlockSeaLantern));
-          addVariants(list, CoralBlock, tabMBOblocks);
-          addVariants(list, DeadCoralBlock, tabMBOblocks);
-          addVariants(list, froglight, tabMBOblocks);
+          list.add(new ItemStack(MboBlocks.seaLantern));
+          addVariants(list, MboBlocks.coralBlock, tabMBOblocks);
+          addVariants(list, MboBlocks.deadCoralBlock, tabMBOblocks);
+          addVariants(list, MboBlocks.froglight, tabMBOblocks);
 
-          list.add(new ItemStack(BlockClayWall));
-          list.add(new ItemStack(BlockFogWhite));
-          list.add(new ItemStack(BlockFogGrey));
-          list.add(new ItemStack(FramelessGlass));
+          list.add(new ItemStack(MboBlocks.clayWall));
+          list.add(new ItemStack(MboBlocks.fogWhite));
+          list.add(new ItemStack(MboBlocks.fogGrey));
+          list.add(new ItemStack(MboBlocks.framelessGlass));
           for (int color = 0; color < 16; color++)
-            list.add(new ItemStack(FramelessStainedGlass, 1, color));
-          list.add(new ItemStack(FramelessTintedGlass));
+            list.add(new ItemStack(MboBlocks.framelessStainedGlass, 1, color));
+          list.add(new ItemStack(MboBlocks.framelessTintedGlass));
 
-          list.add(new ItemStack(BlockWoodenBox));
-          list.add(new ItemStack(Barrel));
-          for (net.minecraft.block.Block shelf : Shelves) addIfPresent(list, shelf);
-          addIfPresent(list, Observer);
-          addIfPresent(list, LeafLitter);
-          addIfPresent(list, turtleEgg);
-          addIfPresent(list, frogspawn);
-          addIfPresent(list, seagrassBlock);
-          list.add(new ItemStack(Barrier));
-          addIfPresent(list, BlockRegistry.LockableChest);
-          addIfPresent(list, ItemRegistry.LockableDoorItem);
-          addIfPresent(list, BlockRegistry.LockableTrapdoor);
-          addIfPresent(list, BlockRegistry.IronTrapdoor);
+          list.add(new ItemStack(MboBlocks.woodenBox));
+          list.add(new ItemStack(MboBlocks.barrel));
+          for (net.minecraft.block.Block shelf : MboBlocks.shelves) addIfPresent(list, shelf);
+          addIfPresent(list, MboBlocks.observer);
+          addIfPresent(list, MboBlocks.leafLitter);
+          addIfPresent(list, MboBlocks.turtleEgg);
+          addIfPresent(list, MboBlocks.frogspawn);
+          addIfPresent(list, MboBlocks.seagrassBlock);
+          list.add(new ItemStack(MboBlocks.barrier));
+          addIfPresent(list, MboBlocks.lockableChest);
+          addIfPresent(list, MboItems.lockableDoorItem);
+          addIfPresent(list, MboBlocks.lockableTrapdoor);
+          addIfPresent(list, MboBlocks.ironTrapdoor);
           for (int stage = 0; stage < 4; stage++) {
-            list.add(new ItemStack(BlockRegistry.CopperBlock, 1, stage));
-            list.add(new ItemStack(BlockRegistry.CutCopper, 1, stage));
-            list.add(new ItemStack(BlockRegistry.ChiseledCopper, 1, stage));
-            list.add(new ItemStack(BlockRegistry.CopperGrate, 1, stage));
-            list.add(new ItemStack(BlockRegistry.CutCopperStairs[stage]));
-            list.add(new ItemStack(BlockRegistry.CutCopperSlabs[stage]));
-            addVerticalSlabs(list, CutCopper, stage);
-            list.add(new ItemStack(BlockRegistry.CopperTrapdoors[stage]));
-            list.add(new ItemStack(ItemRegistry.CopperDoorItems[stage]));
-            list.add(new ItemStack(BlockRegistry.CopperBulbs[stage]));
-            list.add(new ItemStack(BlockRegistry.CopperBlock, 1, stage + 8));
-            list.add(new ItemStack(BlockRegistry.CutCopper, 1, stage + 8));
-            list.add(new ItemStack(BlockRegistry.ChiseledCopper, 1, stage + 8));
-            list.add(new ItemStack(BlockRegistry.CopperGrate, 1, stage + 8));
-            list.add(new ItemStack(BlockRegistry.CutCopperStairs[stage + 8]));
-            list.add(new ItemStack(BlockRegistry.CutCopperSlabs[stage + 8]));
-            addVerticalSlabs(list, CutCopper, stage + 8);
-            list.add(new ItemStack(BlockRegistry.CopperTrapdoors[stage + 8]));
-            list.add(new ItemStack(ItemRegistry.CopperDoorItems[stage + 8]));
-            list.add(new ItemStack(BlockRegistry.CopperBulbs[stage + 8]));
+            list.add(new ItemStack(MboBlocks.copperBlock, 1, stage));
+            list.add(new ItemStack(MboBlocks.cutCopper, 1, stage));
+            list.add(new ItemStack(MboBlocks.chiseledCopper, 1, stage));
+            list.add(new ItemStack(MboBlocks.copperGrate, 1, stage));
+            list.add(new ItemStack(MboBlocks.cutCopperStairs[stage]));
+            list.add(new ItemStack(MboBlocks.cutCopperSlabs[stage]));
+            addVerticalSlabs(list, MboBlocks.cutCopper, stage);
+            list.add(new ItemStack(MboBlocks.copperTrapdoors[stage]));
+            list.add(new ItemStack(MboItems.copperDoorItems[stage]));
+            list.add(new ItemStack(MboBlocks.copperBulbs[stage]));
+            list.add(new ItemStack(MboBlocks.copperBlock, 1, stage + 8));
+            list.add(new ItemStack(MboBlocks.cutCopper, 1, stage + 8));
+            list.add(new ItemStack(MboBlocks.chiseledCopper, 1, stage + 8));
+            list.add(new ItemStack(MboBlocks.copperGrate, 1, stage + 8));
+            list.add(new ItemStack(MboBlocks.cutCopperStairs[stage + 8]));
+            list.add(new ItemStack(MboBlocks.cutCopperSlabs[stage + 8]));
+            addVerticalSlabs(list, MboBlocks.cutCopper, stage + 8);
+            list.add(new ItemStack(MboBlocks.copperTrapdoors[stage + 8]));
+            list.add(new ItemStack(MboItems.copperDoorItems[stage + 8]));
+            list.add(new ItemStack(MboBlocks.copperBulbs[stage + 8]));
           }
-          list.add(new ItemStack(SlimeBlock));
-          list.add(new ItemStack(BlockRegistry.Campfire));
-          list.add(new ItemStack(BouncyBrownMushroomBlock));
-          list.add(new ItemStack(BouncyRedMushroomBlock));
-          list.add(new ItemStack(BannerRegistry.loom));
-          list.add(new ItemStack(StonecutterRegistry.stonecutter));
+          list.add(new ItemStack(MboBlocks.slimeBlock));
+          list.add(new ItemStack(MboBlocks.campfire));
+          list.add(new ItemStack(MboBlocks.bouncyBrownMushroomBlock));
+          list.add(new ItemStack(MboBlocks.bouncyRedMushroomBlock));
+          list.add(new ItemStack(MboBlocks.loom));
+          list.add(new ItemStack(MboBlocks.stonecutter));
           for (int color = 0; color < 16; color++) {
-            list.add(new ItemStack(BannerRegistry.banner, 1, color));
+            list.add(new ItemStack(MboBlocks.banner, 1, color));
           }
 
-          for (int i = 0; i < FenceVanilla.getVariantCount(); ++i) {
-            list.add(new ItemStack(FenceVanilla, 1, i));
+          for (int i = 0; i < ((BlockBasicFence) MboBlocks.fenceVanilla).getVariantCount(); ++i) {
+            list.add(new ItemStack(MboBlocks.fenceVanilla, 1, i));
           }
-          list.add(new ItemStack(FenceGateSpruce));
-          list.add(new ItemStack(FenceGateBirch));
-          list.add(new ItemStack(FenceGateJungle));
-          list.add(new ItemStack(FenceGateAcacia));
-          list.add(new ItemStack(FenceGateDarkOak));
+          list.add(new ItemStack(MboBlocks.fenceGateSpruce));
+          list.add(new ItemStack(MboBlocks.fenceGateBirch));
+          list.add(new ItemStack(MboBlocks.fenceGateJungle));
+          list.add(new ItemStack(MboBlocks.fenceGateAcacia));
+          list.add(new ItemStack(MboBlocks.fenceGateDarkOak));
 
           addOptionalBoPCreativeItems(list);
 
-          list.add(new ItemStack(BooksheelSkull));
-          list.add(new ItemStack(BooksheelVoid));
-          list.add(new ItemStack(BooksheelWeb));
-          list.add(new ItemStack(BooksheelCandle));
-          list.add(new ItemStack(BooksheelSkullWeb));
-          list.add(new ItemStack(BooksheelSkullCandle));
+          list.add(new ItemStack(MboBlocks.booksheelSkull));
+          list.add(new ItemStack(MboBlocks.booksheelVoid));
+          list.add(new ItemStack(MboBlocks.booksheelWeb));
+          list.add(new ItemStack(MboBlocks.booksheelCandle));
+          list.add(new ItemStack(MboBlocks.booksheelSkullWeb));
+          list.add(new ItemStack(MboBlocks.booksheelSkullCandle));
 
-          list.add(new ItemStack(DebarkedOak));
-          list.add(new ItemStack(DebarkedSpruce));
-          list.add(new ItemStack(DebarkedBirch));
-          list.add(new ItemStack(DebarkedJungle));
-          list.add(new ItemStack(DebarkedAcacia));
-          list.add(new ItemStack(DebarkedBigOak));
+          list.add(new ItemStack(MboBlocks.debarkedOak));
+          list.add(new ItemStack(MboBlocks.debarkedSpruce));
+          list.add(new ItemStack(MboBlocks.debarkedBirch));
+          list.add(new ItemStack(MboBlocks.debarkedJungle));
+          list.add(new ItemStack(MboBlocks.debarkedAcacia));
+          list.add(new ItemStack(MboBlocks.debarkedBigOak));
 
-          list.add(new ItemStack(WoodTotemOak));
-          list.add(new ItemStack(WoodTotemSpruce));
-          list.add(new ItemStack(WoodTotemBirch));
-          list.add(new ItemStack(WoodTotemJungle));
-          list.add(new ItemStack(WoodTotemAcacia));
-          list.add(new ItemStack(WoodTotemBigOak));
+          list.add(new ItemStack(MboBlocks.woodTotemOak));
+          list.add(new ItemStack(MboBlocks.woodTotemSpruce));
+          list.add(new ItemStack(MboBlocks.woodTotemBirch));
+          list.add(new ItemStack(MboBlocks.woodTotemJungle));
+          list.add(new ItemStack(MboBlocks.woodTotemAcacia));
+          list.add(new ItemStack(MboBlocks.woodTotemBigOak));
 
           for (int i = 0; i <= 5; i++) {
-            list.add(new ItemStack(RoofWood, 1, i));
+            list.add(new ItemStack(MboBlocks.roofWood, 1, i));
           }
           for (int i = 0; i <= 5; i++) {
-            list.add(new ItemStack(StairsRoofWood[i]));
+            list.add(new ItemStack(MboBlocks.stairsRoofWood[i]));
           }
           for (int i = 0; i <= 5; i++) {
-            list.add(new ItemStack(SlabRoofWood[i]));
-            addVerticalSlabs(list, RoofWood, i);
+            list.add(new ItemStack(MboBlocks.slabRoofWood[i]));
+            addVerticalSlabs(list, MboBlocks.roofWood, i);
           }
 
           for (int i = 0; i <= 2; i++) {
-            list.add(new ItemStack(RoofUnfired, 1, i));
+            list.add(new ItemStack(MboBlocks.roofUnfired, 1, i));
           }
           for (int i = 0; i <= 2; i++) {
-            list.add(new ItemStack(RoofStandart, 1, i));
+            list.add(new ItemStack(MboBlocks.roofStandart, 1, i));
           }
           for (int i = 0; i <= 2; i++) {
-            list.add(new ItemStack(StairsRoofStandart[i]));
+            list.add(new ItemStack(MboBlocks.stairsRoofStandart[i]));
           }
           for (int i = 0; i <= 2; i++) {
-            list.add(new ItemStack(SlabRoofStandart[i]));
-            addVerticalSlabs(list, RoofStandart, i);
+            list.add(new ItemStack(MboBlocks.slabRoofStandart[i]));
+            addVerticalSlabs(list, MboBlocks.roofStandart, i);
           }
 
           for (int i = 0; i <= 15; i++) {
-            list.add(new ItemStack(RoofLaminated, 1, i));
+            list.add(new ItemStack(MboBlocks.roofLaminated, 1, i));
           }
           for (int i = 0; i <= 15; i++) {
-            list.add(new ItemStack(StairsRoofLaminated[i]));
+            list.add(new ItemStack(MboBlocks.stairsRoofLaminated[i]));
           }
           for (int i = 0; i <= 15; i++) {
-            list.add(new ItemStack(SlabRoofLaminated[i]));
-            addVerticalSlabs(list, RoofLaminated, i);
-          }
-
-          for (int i = 0; i <= 15; i++) {
-            list.add(new ItemStack(RoofSheet, 1, i));
-          }
-          for (int i = 0; i <= 15; i++) {
-            list.add(new ItemStack(StairsRoofSheet[i]));
-          }
-          for (int i = 0; i <= 15; i++) {
-            list.add(new ItemStack(SlabRoofSheet[i]));
-            addVerticalSlabs(list, RoofSheet, i);
+            list.add(new ItemStack(MboBlocks.slabRoofLaminated[i]));
+            addVerticalSlabs(list, MboBlocks.roofLaminated, i);
           }
 
           for (int i = 0; i <= 15; i++) {
-            list.add(new ItemStack(RoofFlake, 1, i));
+            list.add(new ItemStack(MboBlocks.roofSheet, 1, i));
           }
           for (int i = 0; i <= 15; i++) {
-            list.add(new ItemStack(StairsRoofFlake[i]));
+            list.add(new ItemStack(MboBlocks.stairsRoofSheet[i]));
           }
           for (int i = 0; i <= 15; i++) {
-            list.add(new ItemStack(SlabRoofFlake[i]));
-            addVerticalSlabs(list, RoofFlake, i);
+            list.add(new ItemStack(MboBlocks.slabRoofSheet[i]));
+            addVerticalSlabs(list, MboBlocks.roofSheet, i);
+          }
+
+          for (int i = 0; i <= 15; i++) {
+            list.add(new ItemStack(MboBlocks.roofFlake, 1, i));
+          }
+          for (int i = 0; i <= 15; i++) {
+            list.add(new ItemStack(MboBlocks.stairsRoofFlake[i]));
+          }
+          for (int i = 0; i <= 15; i++) {
+            list.add(new ItemStack(MboBlocks.slabRoofFlake[i]));
+            addVerticalSlabs(list, MboBlocks.roofFlake, i);
           }
         }
       };
@@ -326,7 +332,7 @@ public class CreativeTabRegistry {
       new CreativeTabs("MBOitems") {
         @Override
         public Item getTabIconItem() {
-          return WeaponRapier;
+          return MboItems.weaponRapier;
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
@@ -334,144 +340,144 @@ public class CreativeTabRegistry {
         @SideOnly(Side.CLIENT)
         public void displayAllReleventItems(List list) {
 
-          list.add(new ItemStack(ItemRegistry.CopperIngot));
-          list.add(new ItemStack(ItemRegistry.Honeycomb));
-          list.add(new ItemStack(ItemRegistry.RabbitHide));
-          list.add(new ItemStack(ItemRegistry.RabbitFoot));
-          addIfPresent(list, prismarineShard);
-          addIfPresent(list, prismarineCrystal);
-          addIfPresent(list, turtleScute);
-          list.add(new ItemStack(GlyphAmphibian));
-          list.add(new ItemStack(GlyphDragon));
-          list.add(new ItemStack(GlyphHawk));
-          list.add(new ItemStack(GlyphMiner));
-          list.add(new ItemStack(GlyphOwl));
-          list.add(new ItemStack(GlyphWeapon));
-          list.add(new ItemStack(GlyphCleansing));
-          list.add(new ItemStack(GlyphHealing));
-          list.add(new ItemStack(GlyphVoid));
-          addIfPresent(list, ItemRegistry.Lockpick);
+          list.add(new ItemStack(MboItems.copperIngot));
+          list.add(new ItemStack(MboItems.honeycomb));
+          list.add(new ItemStack(MboItems.rabbitHide));
+          list.add(new ItemStack(MboItems.rabbitFoot));
+          addIfPresent(list, MboItems.prismarineShard);
+          addIfPresent(list, MboItems.prismarineCrystal);
+          addIfPresent(list, MboItems.turtleScute);
+          list.add(new ItemStack(MboItems.glyphAmphibian));
+          list.add(new ItemStack(MboItems.glyphDragon));
+          list.add(new ItemStack(MboItems.glyphHawk));
+          list.add(new ItemStack(MboItems.glyphMiner));
+          list.add(new ItemStack(MboItems.glyphOwl));
+          list.add(new ItemStack(MboItems.glyphWeapon));
+          list.add(new ItemStack(MboItems.glyphCleansing));
+          list.add(new ItemStack(MboItems.glyphHealing));
+          list.add(new ItemStack(MboItems.glyphVoid));
+          addIfPresent(list, MboItems.lockpick);
 
           for (int i = 0; i <= 0; i++) {
-            list.add(new ItemStack(Metal, 1, i));
+            list.add(new ItemStack(MboItems.metal, 1, i));
           }
-          list.add(new ItemStack(SapphireEye));
-          list.add(new ItemStack(SapphireHeart));
+          list.add(new ItemStack(MboItems.sapphireEye));
+          list.add(new ItemStack(MboItems.sapphireHeart));
           for (int i = 0; i < 3; i++) {
-            list.add(new ItemStack(Drop, 1, i));
+            list.add(new ItemStack(MboItems.drop, 1, i));
           }
           for (int i = 0; i < 16; i++) {
-            list.add(new ItemStack(Crystall, 1, i));
+            list.add(new ItemStack(MboItems.crystall, 1, i));
           }
 
-          list.add(new ItemStack(SmallBasicRing));
-          list.add(new ItemStack(BasicRing));
-          addIfPresent(list, MushroomRing);
+          list.add(new ItemStack(MboItems.smallBasicRing));
+          list.add(new ItemStack(MboItems.basicRing));
+          addIfPresent(list, MboItems.mushroomRing);
 
-          list.add(new ItemStack(LifeSmallRing));
-          list.add(new ItemStack(StaminaSmallRing));
-          list.add(new ItemStack(DamageSmallRing));
-          list.add(new ItemStack(SpeedSmallRing));
+          list.add(new ItemStack(MboItems.lifeSmallRing));
+          list.add(new ItemStack(MboItems.staminaSmallRing));
+          list.add(new ItemStack(MboItems.damageSmallRing));
+          list.add(new ItemStack(MboItems.speedSmallRing));
 
-          list.add(new ItemStack(LifeRing));
-          list.add(new ItemStack(StaminaRing));
-          list.add(new ItemStack(DamageRing));
-          list.add(new ItemStack(SpeedRing));
-          addIfPresent(list, StrengthAttributeRing);
-          addIfPresent(list, DexterityAttributeRing);
-          addIfPresent(list, EnduranceAttributeRing);
-          addIfPresent(list, SpiritAttributeRing);
+          list.add(new ItemStack(MboItems.lifeRing));
+          list.add(new ItemStack(MboItems.staminaRing));
+          list.add(new ItemStack(MboItems.damageRing));
+          list.add(new ItemStack(MboItems.speedRing));
+          addIfPresent(list, MboItems.strengthAttributeRing);
+          addIfPresent(list, MboItems.dexterityAttributeRing);
+          addIfPresent(list, MboItems.enduranceAttributeRing);
+          addIfPresent(list, MboItems.spiritAttributeRing);
 
-          list.add(new ItemStack(GoldBasicAmulet));
-          list.add(new ItemStack(SilverBasicAmulet));
+          list.add(new ItemStack(MboItems.goldBasicAmulet));
+          list.add(new ItemStack(MboItems.silverBasicAmulet));
 
-          list.add(new ItemStack(HealingAmulet));
-          list.add(new ItemStack(StrengthAmulet));
-          list.add(new ItemStack(StaminaAmulet));
+          list.add(new ItemStack(MboItems.healingAmulet));
+          list.add(new ItemStack(MboItems.strengthAmulet));
+          list.add(new ItemStack(MboItems.staminaAmulet));
 
-          list.add(new ItemStack(VampirismAmulet));
-          list.add(new ItemStack(CleansingAmulet));
-          list.add(new ItemStack(PhoenixAmulet));
-          list.add(new ItemStack(CowardAmulet));
-          list.add(new ItemStack(DragonAmulet));
-          list.add(new ItemStack(VeilAmulet));
-          list.add(new ItemStack(ThornsAmulet));
-          list.add(new ItemStack(MercenaryAmulet));
-          list.add(new ItemStack(GoblinAmulet));
+          list.add(new ItemStack(MboItems.vampirismAmulet));
+          list.add(new ItemStack(MboItems.cleansingAmulet));
+          list.add(new ItemStack(MboItems.phoenixAmulet));
+          list.add(new ItemStack(MboItems.cowardAmulet));
+          list.add(new ItemStack(MboItems.dragonAmulet));
+          list.add(new ItemStack(MboItems.veilAmulet));
+          list.add(new ItemStack(MboItems.thornsAmulet));
+          list.add(new ItemStack(MboItems.mercenaryAmulet));
+          list.add(new ItemStack(MboItems.goblinAmulet));
 
-          list.add(new ItemStack(FertilityBelt));
-          list.add(new ItemStack(FallBelt));
-          list.add(new ItemStack(MinerBelt));
-          list.add(new ItemStack(WaterminerBelt));
-          list.add(new ItemStack(KnightBelt));
+          list.add(new ItemStack(MboItems.fertilityBelt));
+          list.add(new ItemStack(MboItems.fallBelt));
+          list.add(new ItemStack(MboItems.minerBelt));
+          list.add(new ItemStack(MboItems.waterminerBelt));
+          list.add(new ItemStack(MboItems.knightBelt));
 
-          list.add(new ItemStack(BrokenLongsword));
-          list.add(new ItemStack(BrokenSword));
-          list.add(new ItemStack(BrokenDagger));
-          list.add(new ItemStack(BrokenRapier));
-          list.add(new ItemStack(BrokenMace));
-          list.add(new ItemStack(BrokenAxe));
-          list.add(new ItemStack(BrokenCudgel));
-          list.add(new ItemStack(BrokenBowHunting));
-          list.add(new ItemStack(BrokenStaffHealing));
+          list.add(new ItemStack(MboItems.brokenLongsword));
+          list.add(new ItemStack(MboItems.brokenSword));
+          list.add(new ItemStack(MboItems.brokenDagger));
+          list.add(new ItemStack(MboItems.brokenRapier));
+          list.add(new ItemStack(MboItems.brokenMace));
+          list.add(new ItemStack(MboItems.brokenAxe));
+          list.add(new ItemStack(MboItems.brokenCudgel));
+          list.add(new ItemStack(MboItems.brokenBowHunting));
+          list.add(new ItemStack(MboItems.brokenStaffHealing));
 
-          addIfPresent(list, BrokenWandWizard);
-          addIfPresent(list, BrokenWandPyromancer);
+          addIfPresent(list, MboItems.brokenWandWizard);
+          addIfPresent(list, MboItems.brokenWandPyromancer);
 
-          list.add(new ItemStack(WeaponRapier));
-          addIfPresent(list, TorchWeapon);
-          list.add(new ItemStack(Uchigatana));
-          list.add(new ItemStack(DragonSlayer));
-          addVariants(list, effectArrow, tabMBOitems);
+          list.add(new ItemStack(MboItems.weaponRapier));
+          addIfPresent(list, MboItems.torchWeapon);
+          list.add(new ItemStack(MboItems.uchigatana));
+          list.add(new ItemStack(MboItems.dragonSlayer));
+          addVariants(list, MboItems.effectArrow, tabMBOitems);
           addOptionalThaumcraftFocusItems(list);
 
-          list.add(new ItemStack(KnightHelmet));
-          list.add(new ItemStack(KnightChest));
-          list.add(new ItemStack(KnightLegs));
-          list.add(new ItemStack(KnightBoots));
+          list.add(new ItemStack(MboItems.knightHelmet));
+          list.add(new ItemStack(MboItems.knightChest));
+          list.add(new ItemStack(MboItems.knightLegs));
+          list.add(new ItemStack(MboItems.knightBoots));
 
-          list.add(new ItemStack(MercenaryHelmet));
-          list.add(new ItemStack(MercenaryChest));
-          list.add(new ItemStack(MercenaryLegs));
-          list.add(new ItemStack(MercenaryBoots));
+          list.add(new ItemStack(MboItems.mercenaryHelmet));
+          list.add(new ItemStack(MboItems.mercenaryChest));
+          list.add(new ItemStack(MboItems.mercenaryLegs));
+          list.add(new ItemStack(MboItems.mercenaryBoots));
 
-          list.add(new ItemStack(WandererHelmet));
-          list.add(new ItemStack(WandererChest));
-          list.add(new ItemStack(WandererLegs));
-          list.add(new ItemStack(WandererBoots));
+          list.add(new ItemStack(MboItems.wandererHelmet));
+          list.add(new ItemStack(MboItems.wandererChest));
+          list.add(new ItemStack(MboItems.wandererLegs));
+          list.add(new ItemStack(MboItems.wandererBoots));
 
-          list.add(new ItemStack(PyromancerHelmet));
-          list.add(new ItemStack(PyromancerChest));
-          list.add(new ItemStack(PyromancerLegs));
-          list.add(new ItemStack(PyromancerBoots));
+          list.add(new ItemStack(MboItems.pyromancerHelmet));
+          list.add(new ItemStack(MboItems.pyromancerChest));
+          list.add(new ItemStack(MboItems.pyromancerLegs));
+          list.add(new ItemStack(MboItems.pyromancerBoots));
 
-          list.add(new ItemStack(ClericHelmet));
-          list.add(new ItemStack(ClericChest));
-          list.add(new ItemStack(ClericLegs));
-          list.add(new ItemStack(ClericBoots));
+          list.add(new ItemStack(MboItems.clericHelmet));
+          list.add(new ItemStack(MboItems.clericChest));
+          list.add(new ItemStack(MboItems.clericLegs));
+          list.add(new ItemStack(MboItems.clericBoots));
 
-          list.add(new ItemStack(WizardHelmet));
-          list.add(new ItemStack(WizardChest));
-          list.add(new ItemStack(WizardLegs));
-          list.add(new ItemStack(WizardBoots));
-          addIfPresent(list, turtleHelmet);
+          list.add(new ItemStack(MboItems.wizardHelmet));
+          list.add(new ItemStack(MboItems.wizardChest));
+          list.add(new ItemStack(MboItems.wizardLegs));
+          list.add(new ItemStack(MboItems.wizardBoots));
+          addIfPresent(list, MboItems.turtleHelmet);
 
           for (int i = 0; i <= 5; i++) {
-            list.add(new ItemStack(vanillaBoats, 1, i));
+            list.add(new ItemStack(MboItems.vanillaBoats, 1, i));
           }
           for (int i = 0; i <= 5; i++) {
-            list.add(new ItemStack(vanillaChestBoats, 1, i));
+            list.add(new ItemStack(MboItems.vanillaChestBoats, 1, i));
           }
 
-          addIfPresent(list, axolotlBucket);
-          for (Item bucket : fishBuckets) addIfPresent(list, bucket);
-          addIfPresent(list, powderSnowBucket);
-          addVariants(list, goatHorn, tabMBOitems);
+          addIfPresent(list, MboItems.axolotlBucket);
+          for (Item bucket : MboItems.fishBuckets) addIfPresent(list, bucket);
+          addIfPresent(list, MboItems.powderSnowBucket);
+          addVariants(list, MboItems.goatHorn, tabMBOitems);
 
-          addIfPresent(list, AdminKey);
-          addIfPresent(list, AdminLighter);
-          addIfPresent(list, PlatformEditor);
-          addIfPresent(list, DungeonEditor);
+          addIfPresent(list, MboItems.adminKey);
+          addIfPresent(list, MboItems.adminLighter);
+          addIfPresent(list, MboItems.platformEditor);
+          addIfPresent(list, MboItems.dungeonEditor);
         }
       };
 
@@ -479,40 +485,40 @@ public class CreativeTabRegistry {
       new CreativeTabs("MBOfoods") {
         @Override
         public Item getTabIconItem() {
-          return DrinkWine;
+          return MboItems.drinkWine;
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
         @Override
         @SideOnly(Side.CLIENT)
         public void displayAllReleventItems(List list) {
-          list.add(new ItemStack(FoodBacon));
-          list.add(new ItemStack(FoodBlackBread));
-          list.add(new ItemStack(FoodBurger));
-          list.add(new ItemStack(FoodChowder));
-          list.add(new ItemStack(FoodDeliciousChicken));
-          list.add(new ItemStack(FoodDeliciousSalad));
-          list.add(new ItemStack(FoodDivineSteak));
-          list.add(new ItemStack(FoodFreshBread));
-          list.add(new ItemStack(FoodFriedSausage));
-          list.add(new ItemStack(FoodCheese));
-          list.add(new ItemStack(FoodSoup));
-          list.add(new ItemStack(FoodMeatPie));
-          list.add(new ItemStack(FoodStrangeFish));
-          list.add(new ItemStack(FoodRegistry.RabbitRaw));
-          list.add(new ItemStack(FoodRegistry.RabbitCooked));
-          list.add(new ItemStack(FoodRegistry.RabbitStew));
+          list.add(new ItemStack(MboItems.foodBacon));
+          list.add(new ItemStack(MboItems.foodBlackBread));
+          list.add(new ItemStack(MboItems.foodBurger));
+          list.add(new ItemStack(MboItems.foodChowder));
+          list.add(new ItemStack(MboItems.foodDeliciousChicken));
+          list.add(new ItemStack(MboItems.foodDeliciousSalad));
+          list.add(new ItemStack(MboItems.foodDivineSteak));
+          list.add(new ItemStack(MboItems.foodFreshBread));
+          list.add(new ItemStack(MboItems.foodFriedSausage));
+          list.add(new ItemStack(MboItems.foodCheese));
+          list.add(new ItemStack(MboItems.foodSoup));
+          list.add(new ItemStack(MboItems.foodMeatPie));
+          list.add(new ItemStack(MboItems.foodStrangeFish));
+          list.add(new ItemStack(MboItems.rabbitRaw));
+          list.add(new ItemStack(MboItems.rabbitCooked));
+          list.add(new ItemStack(MboItems.rabbitStew));
 
-          list.add(new ItemStack(DrinkWine));
-          list.add(new ItemStack(DrinkAle));
-          list.add(new ItemStack(DrinkMead));
-          list.add(new ItemStack(DrinkCider));
-          list.add(new ItemStack(DrinkBrandy));
-          list.add(new ItemStack(DrinkMulledWine));
-          list.add(new ItemStack(DrinkTincure));
-          list.add(new ItemStack(DrinkBreathWyvern));
-          list.add(new ItemStack(DrinkBeer));
-          list.add(new ItemStack(DrinkBarrelBeer));
+          list.add(new ItemStack(MboItems.drinkWine));
+          list.add(new ItemStack(MboItems.drinkAle));
+          list.add(new ItemStack(MboItems.drinkMead));
+          list.add(new ItemStack(MboItems.drinkCider));
+          list.add(new ItemStack(MboItems.drinkBrandy));
+          list.add(new ItemStack(MboItems.drinkMulledWine));
+          list.add(new ItemStack(MboItems.drinkTincure));
+          list.add(new ItemStack(MboItems.drinkBreathWyvern));
+          list.add(new ItemStack(MboItems.drinkBeer));
+          list.add(new ItemStack(MboItems.drinkBarrelBeer));
         }
       };
 
@@ -520,202 +526,202 @@ public class CreativeTabRegistry {
       new CreativeTabs("MBOdecors") {
         @Override
         public Item getTabIconItem() {
-          return Item.getItemFromBlock(ModelDummy);
+          return Item.getItemFromBlock(MboDecor.dummy);
         }
 
         @Override
         @SideOnly(Side.CLIENT)
         @SuppressWarnings({"unchecked", "rawtypes"})
         public void displayAllReleventItems(List list) {
-          list.add(new ItemStack(ModelThreads));
-          list.add(new ItemStack(ModelTailorShelf));
-          list.add(new ItemStack(ModelCloth));
-          list.add(new ItemStack(ModelDummy));
-          list.add(new ItemStack(ModelHangers));
-          list.add(new ItemStack(ModelPillow));
-          list.add(new ItemStack(ModelRulers));
-          list.add(new ItemStack(ModelScissors));
+          list.add(new ItemStack(MboDecor.threads));
+          list.add(new ItemStack(MboDecor.tailorShelf));
+          list.add(new ItemStack(MboDecor.cloth));
+          list.add(new ItemStack(MboDecor.dummy));
+          list.add(new ItemStack(MboDecor.hangers));
+          list.add(new ItemStack(MboDecor.pillow));
+          list.add(new ItemStack(MboDecor.rulers));
+          list.add(new ItemStack(MboDecor.scissors));
 
-          list.add(new ItemStack(ModelIngredients));
-          list.add(new ItemStack(ModelCauldron));
-          list.add(new ItemStack(ModelBottles));
-          list.add(new ItemStack(ModelBooks));
-          list.add(new ItemStack(ModelAlchemistShelf));
-          list.add(new ItemStack(ModelAlchemicalFlag));
+          list.add(new ItemStack(MboDecor.ingredients));
+          list.add(new ItemStack(MboDecor.cauldron));
+          list.add(new ItemStack(MboDecor.bottles));
+          list.add(new ItemStack(MboDecor.books));
+          list.add(new ItemStack(MboDecor.alchemistShelf));
+          list.add(new ItemStack(MboDecor.alchemicalFlag));
 
-          list.add(new ItemStack(ModelArrow));
-          list.add(new ItemStack(ModelBowWall));
-          list.add(new ItemStack(ModelBow));
-          list.add(new ItemStack(ModelDucks));
-          list.add(new ItemStack(ModelFurKnife));
-          list.add(new ItemStack(ModelFur));
-          list.add(new ItemStack(ModelHorn));
-          list.add(new ItemStack(ModelLeatherDryer));
-          list.add(new ItemStack(ModelRabbits));
-          list.add(new ItemStack(ModelMooseHead));
-          list.add(new ItemStack(ModelDeerHead));
-          list.add(new ItemStack(ModelDeerLegendHead));
+          list.add(new ItemStack(MboDecor.arrow));
+          list.add(new ItemStack(MboDecor.bowWall));
+          list.add(new ItemStack(MboDecor.bow));
+          list.add(new ItemStack(MboDecor.ducks));
+          list.add(new ItemStack(MboDecor.furKnife));
+          list.add(new ItemStack(MboDecor.fur));
+          list.add(new ItemStack(MboDecor.horn));
+          list.add(new ItemStack(MboDecor.leatherDryer));
+          list.add(new ItemStack(MboDecor.rabbits));
+          list.add(new ItemStack(MboDecor.mooseHead));
+          list.add(new ItemStack(MboDecor.deerHead));
+          list.add(new ItemStack(MboDecor.deerLegendHead));
 
-          list.add(new ItemStack(ModelMagnifyinGlass));
-          list.add(new ItemStack(ModelBagGold));
-          list.add(new ItemStack(ModelCoins));
-          list.add(new ItemStack(ModelSmallChest));
-          list.add(new ItemStack(ModelScales));
+          list.add(new ItemStack(MboDecor.magnifyinGlass));
+          list.add(new ItemStack(MboDecor.bagGold));
+          list.add(new ItemStack(MboDecor.coins));
+          list.add(new ItemStack(MboDecor.smallChest));
+          list.add(new ItemStack(MboDecor.scales));
 
-          list.add(new ItemStack(ModelBagsPotatoes));
-          list.add(new ItemStack(ModelBasketApples));
-          list.add(new ItemStack(ModelBasketBerries));
-          list.add(new ItemStack(ModelBucket));
-          list.add(new ItemStack(ModelCarrot));
-          list.add(new ItemStack(ModelGarlic));
-          list.add(new ItemStack(ModelHay));
-          list.add(new ItemStack(ModelHayfork));
-          list.add(new ItemStack(ModelJugs));
-          list.add(new ItemStack(ModelShelfFlower));
-          list.add(new ItemStack(ModelWateringCan));
-          list.add(new ItemStack(ModelWheelBarrow));
+          list.add(new ItemStack(MboDecor.bagsPotatoes));
+          list.add(new ItemStack(MboDecor.basketApples));
+          list.add(new ItemStack(MboDecor.basketBerries));
+          list.add(new ItemStack(MboDecor.bucket));
+          list.add(new ItemStack(MboDecor.carrot));
+          list.add(new ItemStack(MboDecor.garlic));
+          list.add(new ItemStack(MboDecor.hay));
+          list.add(new ItemStack(MboDecor.hayfork));
+          list.add(new ItemStack(MboDecor.jugs));
+          list.add(new ItemStack(MboDecor.shelfFlower));
+          list.add(new ItemStack(MboDecor.wateringCan));
+          list.add(new ItemStack(MboDecor.wheelBarrow));
 
-          list.add(new ItemStack(ModelFilledChest));
-          list.add(new ItemStack(ModelPliers));
-          list.add(new ItemStack(ModelJewelryHammer));
-          list.add(new ItemStack(ModelAmulet));
-          list.add(new ItemStack(ModelInstruments));
+          list.add(new ItemStack(MboDecor.filledChest));
+          list.add(new ItemStack(MboDecor.pliers));
+          list.add(new ItemStack(MboDecor.jewelryHammer));
+          list.add(new ItemStack(MboDecor.amulet));
+          list.add(new ItemStack(MboDecor.instruments));
 
-          list.add(new ItemStack(ModelLute));
-          list.add(new ItemStack(ModelBroom));
-          list.add(new ItemStack(ModelWanted));
-          list.add(new ItemStack(ModelPapers));
-          list.add(new ItemStack(ModelKeys));
-          list.add(new ItemStack(ModelDeskBell));
+          list.add(new ItemStack(MboDecor.lute));
+          list.add(new ItemStack(MboDecor.broom));
+          list.add(new ItemStack(MboDecor.wanted));
+          list.add(new ItemStack(MboDecor.papers));
+          list.add(new ItemStack(MboDecor.keys));
+          list.add(new ItemStack(MboDecor.deskBell));
 
-          list.add(new ItemStack(ModelSword));
-          list.add(new ItemStack(ModelSwords));
-          list.add(new ItemStack(ModelShield1));
-          list.add(new ItemStack(ModelShield2));
-          list.add(new ItemStack(ModelShield3));
-          list.add(new ItemStack(ModelHelmet));
-          list.add(new ItemStack(ModelHammer));
-          list.add(new ItemStack(ModelDragonSlayer));
-          list.add(new ItemStack(ModelAxe));
+          list.add(new ItemStack(MboDecor.sword));
+          list.add(new ItemStack(MboDecor.swords));
+          list.add(new ItemStack(MboDecor.shield1));
+          list.add(new ItemStack(MboDecor.shield2));
+          list.add(new ItemStack(MboDecor.shield3));
+          list.add(new ItemStack(MboDecor.helmet));
+          list.add(new ItemStack(MboDecor.hammer));
+          list.add(new ItemStack(MboDecor.dragonSlayer));
+          list.add(new ItemStack(MboDecor.axe));
 
-          list.add(new ItemStack(ModelGas));
-          list.add(new ItemStack(ModelOiler));
-          list.add(new ItemStack(ModelGears));
-          list.add(new ItemStack(ModelDrawing1));
-          list.add(new ItemStack(ModelDrawing2));
-          list.add(new ItemStack(ModelClock));
-          list.add(new ItemStack(ModelBrokenMechanism));
+          list.add(new ItemStack(MboDecor.gas));
+          list.add(new ItemStack(MboDecor.oiler));
+          list.add(new ItemStack(MboDecor.gears));
+          list.add(new ItemStack(MboDecor.drawing1));
+          list.add(new ItemStack(MboDecor.drawing2));
+          list.add(new ItemStack(MboDecor.clock));
+          list.add(new ItemStack(MboDecor.brokenMechanism));
 
-          list.add(new ItemStack(ModelBook0));
-          list.add(new ItemStack(ModelBook1));
-          list.add(new ItemStack(ModelBook2));
-          list.add(new ItemStack(ModelBook3));
-          list.add(new ItemStack(ModelBook4));
-          list.add(new ItemStack(ModelBook5));
-          list.add(new ItemStack(ModelBook6));
-          list.add(new ItemStack(ModelBook7));
-          list.add(new ItemStack(ModelBook8));
-          list.add(new ItemStack(ModelBook9));
+          list.add(new ItemStack(MboDecor.book0));
+          list.add(new ItemStack(MboDecor.book1));
+          list.add(new ItemStack(MboDecor.book2));
+          list.add(new ItemStack(MboDecor.book3));
+          list.add(new ItemStack(MboDecor.book4));
+          list.add(new ItemStack(MboDecor.book5));
+          list.add(new ItemStack(MboDecor.book6));
+          list.add(new ItemStack(MboDecor.book7));
+          list.add(new ItemStack(MboDecor.book8));
+          list.add(new ItemStack(MboDecor.book9));
 
-          list.add(new ItemStack(ModelVishroom));
+          list.add(new ItemStack(MboDecor.vishroom));
 
-          list.add(new ItemStack(ModelPlateVoid));
-          list.add(new ItemStack(ModelPlate1));
-          list.add(new ItemStack(ModelPlate2));
-          list.add(new ItemStack(ModelPlate3));
-          list.add(new ItemStack(ModelPlate4));
-          list.add(new ItemStack(ModelPlate5));
-          list.add(new ItemStack(ModelPlate6));
-          list.add(new ItemStack(ModelPlate7));
-          list.add(new ItemStack(ModelPlate8));
-          list.add(new ItemStack(ModelPlate9));
-          list.add(new ItemStack(ModelPlate10));
+          list.add(new ItemStack(MboDecor.plateVoid));
+          list.add(new ItemStack(MboDecor.plate1));
+          list.add(new ItemStack(MboDecor.plate2));
+          list.add(new ItemStack(MboDecor.plate3));
+          list.add(new ItemStack(MboDecor.plate4));
+          list.add(new ItemStack(MboDecor.plate5));
+          list.add(new ItemStack(MboDecor.plate6));
+          list.add(new ItemStack(MboDecor.plate7));
+          list.add(new ItemStack(MboDecor.plate8));
+          list.add(new ItemStack(MboDecor.plate9));
+          list.add(new ItemStack(MboDecor.plate10));
 
-          list.add(new ItemStack(ModelCup));
-          list.add(new ItemStack(ModelBottle));
+          list.add(new ItemStack(MboDecor.cup));
+          list.add(new ItemStack(MboDecor.bottle));
 
-          list.add(new ItemStack(ModelBricks1));
-          list.add(new ItemStack(ModelBricks2));
-          list.add(new ItemStack(ModelBricks3));
-          list.add(new ItemStack(ModelBricks4));
-          list.add(new ItemStack(ModelBricks5));
-          list.add(new ItemStack(ModelBricks6));
-          list.add(new ItemStack(ModelBricks7));
+          list.add(new ItemStack(MboDecor.bricks1));
+          list.add(new ItemStack(MboDecor.bricks2));
+          list.add(new ItemStack(MboDecor.bricks3));
+          list.add(new ItemStack(MboDecor.bricks4));
+          list.add(new ItemStack(MboDecor.bricks5));
+          list.add(new ItemStack(MboDecor.bricks6));
+          list.add(new ItemStack(MboDecor.bricks7));
 
-          list.add(new ItemStack(ModelPileBones0));
-          list.add(new ItemStack(ModelPileBones1));
-          list.add(new ItemStack(ModelPileBones2));
-          list.add(new ItemStack(ModelPileBones3));
-          list.add(new ItemStack(ModelPileBones4));
-          list.add(new ItemStack(ModelPileBones5));
-          list.add(new ItemStack(ModelPileBones6));
-          list.add(new ItemStack(ModelPileBones7));
-          list.add(new ItemStack(ModelPileBones8));
-          list.add(new ItemStack(ModelPileBones9));
+          list.add(new ItemStack(MboDecor.pileBones0));
+          list.add(new ItemStack(MboDecor.pileBones1));
+          list.add(new ItemStack(MboDecor.pileBones2));
+          list.add(new ItemStack(MboDecor.pileBones3));
+          list.add(new ItemStack(MboDecor.pileBones4));
+          list.add(new ItemStack(MboDecor.pileBones5));
+          list.add(new ItemStack(MboDecor.pileBones6));
+          list.add(new ItemStack(MboDecor.pileBones7));
+          list.add(new ItemStack(MboDecor.pileBones8));
+          list.add(new ItemStack(MboDecor.pileBones9));
 
-          list.add(new ItemStack(ModelUrn0));
-          list.add(new ItemStack(ModelUrn1));
-          list.add(new ItemStack(ModelUrn2));
-          list.add(new ItemStack(ModelUrn3));
-          list.add(new ItemStack(ModelUrn4));
-          list.add(new ItemStack(ModelFuneraryUrn0));
-          list.add(new ItemStack(ModelFuneraryUrn1));
-          list.add(new ItemStack(ModelFuneraryUrn2));
-          list.add(new ItemStack(ModelFuneraryUrn3));
+          list.add(new ItemStack(MboDecor.urn0));
+          list.add(new ItemStack(MboDecor.urn1));
+          list.add(new ItemStack(MboDecor.urn2));
+          list.add(new ItemStack(MboDecor.urn3));
+          list.add(new ItemStack(MboDecor.urn4));
+          list.add(new ItemStack(MboDecor.funeraryUrn0));
+          list.add(new ItemStack(MboDecor.funeraryUrn1));
+          list.add(new ItemStack(MboDecor.funeraryUrn2));
+          list.add(new ItemStack(MboDecor.funeraryUrn3));
 
-          list.add(new ItemStack(ModelAltar));
-          list.add(new ItemStack(ModelStonePedestal));
-          list.add(new ItemStack(ModelStoneCoffin));
-          list.add(new ItemStack(ModelStatue));
+          list.add(new ItemStack(MboDecor.altar));
+          list.add(new ItemStack(MboDecor.stonePedestal));
+          list.add(new ItemStack(MboDecor.stoneCoffin));
+          list.add(new ItemStack(MboDecor.statue));
 
-          list.add(new ItemStack(LootContainer));
+          list.add(new ItemStack(MboDecor.lootContainer));
 
-          list.add(new ItemStack(ModelWisp));
+          list.add(new ItemStack(MboDecor.wisp));
 
           // Instruments of torture
-          list.add(new ItemStack(ModelTortureCorpseTruck));
-          list.add(new ItemStack(ModelTortureBag));
-          list.add(new ItemStack(ModelTortureBedOnChains));
-          list.add(new ItemStack(ModelTortureBeheading));
-          list.add(new ItemStack(ModelTortureBench));
-          list.add(new ItemStack(ModelTortureBundleOfKeys));
-          list.add(new ItemStack(ModelTortureBagsOnTheFeet));
-          list.add(new ItemStack(ModelTortureDeathHorse));
-          list.add(new ItemStack(ModelTortureEmbalmedCorpse));
-          list.add(new ItemStack(ModelTortureGrave));
-          list.add(new ItemStack(ModelTortureGuillotine));
-          list.add(new ItemStack(ModelTortureHandcuffs));
-          list.add(new ItemStack(ModelTortureHangedCorpse));
-          list.add(new ItemStack(ModelTortureHook));
-          list.add(new ItemStack(ModelTortureHourglass));
-          list.add(new ItemStack(ModelTortureIronBall));
-          list.add(new ItemStack(ModelTortureIronCage));
-          list.add(new ItemStack(ModelTortureIronCollar));
-          list.add(new ItemStack(ModelTortureIronMaiden));
-          list.add(new ItemStack(ModelTortureKeys));
-          list.add(new ItemStack(ModelTorturePileOfRottingCorpses));
-          list.add(new ItemStack(ModelTorturePlaceOfSleep));
-          list.add(new ItemStack(ModelTorturePrisonWagon));
-          list.add(new ItemStack(ModelTortureRope));
-          list.add(new ItemStack(ModelTortureRope3));
-          list.add(new ItemStack(ModelTortureRopeAroundTheNeck));
-          list.add(new ItemStack(ModelTortureRopeCore));
-          list.add(new ItemStack(ModelTortureSharpenedInThePads));
-          list.add(new ItemStack(ModelTortureStoneGrave));
-          list.add(new ItemStack(ModelTortureStretchingTable));
-          list.add(new ItemStack(ModelTortureSuspendedCorpse));
-          list.add(new ItemStack(ModelTortureToolsForOversupply));
-          list.add(new ItemStack(ModelTortureToolsForOversupply1));
-          list.add(new ItemStack(ModelTortureToolsForOversupply2));
-          list.add(new ItemStack(ModelTortureToolsForOversupply3));
-          list.add(new ItemStack(ModelTortureToolsForOversupply4));
-          list.add(new ItemStack(ModelTortureToolsForOversupply5));
-          list.add(new ItemStack(ModelTortureTortureTable));
-          list.add(new ItemStack(ModelTortureTortureTable1));
-          list.add(new ItemStack(ModelTortureTortureWithCoals));
-          list.add(new ItemStack(ModelTortureWheeledCorpse));
-          list.add(new ItemStack(ModelTortureWheeling));
-          list.add(new ItemStack(ModelTortureWitchSChair));
+          list.add(new ItemStack(MboDecor.tortureCorpseTruck));
+          list.add(new ItemStack(MboDecor.tortureBag));
+          list.add(new ItemStack(MboDecor.tortureBedOnChains));
+          list.add(new ItemStack(MboDecor.tortureBeheading));
+          list.add(new ItemStack(MboDecor.tortureBench));
+          list.add(new ItemStack(MboDecor.tortureBundleOfKeys));
+          list.add(new ItemStack(MboDecor.tortureBagsOnTheFeet));
+          list.add(new ItemStack(MboDecor.tortureDeathHorse));
+          list.add(new ItemStack(MboDecor.tortureEmbalmedCorpse));
+          list.add(new ItemStack(MboDecor.tortureGrave));
+          list.add(new ItemStack(MboDecor.tortureGuillotine));
+          list.add(new ItemStack(MboDecor.tortureHandcuffs));
+          list.add(new ItemStack(MboDecor.tortureHangedCorpse));
+          list.add(new ItemStack(MboDecor.tortureHook));
+          list.add(new ItemStack(MboDecor.tortureHourglass));
+          list.add(new ItemStack(MboDecor.tortureIronBall));
+          list.add(new ItemStack(MboDecor.tortureIronCage));
+          list.add(new ItemStack(MboDecor.tortureIronCollar));
+          list.add(new ItemStack(MboDecor.tortureIronMaiden));
+          list.add(new ItemStack(MboDecor.tortureKeys));
+          list.add(new ItemStack(MboDecor.torturePileOfRottingCorpses));
+          list.add(new ItemStack(MboDecor.torturePlaceOfSleep));
+          list.add(new ItemStack(MboDecor.torturePrisonWagon));
+          list.add(new ItemStack(MboDecor.tortureRope));
+          list.add(new ItemStack(MboDecor.tortureRope3));
+          list.add(new ItemStack(MboDecor.tortureRopeAroundTheNeck));
+          list.add(new ItemStack(MboDecor.tortureRopeCore));
+          list.add(new ItemStack(MboDecor.tortureSharpenedInThePads));
+          list.add(new ItemStack(MboDecor.tortureStoneGrave));
+          list.add(new ItemStack(MboDecor.tortureStretchingTable));
+          list.add(new ItemStack(MboDecor.tortureSuspendedCorpse));
+          list.add(new ItemStack(MboDecor.tortureToolsForOversupply));
+          list.add(new ItemStack(MboDecor.tortureToolsForOversupply1));
+          list.add(new ItemStack(MboDecor.tortureToolsForOversupply2));
+          list.add(new ItemStack(MboDecor.tortureToolsForOversupply3));
+          list.add(new ItemStack(MboDecor.tortureToolsForOversupply4));
+          list.add(new ItemStack(MboDecor.tortureToolsForOversupply5));
+          list.add(new ItemStack(MboDecor.tortureTortureTable));
+          list.add(new ItemStack(MboDecor.tortureTortureTable1));
+          list.add(new ItemStack(MboDecor.tortureTortureWithCoals));
+          list.add(new ItemStack(MboDecor.tortureWheeledCorpse));
+          list.add(new ItemStack(MboDecor.tortureWheeling));
+          list.add(new ItemStack(MboDecor.tortureWitchSChair));
         }
       };
 

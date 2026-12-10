@@ -1,18 +1,19 @@
 package ru.givler.mbo.core;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.PotionEffect;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public final class LootingPotionHooks {
     private LootingPotionHooks() { }
 
     public static int addPotionLevel(int enchantmentLevel, EntityLivingBase entity) {
-        if (entity == null || PotionRegistry.Looting == null
-                || !entity.isPotionActive(PotionRegistry.Looting)) {
+        if (entity == null || MboPotions.looting == null
+                || !entity.isPotionActive(MboPotions.looting)) {
             return enchantmentLevel;
         }
-        PotionEffect effect = entity.getActivePotionEffect(PotionRegistry.Looting);
+        PotionEffect effect = entity.getActivePotionEffect(MboPotions.looting);
         return enchantmentLevel + effect.getAmplifier() + 1;
     }
 }

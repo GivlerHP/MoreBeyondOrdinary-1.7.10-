@@ -1,5 +1,7 @@
 package ru.givler.mbo.item;
 
+import ru.givler.mbo.api.content.MboDecor;
+
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBlock;
@@ -32,7 +34,7 @@ public class ItemBlockDecorModel extends ItemBlock {
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world,
                              int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
         Block target = world.getBlock(x, y, z);
-        if (field_150939_a == ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureRope3
+        if (field_150939_a == MboDecor.tortureRope3
                 && target instanceof BlockConnectedRope)
             return ((BlockConnectedRope) target).trySetAnchor(stack,player,world,x,y,z,side);
         if (field_150939_a instanceof BlockConnectedRope && target instanceof BlockConnectedRope

@@ -1,5 +1,7 @@
 package ru.givler.mbo.handler;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -16,15 +18,15 @@ public final class LogStrippingEvents {
     public static Block strippedBlock(Block block, int metadata) {
         if (block == Blocks.log) {
             switch (metadata & 3) {
-                case 0: return BlockRegistry.DebarkedOak;
-                case 1: return BlockRegistry.DebarkedSpruce;
-                case 2: return BlockRegistry.DebarkedBirch;
-                case 3: return BlockRegistry.DebarkedJungle;
+                case 0: return MboBlocks.debarkedOak;
+                case 1: return MboBlocks.debarkedSpruce;
+                case 2: return MboBlocks.debarkedBirch;
+                case 3: return MboBlocks.debarkedJungle;
             }
         }
         if (block == Blocks.log2) {
-            if ((metadata & 3) == 0) return BlockRegistry.DebarkedAcacia;
-            if ((metadata & 3) == 1) return BlockRegistry.DebarkedBigOak;
+            if ((metadata & 3) == 0) return MboBlocks.debarkedAcacia;
+            if ((metadata & 3) == 1) return MboBlocks.debarkedBigOak;
         }
         return null;
     }

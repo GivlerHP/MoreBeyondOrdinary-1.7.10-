@@ -1,5 +1,8 @@
 package ru.givler.mbo.waterlogging;
 
+import ru.givler.mbo.api.event.MboEvents;
+import ru.givler.mbo.api.event.WaterlogEvent;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -77,6 +80,7 @@ public final class WaterloggedWorldData extends WorldSavedData {
     if (drained.remove(x+":"+y+":"+z)) markDirty();
     if (y < -64 || y > 255) return false;
     if (waterlogged && !WaterloggedBlockSupport.canWaterlog(world, x, y, z)) return false;
+    int oldMask = ingressMask(x, y, z) & 0xFF;
     long chunkKey = chunkKey(x >> 4, z >> 4);
     WaterloggedChunk positions = chunks.get(chunkKey);
     boolean changed;
@@ -104,6 +108,7 @@ public final class WaterloggedWorldData extends WorldSavedData {
         WaterloggedFlowQueue.scheduleAround(world,x,y,z);
       }
       else WaterloggedFlowQueue.onWaterloggedRemoved(world, x, y, z);
+      fireChanged(world, x, y, z, oldMask);
     }
     return changed;
   }
@@ -125,6 +130,7 @@ public final class WaterloggedWorldData extends WorldSavedData {
     }
     int packed = pack(x, y, z);
     boolean wasPresent = positions.contains(packed);
+    int oldMask = wasPresent ? positions.mask(packed) & 0xFF : 0;
     if (wasPresent && positions.mask(packed) == mask) return false;
     if (wasPresent) positions.remove(packed);
     positions.add(packed, mask);
@@ -135,7 +141,15 @@ public final class WaterloggedWorldData extends WorldSavedData {
     if (!wasPresent) PacketWaterloggedDelta.broadcast(world, x, y, z, true);
     WaterloggedFlow.flow(world, this, x, y, z);
     WaterloggedFlowQueue.scheduleAround(world, x, y, z);
+    fireChanged(world, x, y, z, oldMask);
     return true;
+  }
+
+  private void fireChanged(World world, int x, int y, int z, int oldMask) {
+    if (world.isRemote) return;
+    int newMask = ingressMask(x, y, z) & 0xFF;
+    if (newMask != oldMask)
+      MboEvents.post(new WaterlogEvent.Changed(world, x, y, z, oldMask, newMask));
   }
 
   private static boolean isOpenBarrier(World world, int x, int y, int z) {
@@ -155,6 +169,7 @@ public final class WaterloggedWorldData extends WorldSavedData {
       chunks.put(chunkKey, positions);
     }
     boolean wasPresent = positions.contains(pack(x, y, z));
+    int oldMask = wasPresent ? positions.mask(pack(x, y, z)) & 0xFF : 0;
     boolean changed = positions.add(pack(x, y, z), addedMask);
     if (changed) {
       WaterloggedGeometry.invalidate();
@@ -164,6 +179,7 @@ public final class WaterloggedWorldData extends WorldSavedData {
       if (!wasPresent) PacketWaterloggedDelta.broadcast(world, x, y, z, true);
       WaterloggedFlow.flow(world, this, x, y, z);
       WaterloggedFlowQueue.scheduleAround(world,x,y,z);
+      fireChanged(world, x, y, z, oldMask);
     }
     return changed;
   }

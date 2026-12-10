@@ -1,5 +1,7 @@
 package ru.givler.mbo.item;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.entity.player.EntityPlayer;
@@ -23,14 +25,14 @@ public class ItemAdminKey extends Item {
                                   int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
         if (!player.isSneaking()) return false;
 
-        if (world.getBlock(x, y, z) == BlockRegistry.LockableDoor
+        if (world.getBlock(x, y, z) == MboBlocks.lockableDoor
                 && (world.getBlockMetadata(x, y, z) & 8) != 0) {
             y--;
         }
 
-        boolean lockableBlock = world.getBlock(x, y, z) == BlockRegistry.LockableDoor
-                || world.getBlock(x, y, z) == BlockRegistry.LockableTrapdoor
-                || world.getBlock(x, y, z) == BlockRegistry.LockableChest;
+        boolean lockableBlock = world.getBlock(x, y, z) == MboBlocks.lockableDoor
+                || world.getBlock(x, y, z) == MboBlocks.lockableTrapdoor
+                || world.getBlock(x, y, z) == MboBlocks.lockableChest;
         if (!lockableBlock) return false;
 
         if (world.isRemote) {

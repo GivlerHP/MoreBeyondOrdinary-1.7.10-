@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
@@ -49,7 +51,7 @@ public final class PetrifyExecutor implements SpellExecutor {
     target.extinguish();
     int lifetime = Math.max(1, (int) (900 * context.duration()));
     for (int section = 1; section <= sections; section++) {
-      context.world().setBlock(x, y + section - 1, z, BlockRegistry.PetrifiedStatue);
+      context.world().setBlock(x, y + section - 1, z, MboBlocks.petrifiedStatue);
       if (context.world().getTileEntity(x, y + section - 1, z)
           instanceof TileEntityPetrifiedStatue) {
         ((TileEntityPetrifiedStatue) context.world().getTileEntity(x, y + section - 1, z))

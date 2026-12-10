@@ -1,5 +1,9 @@
 package ru.givler.mbo.tileentity;
 
+import ru.givler.mbo.api.content.MboDecor;
+
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
@@ -30,7 +34,7 @@ public class TileEntityModelCollision extends TileEntity {
   public float[] getBounds() {
     if((getOwnerBlock()!=null&&getOwnerBlock().hasMultipartCollisionBoxes())
         || getOwnerBlock() instanceof ru.givler.mbo.block.model.BlockDecorCage
-        || (getOwnerBlock()!=null&&getOwnerBlock()==ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureBedOnChains)) {
+        || (getOwnerBlock()!=null&&getOwnerBlock()==MboDecor.tortureBedOnChains)) {
       float[][] shape=getBoxes();
       return shape.length==0?new float[]{0,0,0,0,0,0}:ru.givler.mbo.block.model.CollisionShapeParts.envelope(shape);
     }
@@ -41,7 +45,7 @@ public class TileEntityModelCollision extends TileEntity {
     if(owner!=null && owner.hasMultipartCollisionBoxes())
       return owner.getMultipartBoxesForCell(xCoord-getOwnerX(),yCoord-getOwnerY(),zCoord-getOwnerZ(),
           worldObj.getBlockMetadata(getOwnerX(),getOwnerY(),getOwnerZ())&3);
-    if(owner!=null&&owner==ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureBedOnChains&&worldObj!=null) {
+    if(owner!=null&&owner==MboDecor.tortureBedOnChains&&worldObj!=null) {
       if(yCoord!=getOwnerY())return new float[0][];
       float[] platform;
       switch(worldObj.getBlockMetadata(getOwnerX(),getOwnerY(),getOwnerZ())&3) {
@@ -80,23 +84,23 @@ public class TileEntityModelCollision extends TileEntity {
     super.validate();
     if(worldObj!=null && !worldObj.isRemote)
       worldObj.scheduleBlockUpdate(xCoord,yCoord,zCoord,
-          ru.givler.mbo.registry.BlockRegistry.ModelCollisionPart,1);
+          MboBlocks.modelCollisionPart,1);
   }
 
   public void checkOwner() {
     if(worldObj!=null && !worldObj.isRemote) {
       if(!worldObj.blockExists(getOwnerX(),getOwnerY(),getOwnerZ())) {
         worldObj.scheduleBlockUpdate(xCoord,yCoord,zCoord,
-            ru.givler.mbo.registry.BlockRegistry.ModelCollisionPart,20);
+            MboBlocks.modelCollisionPart,20);
         return;
       }
       BlockDecorModel owner=getOwnerBlock();
       // Older saves may contain obsolete helpers above corpses or the cage roof.
       if(owner==null || (owner instanceof ru.givler.mbo.block.model.BlockDecorCage && (xCoord!=getOwnerX()||zCoord!=getOwnerZ()||yCoord!=getOwnerY()+1))
           || (owner.hasMultipartCollisionBoxes() && getBoxes().length==0)
-          || owner==ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureHangedCorpse
-          || (owner==ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureBedOnChains && yCoord!=getOwnerY())
-          || (owner==ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureSuspendedCorpse && yCoord>=getOwnerY()+2))
+          || owner==MboDecor.tortureHangedCorpse
+          || (owner==MboDecor.tortureBedOnChains && yCoord!=getOwnerY())
+          || (owner==MboDecor.tortureSuspendedCorpse && yCoord>=getOwnerY()+2))
         worldObj.setBlockToAir(xCoord, yCoord, zCoord);
     }
   }

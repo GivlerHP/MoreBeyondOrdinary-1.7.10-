@@ -1,5 +1,7 @@
 package ru.givler.mbo.integration.thaumcraft;
 
+import ru.givler.mbo.api.content.MboDecor;
+
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -58,8 +60,8 @@ public final class ThaumcraftCompat {
 
         static void registerContent() {
             GameRegistry.addShapelessRecipe(
-                new net.minecraft.item.ItemStack(ru.givler.mbo.registry.DecorBlockRegistry.ModelSilverMirror),
-                new net.minecraft.item.ItemStack(ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror),
+                new net.minecraft.item.ItemStack(MboDecor.silverMirror),
+                new net.minecraft.item.ItemStack(MboDecor.mirror),
                 new net.minecraft.item.ItemStack(thaumcraft.common.config.ConfigBlocks.blockMirror, 1, 0));
 
             greatwoodFamily = new WoodFamily("ThaumGreatwood",

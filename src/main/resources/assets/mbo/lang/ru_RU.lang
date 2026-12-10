@@ -548,7 +548,7 @@ tile.ModelHay.name=Сено
 tile.ModelHayfork.name=Вилы  
 tile.ModelJugs.name=Кувшины  
 tile.ModelShelfFlower.name=Полка фермера
-tile.ModelWateringСan.name=Лейка  
+tile.ModelWateringCan.name=Лейка  
 tile.ModelWheelBarrow.name=Тачка 
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2004,7 +2004,7 @@ tile.ModelHay.desc=Декорация для ферм, амбаров и дер�
 tile.ModelHayfork.desc=Декорация для ферм, амбаров и деревенских рынков.
 tile.ModelJugs.desc=Декорация для ферм, амбаров и деревенских рынков.
 tile.ModelShelfFlower.desc=Декорация для ферм, амбаров и деревенских рынков.
-tile.ModelWateringСan.desc=Декорация для ферм, амбаров и деревенских рынков.
+tile.ModelWateringCan.desc=Декорация для ферм, амбаров и деревенских рынков.
 tile.ModelWheelBarrow.desc=Декорация для ферм, амбаров и деревенских рынков.
 tile.ModelFilledChest.desc=Декорация для ювелирных мастерских и сокровищниц.
 tile.ModelPliers.desc=Декорация для ювелирных мастерских и сокровищниц.

@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.render;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import com.google.gson.*;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import java.io.*;
@@ -105,7 +107,7 @@ public final class OpeningJsonRenderer {
 
     public static boolean supports(Block block) {
         return block == Blocks.wooden_door || block == Blocks.iron_door
-                || block == BlockRegistry.IronTrapdoor
+                || block == MboBlocks.ironTrapdoor
                 || block instanceof DoorBase && (
                     ((DoorBase) block).getCopperState() >= 0 || woodenDoorModel((DoorBase) block) != null)
                 || block instanceof TrapDoorBase && ((TrapDoorBase) block).getCopperState() >= 0;
@@ -143,7 +145,7 @@ public final class OpeningJsonRenderer {
                     + ((full & 16) != 0 ? "_right" : "_left");
             rotation = (full & 3) * 90;
         } else if (block instanceof BlockTrapDoor) {
-            if (block == BlockRegistry.IronTrapdoor) stem = "iron_trapdoor";
+            if (block == MboBlocks.ironTrapdoor) stem = "iron_trapdoor";
             else if (block instanceof TrapDoorBase && ((TrapDoorBase) block).getCopperState() >= 0)
                 stem = COPPER[((TrapDoorBase) block).getCopperState() & 3] + "_trapdoor";
             else return false;

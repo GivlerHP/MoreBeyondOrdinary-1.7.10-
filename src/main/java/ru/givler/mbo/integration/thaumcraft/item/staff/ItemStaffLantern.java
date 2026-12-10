@@ -1,5 +1,7 @@
 package ru.givler.mbo.integration.thaumcraft.item.staff;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -88,7 +90,7 @@ public class ItemStaffLantern extends ItemStaffBasic {
                 if (world.isAirBlock(blockHitX, blockHitY, blockHitZ)
                         && ProtectionUtils.canPlayerPlaceBlock(world, player, blockHitX, blockHitY, blockHitZ)) {
                     if (!world.isRemote) {
-                        world.setBlock(blockHitX, blockHitY, blockHitZ, BlockRegistry.TemporaryLight);
+                        world.setBlock(blockHitX, blockHitY, blockHitZ, MboBlocks.temporaryLight);
                         if (world.getTileEntity(blockHitX, blockHitY, blockHitZ)
                                 instanceof TileEntityTemporaryMagicBlock) {
                             ((TileEntityTemporaryMagicBlock) world.getTileEntity(
@@ -106,7 +108,7 @@ public class ItemStaffLantern extends ItemStaffBasic {
                 if (world.isAirBlock(x, y, z)
                         && ProtectionUtils.canPlayerPlaceBlock(world, player, x, y, z)) {
                     if (!world.isRemote) {
-                        world.setBlock(x, y, z, BlockRegistry.TemporaryLight);
+                        world.setBlock(x, y, z, MboBlocks.temporaryLight);
                         if (world.getTileEntity(x, y, z) instanceof TileEntityTemporaryMagicBlock) {
                             ((TileEntityTemporaryMagicBlock) world.getTileEntity(x, y, z))
                                     .setLifetime(LIGHT_DURATION_TICKS);

@@ -1,5 +1,7 @@
 package ru.givler.mbo.item.amulets;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -8,7 +10,6 @@ import net.minecraft.potion.PotionEffect;
 import ru.givler.mbo.item.ItemAmuletBase;
 import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.registry.CreativeTabRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public class ItemThornsAmulet extends ItemAmuletBase {
     public ItemThornsAmulet(String name, String texture) {
@@ -22,7 +23,7 @@ public class ItemThornsAmulet extends ItemAmuletBase {
 
     @Override
     public void activate(EntityPlayer player, ItemStack stack) {
-        player.addPotionEffect(new PotionEffect(PotionRegistry.Thorns.id, 200, 2));
+        player.addPotionEffect(new PotionEffect(MboPotions.thorns.id, 200, 2));
     }
 
     @Override

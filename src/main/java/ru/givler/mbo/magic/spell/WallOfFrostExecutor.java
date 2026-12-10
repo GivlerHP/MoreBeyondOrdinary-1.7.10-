@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import ru.givler.mbo.MoreBeyondOrdinary;
@@ -50,7 +52,7 @@ public final class WallOfFrostExecutor implements SpellExecutor {
         int bx = x + offset[0], by = y + height, bz = z + offset[2];
         if (!context.world().getBlock(bx, by, bz).isReplaceable(context.world(), bx, by, bz))
           continue;
-        context.world().setBlock(bx, by, bz, BlockRegistry.TemporaryFrost);
+        context.world().setBlock(bx, by, bz, MboBlocks.temporaryFrost);
         if (context.world().getTileEntity(bx, by, bz) instanceof TileEntityTemporaryMagicBlock) {
           ((TileEntityTemporaryMagicBlock) context.world().getTileEntity(bx, by, bz))
               .setLifetime(Math.max(20, (int) (600 * context.duration())));

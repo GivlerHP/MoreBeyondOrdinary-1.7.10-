@@ -1,5 +1,7 @@
 package ru.givler.mbo.handler;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -145,7 +147,7 @@ public final class UndeadEvents {
             ? ItemStack.loadItemStackFromNBT(
                 arrow.getEntityData().getCompoundTag("MBOEffectArrowStack"))
             : new ItemStack(
-                ItemRegistry.effectArrow,
+                MboItems.effectArrow,
                 1,
                 arrow.getEntityData().getInteger("MBOEffectArrowItem"));
     if (ammunition == null || !(ammunition.getItem() instanceof ItemEffectArrow)) return false;

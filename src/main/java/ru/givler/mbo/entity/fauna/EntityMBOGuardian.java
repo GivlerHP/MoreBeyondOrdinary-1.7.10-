@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import java.util.List;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityLivingBase;
@@ -276,7 +278,7 @@ public class EntityMBOGuardian extends EntityMob {
   @Override
   protected void dropFewItems(boolean hit, int looting) {
     int shards = rand.nextInt(3) + rand.nextInt(looting + 1);
-    if (shards > 0) entityDropItem(new ItemStack(ItemRegistry.prismarineShard, shards), 0);
+    if (shards > 0) entityDropItem(new ItemStack(MboItems.prismarineShard, shards), 0);
     if (rand.nextInt(3) == 0)
       entityDropItem(new ItemStack(isBurning() ? Items.cooked_fished : Items.fish), 0);
   }

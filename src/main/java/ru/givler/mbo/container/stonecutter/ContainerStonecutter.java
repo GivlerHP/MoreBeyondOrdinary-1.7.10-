@@ -1,5 +1,7 @@
 package ru.givler.mbo.container.stonecutter;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
@@ -81,7 +83,7 @@ public class ContainerStonecutter extends Container {
 
   @Override
   public boolean canInteractWith(EntityPlayer player) {
-    return world.getBlock(x, y, z) == StonecutterRegistry.stonecutter
+    return world.getBlock(x, y, z) == MboBlocks.stonecutter
         && player.getDistanceSq(x + .5, y + .5, z + .5) <= 64;
   }
 

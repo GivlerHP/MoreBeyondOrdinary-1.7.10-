@@ -92,7 +92,7 @@ public class BlockBasicSlab extends BlockSlab {
         return single;
     }
 
-    public static void addStandardRecipes(BlockBasicSlab single, Block parent) {
+    public static void addStandardRecipes(Block single, Block parent) {
         GameRegistry.addRecipe(new ItemStack(single, 6),
                 new Object[]{"XXX", 'X', parent});
         GameRegistry.addRecipe(new ItemStack(parent, 1),

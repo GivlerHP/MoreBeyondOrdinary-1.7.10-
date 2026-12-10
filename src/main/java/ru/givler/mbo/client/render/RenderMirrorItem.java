@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.render;
 
+import ru.givler.mbo.api.content.MboDecor;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Item;
@@ -21,7 +23,7 @@ public final class RenderMirrorItem implements IItemRenderer {
     @Override public void renderItem(ItemRenderType type,ItemStack stack,Object... data) {
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);GL11.glPushMatrix();
         try {
-            boolean silver = stack.getItem()==Item.getItemFromBlock(DecorBlockRegistry.ModelSilverMirror);
+            boolean silver = stack.getItem()==Item.getItemFromBlock(MboDecor.silverMirror);
             Minecraft.getMinecraft().getTextureManager().bindTexture(RenderWallMirror.texture(silver));
             if(type==ItemRenderType.INVENTORY) {
                 // Same isometric INVENTORY_BLOCK transform used by GeckoLib's RenderBlockItem.

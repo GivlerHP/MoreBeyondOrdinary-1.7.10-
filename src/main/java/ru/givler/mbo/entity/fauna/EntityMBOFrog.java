@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import java.util.List;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityAgeable;
@@ -259,7 +261,7 @@ public final class EntityMBOFrog extends EntityAnimal {
     if (slime.attackEntityFrom(DamageSource.causeMobDamage(this), 10F) && slime.getHealth() <= 0) {
       if (slime instanceof EntityMagmaCube
           && worldObj.getGameRules().getGameRuleBooleanValue("doMobLoot"))
-        entityDropItem(new ItemStack(BlockRegistry.froglight, 1, variant()), 0F);
+        entityDropItem(new ItemStack(MboBlocks.froglight, 1, variant()), 0F);
       slime.setDead();
     }
     playSound("mbo:entity.frog.eat", 1F, 1F);
@@ -281,7 +283,7 @@ public final class EntityMBOFrog extends EntityAnimal {
         getNavigator().tryMoveToXYZ(x + .5, y + 1, z + .5, .4D);
         continue;
       }
-      if (worldObj.setBlock(x, y + 1, z, BlockRegistry.frogspawn, 0, 3)) {
+      if (worldObj.setBlock(x, y + 1, z, MboBlocks.frogspawn, 0, 3)) {
         setPregnant(false);
         playSound("mbo:entity.frog.lay_spawn", 1F, 1F);
         return;

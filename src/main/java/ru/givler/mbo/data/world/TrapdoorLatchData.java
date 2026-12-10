@@ -1,5 +1,8 @@
 package ru.givler.mbo.data.world;
 
+import ru.givler.mbo.api.event.MboEvents;
+import ru.givler.mbo.api.event.LatchEvent;
+
 import java.util.HashSet;
 import java.util.Set;
 import java.util.ArrayList;
@@ -32,6 +35,7 @@ public final class TrapdoorLatchData extends WorldSavedData {
     else { latched.add(key); locked = true; }
     markDirty();
     PacketTrapdoorLatchDelta.broadcast(world, x, y, z, locked);
+    MboEvents.post(new LatchEvent.Changed(world, x, y, z, locked));
     return locked;
   }
 
@@ -39,6 +43,7 @@ public final class TrapdoorLatchData extends WorldSavedData {
     if (latched.remove(pack(x, y, z))) {
       markDirty();
       PacketTrapdoorLatchDelta.broadcast(world, x, y, z, false);
+      MboEvents.post(new LatchEvent.Changed(world, x, y, z, false));
     }
   }
 

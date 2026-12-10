@@ -1,11 +1,12 @@
 package ru.givler.mbo.magic.item;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.PotionEffect;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Registry shared by spectral melee weapons and spectral arrows. */
 public final class SpectralEffects {
@@ -43,7 +44,7 @@ public final class SpectralEffects {
             @Override
             public void apply(EntityLivingBase attacker, EntityLivingBase target) {
               SyncedPotionEffects.apply(
-                  target, new PotionEffect(PotionRegistry.Frost.id, 160, 1, true));
+                  target, new PotionEffect(MboPotions.frost.id, 160, 1, true));
             }
           });
 

@@ -1,5 +1,7 @@
 package ru.givler.mbo.decor;
 
+import ru.givler.mbo.api.content.MboDecor;
+
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import net.minecraft.util.AxisAlignedBB;
@@ -42,9 +44,9 @@ public final class TortureHitboxesSmoke {
         checkDescriptions();
         int count=0;
         java.util.Set<String> special=new java.util.HashSet<String>(java.util.Arrays.asList(
-            "ModelTortureBedOnChains", "ModelTortureIronCage", "ModelTortureRopeCore", "ModelTortureSuspendedCorpse"));
-        for(java.lang.reflect.Field field:ru.givler.mbo.registry.DecorBlockRegistry.class.getFields()) {
-            if(!field.getName().startsWith("ModelTorture") || special.contains(field.getName())) continue;
+            "tortureBedOnChains", "tortureIronCage", "tortureRopeCore", "tortureSuspendedCorpse"));
+        for(java.lang.reflect.Field field:ru.givler.mbo.api.content.MboDecor.class.getFields()) {
+            if(!field.getName().startsWith("torture") || special.contains(field.getName())) continue;
             BlockDecorModel model=(BlockDecorModel)field.get(null);
             if(model==null || !model.hasMultipartCollisionBoxes()) continue;
             String name=field.getName();
@@ -68,8 +70,8 @@ public final class TortureHitboxesSmoke {
         world.placementFloor=true;
         net.minecraft.entity.player.EntityPlayerMP placer=(net.minecraft.entity.player.EntityPlayerMP)
             ((sun.misc.Unsafe)access.get(null)).allocateInstance(net.minecraft.entity.player.EntityPlayerMP.class);
-        for(BlockDecorModel model:new BlockDecorModel[]{ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureGrave,
-                ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureEmbalmedCorpse}) {
+        for(BlockDecorModel model:new BlockDecorModel[]{(BlockDecorModel) MboDecor.tortureGrave,
+                (BlockDecorModel) MboDecor.tortureEmbalmedCorpse}) {
             for(int facing=0;facing<4;facing++) {
                 placer.rotationYaw=facing*90-180;
                 require(model.canPlaceStructureAt(world,0,1,0,placer),"Ground decoration cannot be placed on a solid floor");
@@ -84,14 +86,14 @@ public final class TortureHitboxesSmoke {
             }
         }
         world.placementFloor=false;
-        BlockDecorModel grave=ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureGrave;
+        BlockDecorModel grave=(BlockDecorModel) MboDecor.tortureGrave;
         world.owner=grave;
         ArrayList<AxisAlignedBB> graveCollision=new ArrayList<AxisAlignedBB>();
         grave.addCollisionBoxesToList(world,0,0,0,
             AxisAlignedBB.getBoundingBox(.1,.01,.7,.4,.12,1),graveCollision,null);
         require(graveCollision.isEmpty(),"Grave mound collision must be lowered to the flat ground layer");
 
-        BlockDecorModel horse=ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureDeathHorse;
+        BlockDecorModel horse=(BlockDecorModel) MboDecor.tortureDeathHorse;
         world.owner=horse;
         ArrayList<AxisAlignedBB> horseCollision=new ArrayList<AxisAlignedBB>();
         horse.addCollisionBoxesToList(world,0,0,0,
@@ -104,7 +106,7 @@ public final class TortureHitboxesSmoke {
             AxisAlignedBB.getBoundingBox(.4,.7,.4,.6,.8,.6),horseCollision,null);
         require(!horseCollision.isEmpty(),"Torture horse wooden body must remain solid");
 
-        BlockDecorModel bench=ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureBench;
+        BlockDecorModel bench=(BlockDecorModel) MboDecor.tortureBench;
         world.owner=bench;
         ArrayList<AxisAlignedBB> collision=new ArrayList<AxisAlignedBB>();
         bench.addCollisionBoxesToList(world,0,0,0,AxisAlignedBB.getBoundingBox(.4,0,.2,.6,.1,.8),collision,null);
@@ -139,7 +141,7 @@ public final class TortureHitboxesSmoke {
             }
             java.util.List<String> lines = new ArrayList<String>();
             ru.givler.mbo.item.ItemBlockDecorModel.addModelDescription(
-                ru.givler.mbo.registry.DecorBlockRegistry.ModelTortureBedOnChains, lines);
+                MboDecor.tortureBedOnChains, lines);
             require(lines.size() == 2, "Sleep instructions must contain two tooltip lines");
             lines.clear();
             ru.givler.mbo.item.ItemBlockDecorModel.addModelDescription(new PlacementBlock(false), lines);

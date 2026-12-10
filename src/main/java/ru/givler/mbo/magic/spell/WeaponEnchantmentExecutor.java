@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboEnchantments;
+
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.EntityPlayer;
@@ -32,8 +34,8 @@ public final class WeaponEnchantmentExecutor implements SpellExecutor {
     EntityPlayer player = (EntityPlayer) context.caster();
     Enchantment existing =
         kind == Kind.FIRE
-            ? EnchantmentRegistry.FLAMING_WEAPON
-            : kind == Kind.FROST ? EnchantmentRegistry.FREEZING_WEAPON : null;
+            ? MboEnchantments.flamingWeapon
+            : kind == Kind.FROST ? MboEnchantments.freezingWeapon : null;
     if (alreadyHasEffect(player, existing)) return SpellResult.BLOCKED;
 
     for (int slot = 0; slot < 9; slot++) {
@@ -66,9 +68,9 @@ public final class WeaponEnchantmentExecutor implements SpellExecutor {
     boolean sword = stack.getItem() instanceof ItemSword;
     boolean bow = stack.getItem() instanceof ItemBow;
     if (!sword && !bow) return null;
-    if (kind == Kind.FIRE) return EnchantmentRegistry.FLAMING_WEAPON;
-    if (kind == Kind.FROST) return EnchantmentRegistry.FREEZING_WEAPON;
-    return sword ? EnchantmentRegistry.WEAPON_IMBUEMENT : EnchantmentRegistry.BOW_IMBUEMENT;
+    if (kind == Kind.FIRE) return MboEnchantments.flamingWeapon;
+    if (kind == Kind.FROST) return MboEnchantments.freezingWeapon;
+    return sword ? MboEnchantments.weaponImbuement : MboEnchantments.bowImbuement;
   }
 
   private boolean alreadyHasEffect(EntityPlayer player, Enchantment enchantment) {
@@ -78,10 +80,10 @@ public final class WeaponEnchantmentExecutor implements SpellExecutor {
           && EnchantmentHelper.getEnchantmentLevel(enchantment.effectId, stack) > 0) return true;
       if (kind == Kind.IMBUEMENT
           && (EnchantmentHelper.getEnchantmentLevel(
-                      EnchantmentRegistry.WEAPON_IMBUEMENT.effectId, stack)
+                      MboEnchantments.weaponImbuement.effectId, stack)
                   > 0
               || EnchantmentHelper.getEnchantmentLevel(
-                      EnchantmentRegistry.BOW_IMBUEMENT.effectId, stack)
+                      MboEnchantments.bowImbuement.effectId, stack)
                   > 0)) return true;
     }
     return false;

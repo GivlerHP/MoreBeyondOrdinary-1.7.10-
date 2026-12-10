@@ -18,7 +18,7 @@ public final class MineFantasyCompat {
     }
 
     public static void registerArcanumRecipes() {
-        if (isLoaded()) ArcanumRecipeRegistry.init();
+        if (isLoaded()) ArcanumRecipeRegistry.register();
     }
 
     public static void postInit() {

@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityBlaze;
@@ -16,7 +18,6 @@ import ru.givler.mbo.magic.api.SpellResult;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.particles.ParticleSettings;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public final class FreezeExecutor implements SpellExecutor {
   @Override
@@ -35,7 +36,7 @@ public final class FreezeExecutor implements SpellExecutor {
         SyncedPotionEffects.apply(
             target,
             new PotionEffect(
-                PotionRegistry.Frost.id, Math.max(1, (int) (200 * context.duration())), 1, true));
+                MboPotions.frost.id, Math.max(1, (int) (200 * context.duration())), 1, true));
       }
       snowLine(context, target.posX, target.posY + target.height * 0.5D, target.posZ);
       finish(context);

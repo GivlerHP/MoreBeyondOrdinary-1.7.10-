@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.magic;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
@@ -20,7 +22,6 @@ import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.particles.ParticleSettings;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Shared projectile for elemental splash bombs and the slow darkness orb. */
 public final class EntityMagicBomb extends EntityThrowable implements IEntityAdditionalSpawnData {
@@ -163,7 +164,7 @@ public final class EntityMagicBomb extends EntityThrowable implements IEntityAdd
       else if (target instanceof EntityLiving) {
         ((EntityLiving) target).setAttackTarget(null);
         if (target instanceof EntityCreature) ((EntityCreature) target).setTarget(null);
-        SyncedPotionEffects.apply(target, new PotionEffect(PotionRegistry.MindTrick.id, 120, 0));
+        SyncedPotionEffects.apply(target, new PotionEffect(MboPotions.mindTrick.id, 120, 0));
       }
     }
   }

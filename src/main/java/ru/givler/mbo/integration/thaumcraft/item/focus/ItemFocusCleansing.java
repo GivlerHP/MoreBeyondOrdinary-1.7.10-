@@ -1,5 +1,7 @@
 package ru.givler.mbo.integration.thaumcraft.item.focus;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -12,7 +14,6 @@ import net.minecraft.world.World;
 import ru.givler.mbo.network.PacketManager;
 import ru.givler.mbo.network.packet.PacketSpawnParticle;
 import ru.givler.mbo.particles.EnumParticleType;
-import ru.givler.mbo.registry.PotionRegistry;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.wands.FocusUpgradeType;
@@ -33,8 +34,8 @@ public class ItemFocusCleansing extends ItemFocusPartyBasic {
                     Potion.wither.getId(),
                     Potion.confusion.getId(),
                     Potion.blindness.getId(),
-                    PotionRegistry.Disarm.getId(),
-                    PotionRegistry.DodgeHit.getId()
+                    MboPotions.disarm.getId(),
+                    MboPotions.dodgeHit.getId()
             };
         }
         return REMOVABLE_EFFECTS;

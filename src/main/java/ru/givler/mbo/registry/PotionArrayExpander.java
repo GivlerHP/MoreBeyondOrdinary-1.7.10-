@@ -8,8 +8,8 @@ public final class PotionArrayExpander {
     private PotionArrayExpander() {}
 
     /**
-     * Расширяет любой статический массив Potion[] в классе Potion до newSize.
-     * Подходит для обфусцированных сборок, где имя поля может быть любым.
+     * Expands any static Potion[] array in the Potion class to newSize.
+     * Works in obfuscated builds, where the field name can be anything.
      */
     public static void expand(final int newSize) {
         try {
@@ -23,7 +23,7 @@ public final class PotionArrayExpander {
                 }
             }
             if (targetField == null) {
-                throw new RuntimeException("Не найдено поле Potion[] в классе Potion");
+                throw new RuntimeException("Potion[] field not found in the Potion class");
             }
 
             targetField.setAccessible(true);
@@ -32,7 +32,7 @@ public final class PotionArrayExpander {
             mod.setInt(targetField, targetField.getModifiers() & ~Modifier.FINAL);
 
             Potion[] oldArray = (Potion[]) targetField.get(null);
-            if (oldArray.length >= newSize) return; // уже достаточно велик
+            if (oldArray.length >= newSize) return; // already large enough
             Potion[] newArray = new Potion[newSize];
             System.arraycopy(oldArray, 0, newArray, 0, oldArray.length);
 

@@ -1,4 +1,6 @@
 package ru.givler.mbo.client.lighting;
+
+import ru.givler.mbo.api.content.MboBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.*;
@@ -16,7 +18,7 @@ public final class NativeRgbSources {
         entity->creatureEmission(entity,0xFF6828,13));
     for(Object object:Block.blockRegistry) {
       if(!(object instanceof Block))continue;final Block block=(Block)object;
-      if(block==ru.givler.mbo.registry.BlockRegistry.ColourFire)continue;
+      if(block==MboBlocks.colourFire)continue;
       boolean candidate=block.getLightValue()>0;
       try {candidate|=block.getClass().getMethod("getLightValue",IBlockAccess.class,int.class,int.class,int.class).getDeclaringClass()!=Block.class;}
       catch(NoSuchMethodException impossible){throw new IllegalStateException(impossible);}

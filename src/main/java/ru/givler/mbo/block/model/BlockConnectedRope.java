@@ -1,5 +1,7 @@
 package ru.givler.mbo.block.model;
 
+import ru.givler.mbo.api.content.MboDecor;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityLivingBase;
@@ -41,7 +43,7 @@ public class BlockConnectedRope extends BlockDecorModel {
             ? side>1 && ((BlockConnectedRope)source).isFloor(world,sx,sy,sz)
             : side==1 && player.isSneaking()
                 && world.isSideSolid(x,y-1,z,net.minecraftforge.common.util.ForgeDirection.UP);
-        tile.ropeAnchor=this==DecorBlockRegistry.ModelTortureRope3
+        tile.ropeAnchor=this==MboDecor.tortureRope3
             || (tile.ropeFloor && !(source instanceof BlockConnectedRope));
         if(tile.ropeFloor && side<2) {
             int yaw=net.minecraft.util.MathHelper.floor_double(player.rotationYaw*4/360.0+0.5)&3;
@@ -103,12 +105,12 @@ public class BlockConnectedRope extends BlockDecorModel {
                 ru.givler.mbo.tileentity.TileEntityModelCollision part=
                     (ru.givler.mbo.tileentity.TileEntityModelCollision)attachmentTile;
                 if(part.getOwnerX()==x && part.getOwnerY()==y-1 && part.getOwnerZ()==z
-                        && world.getBlock(x,y-1,z)==DecorBlockRegistry.ModelTortureSuspendedCorpse) return true;
+                        && world.getBlock(x,y-1,z)==MboDecor.tortureSuspendedCorpse) return true;
             }
-            if(attachment!=null && (attachment==DecorBlockRegistry.ModelTortureHook
-                    || attachment==DecorBlockRegistry.ModelTortureHangedCorpse)) return true;
+            if(attachment!=null && (attachment==MboDecor.tortureHook
+                    || attachment==MboDecor.tortureHangedCorpse)) return true;
             // The corpse's own upper rope occupies the cell above its owner.
-            if(attachment!=null && world.getBlock(x,y-1,z)==DecorBlockRegistry.ModelTortureHangedCorpse) {
+            if(attachment!=null && world.getBlock(x,y-1,z)==MboDecor.tortureHangedCorpse) {
                 if(attachment.isAir(world,x,y,z)) return true;
                 net.minecraft.tileentity.TileEntity oldTile=world.getTileEntity(x,y,z);
                 if(oldTile instanceof ru.givler.mbo.tileentity.TileEntityModelCollision) {
@@ -230,7 +232,7 @@ public class BlockConnectedRope extends BlockDecorModel {
 
     @Override
     public Item getItemDropped(int metadata, java.util.Random random, int fortune) {
-        return Item.getItemFromBlock(DecorBlockRegistry.ModelTortureRope);
+        return Item.getItemFromBlock(MboDecor.tortureRope);
     }
 
     @Override
@@ -241,7 +243,7 @@ public class BlockConnectedRope extends BlockDecorModel {
     @Override public java.util.ArrayList<ItemStack> getDrops(World world,int x,int y,int z,int meta,int fortune) {
         java.util.ArrayList<ItemStack> drops=super.getDrops(world,x,y,z,meta,fortune);
         ru.givler.mbo.tileentity.ModelTileBase tile=ropeTile(world,x,y,z);
-        if(tile!=null && tile.ropeAnchorExtra) drops.add(new ItemStack(DecorBlockRegistry.ModelTortureRope3));
+        if(tile!=null && tile.ropeAnchorExtra) drops.add(new ItemStack(MboDecor.tortureRope3));
         return drops;
     }
 
@@ -260,6 +262,6 @@ public class BlockConnectedRope extends BlockDecorModel {
     @Override
     public ItemStack getPickBlock(MovingObjectPosition target, World world, int x, int y, int z,
                                   EntityPlayer player) {
-        return new ItemStack(DecorBlockRegistry.ModelTortureRope);
+        return new ItemStack(MboDecor.tortureRope);
     }
 }

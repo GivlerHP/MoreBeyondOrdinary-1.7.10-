@@ -207,6 +207,8 @@ public class EntityMovingPlatform extends Entity implements IEntityAdditionalSpa
         feedback.addChatMessage(new ChatComponentTranslation("mbo.platform.error.blocked"));
       return false;
     }
+    if (!worldObj.isRemote && ru.givler.mbo.api.event.MboEvents.post(
+        new ru.givler.mbo.api.event.PlatformEvent.Depart(this, toB))) return false;
     if (!removeMaterializedBlocks()) {
       if (feedback != null)
         feedback.addChatMessage(new ChatComponentTranslation("mbo.platform.error.blocked"));
@@ -473,6 +475,8 @@ public class EntityMovingPlatform extends Entity implements IEntityAdditionalSpa
       if (pendingConfiguration || returnMode == 2 || returnMode == 3 || returnMode == 4)
         MovingPlatformTickHandler.processServerArrival(this);
       boolean arrivedAtB = state == MOVING_TO_B;
+      ru.givler.mbo.api.event.MboEvents.post(
+          new ru.givler.mbo.api.event.PlatformEvent.Arrive(this, arrivedAtB));
       if (pendingConfiguration) {
         applyPendingConfiguration();
         if ((returnMode == 2||returnMode==4) && !materialize()) setVirtualized(true);

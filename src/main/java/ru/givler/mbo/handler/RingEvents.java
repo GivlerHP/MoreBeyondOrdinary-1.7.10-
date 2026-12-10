@@ -1,5 +1,7 @@
 package ru.givler.mbo.handler;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import baubles.api.BaublesApi;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -52,7 +54,7 @@ public class RingEvents {
     private boolean hasMushroomRing(EntityPlayer player) {
         for (int i = 0; i < BaublesApi.getBaubles(player).getSizeInventory(); i++) {
             ItemStack stack = BaublesApi.getBaubles(player).getStackInSlot(i);
-            if (stack != null && stack.getItem() == ItemRegistry.MushroomRing) {
+            if (stack != null && stack.getItem() == MboItems.mushroomRing) {
                 return true;
             }
         }

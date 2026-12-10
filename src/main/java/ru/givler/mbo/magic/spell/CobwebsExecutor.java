@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import ru.givler.mbo.magic.api.SpellContext;
@@ -32,7 +34,7 @@ public final class CobwebsExecutor implements SpellExecutor {
       if (!context.world().isAirBlock(bx, by, bz)) continue;
       placed = true;
       if (!context.world().isRemote) {
-        context.world().setBlock(bx, by, bz, BlockRegistry.TemporaryCobweb);
+        context.world().setBlock(bx, by, bz, MboBlocks.temporaryCobweb);
         if (context.world().getTileEntity(bx, by, bz) instanceof TileEntityTemporaryMagicBlock) {
           ((TileEntityTemporaryMagicBlock) context.world().getTileEntity(bx, by, bz))
               .setLifetime(Math.max(1, (int) (400 * context.duration())));

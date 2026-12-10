@@ -1,5 +1,8 @@
 package ru.givler.mbo.data.world;
 
+import ru.givler.mbo.api.event.MboEvents;
+import ru.givler.mbo.api.event.ConnectionEvent;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -37,12 +40,15 @@ public final class FenceConnectionData extends WorldSavedData {
     markDirty();
     world.markBlockForUpdate(x, y, z);
     PacketFenceConnectionDelta.broadcast(world, x, y, z, updated);
+    MboEvents.post(new ConnectionEvent.Changed(world, x, y, z, old & 0xFF, updated & 0xFF));
   }
 
   public void clear(World world, int x, int y, int z) {
-    if (masks.remove(pack(x, y, z)) == null) return;
+    Byte old = masks.remove(pack(x, y, z));
+    if (old == null) return;
     markDirty();
     PacketFenceConnectionDelta.broadcast(world, x, y, z, (byte) 0);
+    MboEvents.post(new ConnectionEvent.Changed(world, x, y, z, old.byteValue() & 0xFF, 0));
   }
 
   public List<Entry> all() {

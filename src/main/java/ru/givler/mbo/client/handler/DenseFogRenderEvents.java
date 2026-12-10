@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.handler;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
@@ -7,7 +9,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.block.material.Material;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import org.lwjgl.opengl.GL11;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Uses Minecraft's world fog while the camera player has Dense Fog. */
 public final class DenseFogRenderEvents {
@@ -48,7 +49,7 @@ public final class DenseFogRenderEvents {
             trackedWorld = entity == null ? null : entity.worldObj;
         }
         if (!(entity instanceof EntityPlayer)) { FADE.reset(); return 0F; }
-        net.minecraft.potion.PotionEffect effect = ((EntityPlayer)entity).getActivePotionEffect(PotionRegistry.DenseFog);
+        net.minecraft.potion.PotionEffect effect = ((EntityPlayer)entity).getActivePotionEffect(MboPotions.denseFog);
         return FADE.update(effect != null, effect == null ? 0 : effect.getAmplifier(), System.nanoTime());
     }
 

@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.render.magic;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
@@ -24,7 +26,7 @@ public final class RenderMagicLight extends TileEntitySpecialRenderer {
     if (!(tile instanceof TileEntityTemporaryMagicBlock)
         || tile.getWorldObj() == null
         || tile.getWorldObj().getBlock(tile.xCoord, tile.yCoord, tile.zCoord)
-            != BlockRegistry.TemporaryLight) return;
+            != MboBlocks.temporaryLight) return;
     TileEntityTemporaryMagicBlock light = (TileEntityTemporaryMagicBlock) tile;
     float age = light.age() + partial, scale = 1;
     if (age < 10) scale = age / 10F;

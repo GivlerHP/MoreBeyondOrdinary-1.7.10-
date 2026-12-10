@@ -1,5 +1,7 @@
 package ru.givler.mbo.config;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import java.io.File;
@@ -560,7 +562,7 @@ public final class MobSpawnConfig {
         y = MathHelper.floor_double(entity.boundingBox.minY),
         z = MathHelper.floor_double(entity.posZ);
     if (id.equals("stray"))
-      while (y < 255 && entity.worldObj.getBlock(x, y + 1, z) == BlockRegistry.powderSnow) y++;
+      while (y < 255 && entity.worldObj.getBlock(x, y + 1, z) == MboBlocks.powderSnow) y++;
     boolean surface = entity.worldObj.canBlockSeeTheSky(x, y, z);
     if (!id.equals("bogged") && !surface) return false;
     String biome = entity.worldObj.getBiomeGenForCoords(x, z).biomeName;

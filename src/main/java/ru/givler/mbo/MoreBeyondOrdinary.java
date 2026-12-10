@@ -5,6 +5,7 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLInterModComms;
+import cpw.mods.fml.common.event.FMLMissingMappingsEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
@@ -137,5 +138,10 @@ public class MoreBeyondOrdinary {
   @Mod.EventHandler
   public void serverStopped(FMLServerStoppedEvent event) {
     TickRateHooks.setServerRate(20);
+  }
+
+  @Mod.EventHandler
+  public void missingMappings(FMLMissingMappingsEvent event) {
+    ru.givler.mbo.registry.LegacyRegistryNames.remap(event);
   }
 }

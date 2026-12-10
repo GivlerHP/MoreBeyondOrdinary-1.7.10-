@@ -21,6 +21,12 @@ public final class VanillaBlockReplacer {
 
     private VanillaBlockReplacer() {}
 
+    /** Vanilla light attenuation for water: grass does not grow underwater. */
+    public static void tuneWaterOpacity() {
+        Blocks.water.setLightOpacity(3);
+        Blocks.flowing_water.setLightOpacity(3);
+    }
+
     /** Gives wooden variants distinct translation keys from their stone counterparts. */
     public static void separateWoodenLocalizationKeys() {
         Blocks.wooden_button.setBlockName("woodenButton");

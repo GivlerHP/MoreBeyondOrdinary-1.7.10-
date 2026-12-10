@@ -1,5 +1,7 @@
 package ru.givler.mbo.integration.nei;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import codechicken.nei.api.API;
 import codechicken.nei.api.IConfigureNEI;
 import codechicken.nei.event.NEIRegisterHandlerInfosEvent;
@@ -26,8 +28,8 @@ public class ArcanumNEIConfig implements IConfigureNEI {
     public static synchronized void registerHandlers() {
         if (registered) return;
         MinecraftForge.EVENT_BUS.register(new ArcanumNEIConfig());
-        register(new ArcanumRecipeHandler(), new ItemStack(BlockRegistry.MagicFurnace), 176, 90);
-        register(new StonecutterRecipeHandler(), new ItemStack(StonecutterRegistry.stonecutter), 166, 83);
+        register(new ArcanumRecipeHandler(), new ItemStack(MboBlocks.magicFurnace), 176, 90);
+        register(new StonecutterRecipeHandler(), new ItemStack(MboBlocks.stonecutter), 166, 83);
         registered = true;
     }
 

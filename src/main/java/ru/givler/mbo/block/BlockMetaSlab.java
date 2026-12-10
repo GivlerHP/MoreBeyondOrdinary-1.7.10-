@@ -25,7 +25,7 @@ public class BlockMetaSlab extends BlockSlab {
     private BlockMetaSlab singleSlabForDrops;
     private int copperState = -1;
 
-    private BlockMetaSlab(boolean isDouble, BlockMeta baseBlock, String texture, int meta) {
+    private BlockMetaSlab(boolean isDouble, Block baseBlock, String texture, int meta) {
         super(isDouble, baseBlock.getMaterial());
 
         this.setBlockName(baseBlock.getUnlocalizedName() + "_slab_" + meta);
@@ -71,7 +71,7 @@ public class BlockMetaSlab extends BlockSlab {
         return this.getUnlocalizedName();
     }
 
-    public static BlockMetaSlab[] registerSlabs(BlockMeta baseBlock, int count, String texture) {
+    public static BlockMetaSlab[] registerSlabs(Block baseBlock, int count, String texture) {
         String[] textures = new String[count];
         for (int i = 0; i < count; i++) {
             textures[i] = texture + "_" + i;
@@ -104,7 +104,7 @@ public class BlockMetaSlab extends BlockSlab {
         return copperState >= 0 && CopperOxidation.interact(world, x, y, z, player);
     }
 
-    public static BlockMetaSlab[] registerSlabs(BlockMeta baseBlock, String[] textures) {
+    public static BlockMetaSlab[] registerSlabs(Block baseBlock, String[] textures) {
         int count = textures.length;
         BlockMetaSlab[] result = new BlockMetaSlab[count];
 
@@ -125,7 +125,7 @@ public class BlockMetaSlab extends BlockSlab {
         return result;
     }
 
-    public static BlockMetaSlab[] registerCopperSlabs(BlockMeta baseBlock, BlockMetaSlab[] doubles,
+    public static BlockMetaSlab[] registerCopperSlabs(Block baseBlock, Block[] doubles,
                                                        String[] textures) {
         BlockMetaSlab[] singles = new BlockMetaSlab[12];
         for (int stage = 0; stage < 4; stage++) for (int wax = 0; wax <= 8; wax += 8) {
@@ -144,7 +144,7 @@ public class BlockMetaSlab extends BlockSlab {
         return singles;
     }
 
-    public static void addStandardRecipes(BlockMetaSlab[] slabs, BlockMeta parent) {
+    public static void addStandardRecipes(Block[] slabs, Block parent) {
         for (int i = 0; i < slabs.length; i++) {
             GameRegistry.addRecipe(new ItemStack(slabs[i], 6),
                     new Object[]{"XXX", 'X', new ItemStack(parent, 1, i)});

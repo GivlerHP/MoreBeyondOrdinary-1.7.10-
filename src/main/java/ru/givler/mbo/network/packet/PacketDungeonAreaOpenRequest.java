@@ -1,5 +1,7 @@
 package ru.givler.mbo.network.packet;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import cpw.mods.fml.common.network.simpleimpl.*;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -37,7 +39,7 @@ public final class PacketDungeonAreaOpenRequest implements IMessage {
           new Runnable() {
             public void run() {
               ItemStack held = EditorPacketAccess.heldEditor(p);
-              if (held == null || held.getItem() != ItemRegistry.DungeonEditor) return;
+              if (held == null || held.getItem() != MboItems.dungeonEditor) return;
               DungeonAreaRecord r = DungeonAreaSavedData.get(p.worldObj).byId(m.id);
               if (r != null && r.isNear(p, 64D)) {
                 if (r.getType() == DungeonAreaRecord.TRIGGER)

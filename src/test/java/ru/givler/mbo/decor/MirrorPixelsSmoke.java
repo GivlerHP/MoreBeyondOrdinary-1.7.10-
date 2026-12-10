@@ -1,5 +1,7 @@
 package ru.givler.mbo.decor;
 
+import ru.givler.mbo.api.content.MboDecor;
+
 import java.awt.image.BufferedImage;
 import java.lang.reflect.*;
 import java.nio.ByteBuffer;
@@ -59,7 +61,7 @@ public final class MirrorPixelsSmoke {
             chunk.chunkTileEntityMap.put(new net.minecraft.world.ChunkPosition(tile.xCoord&15,tile.yCoord,tile.zCoord&15),tile);
         }
         Scene(){super(null,null,0,EnumDifficulty.NORMAL,null);}
-        @Override public Block getBlock(int x,int y,int z){if(special!=null && x==0 && y==64 && z==2)return special;if(fireFloor && x==0 && y==63 && z==2)return cube;if(x==0 && (y==64 || y==65) && z==0)return ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror;if(x==bx && y==by && z==bz){calls++;return cube;}return air;}
+        @Override public Block getBlock(int x,int y,int z){if(special!=null && x==0 && y==64 && z==2)return special;if(fireFloor && x==0 && y==63 && z==2)return cube;if(x==0 && (y==64 || y==65) && z==0)return MboDecor.mirror;if(x==bx && y==by && z==bz){calls++;return cube;}return air;}
         @Override public int getBlockMetadata(int x,int y,int z){return y==65?facing|4:facing;}
         @Override public boolean setBlockToAir(int x,int y,int z){removals++;return true;}
         @Override public boolean blockExists(int x,int y,int z){return true;}
@@ -154,7 +156,7 @@ public final class MirrorPixelsSmoke {
                 if(m.getName().equals("chunkExists"))return scene.chunks.containsKey(Scene.chunkKey((Integer)a[0],(Integer)a[1]));
                 if(m.getReturnType()==boolean.class)return false;if(m.getReturnType()==int.class)return 0;return null;
             });
-        ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror=new ru.givler.mbo.block.BlockMirror();
+        MboDecor.mirror=new ru.givler.mbo.block.BlockMirror();
         Cube cube=new Cube();cube.icon=(IIcon)Proxy.newProxyInstance(IIcon.class.getClassLoader(),new Class[]{IIcon.class},(p,m,a)->{
             String n=m.getName();if(n.equals("getMaxU")||n.equals("getMaxV"))return 1F;
             if(n.startsWith("getInterpolated"))return ((Double)a[0]).floatValue()/16;
@@ -168,7 +170,7 @@ public final class MirrorPixelsSmoke {
         int program=shader();int[] nx={0,-1,0,1},nz={1,0,-1,0};Tile tile=new Tile();tile.yCoord=64;
         for(int f=0;f<4;f++){
             tile.facing=f;scene.facing=f;scene.bx=nx[f]*3;scene.bz=nz[f]*3;
-            ru.givler.mbo.block.BlockMirror block=ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror;
+            ru.givler.mbo.block.BlockMirror block=(ru.givler.mbo.block.BlockMirror) MboDecor.mirror;
             block.setBlockBoundsBasedOnState(scene,0,64,0);
             double thickness=nx[f]!=0?block.getBlockBoundsMaxX()-block.getBlockBoundsMinX():block.getBlockBoundsMaxZ()-block.getBlockBoundsMinZ();
             check(Math.abs(thickness-1.0/16)<1e-8,"Wall mirror is not one pixel deep");
@@ -321,7 +323,7 @@ public final class MirrorPixelsSmoke {
         check(!MirrorRenderer.isRenderingReflection(),"Reflection recursion guard leaked");
         scene.special=null;field.set(scene,java.util.Collections.emptyList());scene.chunks.clear();
         // A second mirror is only a PNG model inside the reflection, never another capture.
-        scene.special=ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror;
+        scene.special=MboDecor.mirror;
         ru.givler.mbo.tileentity.TileMirror otherMirror=new ru.givler.mbo.tileentity.TileMirror();
         otherMirror.yCoord=64;otherMirror.zCoord=2;otherMirror.setWorldObj(scene);
         check(!otherMirror.canUpdate(),"Regression fixture must be a non-ticking mirror");
@@ -356,9 +358,9 @@ public final class MirrorPixelsSmoke {
         check(Math.abs(backPixel[0]-(back>>16&255))<3 && Math.abs(backPixel[1]-(back>>8&255))<3
             && Math.abs(backPixel[2]-(back&255))<3,"Back panel does not use the added atlas area: "+java.util.Arrays.toString(backPixel));
         // Exercise Forge's real inventory-item hook, including item-renderer selection and GUI transforms.
-        ru.givler.mbo.item.ItemBlockMirror mirrorItem=new ru.givler.mbo.item.ItemBlockMirror(ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror);
+        ru.givler.mbo.item.ItemBlockMirror mirrorItem=new ru.givler.mbo.item.ItemBlockMirror(MboDecor.mirror);
         net.minecraft.item.ItemStack stack=new net.minecraft.item.ItemStack(mirrorItem);
-        check(ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror.stepSound.getBreakSound().equals(Block.soundTypeGlass.getBreakSound()),"Mirror breaking sound is not glass");
+        check(MboDecor.mirror.stepSound.getBreakSound().equals(Block.soundTypeGlass.getBreakSound()),"Mirror breaking sound is not glass");
         RenderMirrorItem itemRenderer=new RenderMirrorItem();
         check(itemRenderer.shouldUseRenderHelper(net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY,stack,
             net.minecraftforge.client.IItemRenderer.ItemRendererHelper.INVENTORY_BLOCK),"Inventory does not use the Gecko-style model transform");

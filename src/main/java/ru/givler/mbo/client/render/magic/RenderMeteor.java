@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.render.magic;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
@@ -26,7 +28,7 @@ public class RenderMeteor extends Render {
   public void doRenderMeteor(
       EntityMeteor meteor, double x, double y, double z, float yaw, float partialTick) {
     World world = meteor.worldObj;
-    Block block = BlockRegistry.MeteorBlock;
+    Block block = MboBlocks.meteorBlock;
     GL11.glPushMatrix();
     GL11.glTranslatef((float) x, (float) y + 0.5F, (float) z);
     this.bindEntityTexture(meteor);

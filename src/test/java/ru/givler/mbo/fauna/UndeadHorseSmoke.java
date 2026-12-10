@@ -1,5 +1,7 @@
 package ru.givler.mbo.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Random;
@@ -58,8 +60,8 @@ public final class UndeadHorseSmoke {
     player.worldObj = world;
     player.inventory = new InventoryPlayer(player);
     player.capabilities = new PlayerCapabilities();
-    Item previousDrop = ItemRegistry.Drop;
-    ItemRegistry.Drop = new Item();
+    Item previousDrop = MboItems.drop;
+    MboItems.drop = new Item();
     try {
       for (EntityMBOUndeadHorse horse :
           new EntityMBOUndeadHorse[] {
@@ -111,7 +113,7 @@ public final class UndeadHorseSmoke {
                 > 1E-8)
           throw new AssertionError(
               "Bonuses must follow changed base traits instead of fixing final values");
-        player.inventory.setInventorySlotContents(0, new ItemStack(ItemRegistry.Drop, 2, 0));
+        player.inventory.setInventorySlotContents(0, new ItemStack(MboItems.drop, 2, 0));
         if (!horse.allowLeashing())
           throw new AssertionError("Wild undead horses must accept leads like ordinary horses");
         horse.getRNG().setSeed(0);
@@ -185,7 +187,7 @@ public final class UndeadHorseSmoke {
       if (!CamelRiderInput.itemUseSlowsMovement(player))
         throw new AssertionError("Item use on foot must retain vanilla slowdown");
     } finally {
-      ItemRegistry.Drop = previousDrop;
+      MboItems.drop = previousDrop;
       for (int i = 0; i < itemNames.length; i++) {
         Field field = Items.class.getField(itemNames[i]);
         unsafe.putObject(

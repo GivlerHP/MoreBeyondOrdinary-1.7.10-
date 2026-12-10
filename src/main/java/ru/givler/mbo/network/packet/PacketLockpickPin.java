@@ -1,5 +1,8 @@
 package ru.givler.mbo.network.packet;
 
+import ru.givler.mbo.api.event.MboEvents;
+import ru.givler.mbo.api.event.LockEvent;
+
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
@@ -77,6 +80,7 @@ public class PacketLockpickPin implements IMessage {
       if (broke) {
         close = consume(player);
         tile.getLockData().lock(player.worldObj.rand);
+        MboEvents.post(new LockEvent.PickBroken(player.worldObj, m.x, m.y, m.z, player));
         player.worldObj.playSoundAtEntity(
             player, "random.break", .8F, .85F + player.getRNG().nextFloat() * .2F);
       }

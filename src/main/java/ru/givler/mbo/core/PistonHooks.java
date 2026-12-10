@@ -1,5 +1,7 @@
 package ru.givler.mbo.core;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -209,10 +211,10 @@ public final class PistonHooks {
   }
 
   private static boolean isSlime(Block block) {
-    return block == BlockRegistry.SlimeBlock
+    return block == MboBlocks.slimeBlock
         || (block instanceof BlockSlimeMBO
-            && !(block == BlockRegistry.BouncyBrownMushroomBlock
-                || block == BlockRegistry.BouncyRedMushroomBlock));
+            && !(block == MboBlocks.bouncyBrownMushroomBlock
+                || block == MboBlocks.bouncyRedMushroomBlock));
   }
 
   private static long key(int x, int y, int z) {

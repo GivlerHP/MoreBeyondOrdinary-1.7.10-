@@ -1,5 +1,7 @@
 package ru.givler.mbo.handler;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -32,7 +34,6 @@ import net.minecraftforge.event.world.BlockEvent;
 import ru.givler.mbo.potion.PotionEnum;
 import ru.givler.mbo.potion.Fear;
 import ru.givler.mbo.potion.MindControl;
-import ru.givler.mbo.registry.PotionRegistry;
 import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.particles.ParticleSettings;
@@ -136,7 +137,7 @@ public class PotionEvents {
                 double chance = Math.min(1.0D, 0.1D * level);
 
                 if (rand.nextDouble() <= chance) {
-                    target.addPotionEffect(new PotionEffect(PotionRegistry.BashStun.id, 10, 0));
+                    target.addPotionEffect(new PotionEffect(MboPotions.bashStun.id, 10, 0));
                 }
             }
         }
@@ -165,7 +166,7 @@ public class PotionEvents {
                         target.addPotionEffect(new PotionEffect(Potion.poison.id, 100, 0)); //Яд
                         break;
                     case 5:
-                        target.addPotionEffect(new PotionEffect(PotionRegistry.DodgeHit.id, 100, 0)); //Отмена уклонения
+                        target.addPotionEffect(new PotionEffect(MboPotions.dodgeHit.id, 100, 0)); //Отмена уклонения
                         break;
                     default:
                         break;
@@ -180,7 +181,7 @@ public class PotionEvents {
     @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
         if (event.entityLiving.worldObj.isRemote) return;
-        if (event.entityLiving.isPotionActive(PotionRegistry.Transience)
+        if (event.entityLiving.isPotionActive(MboPotions.transience)
                 && event.source != null && !event.source.isUnblockable()) {
             event.setCanceled(true);
             return;
@@ -188,17 +189,17 @@ public class PotionEvents {
         if (event.source != null && event.source.getEntity() instanceof EntityLivingBase) {
             EntityLivingBase attacker = (EntityLivingBase) event.source.getEntity();
             EntityLivingBase victim = event.entityLiving;
-            if (victim.isPotionActive(PotionRegistry.MindTrick)) {
-                victim.removePotionEffect(PotionRegistry.MindTrick.id);
+            if (victim.isPotionActive(MboPotions.mindTrick)) {
+                victim.removePotionEffect(MboPotions.mindTrick.id);
             }
-            if (!event.source.isProjectile() && victim.isPotionActive(PotionRegistry.Fireskin)) {
+            if (!event.source.isProjectile() && victim.isPotionActive(MboPotions.fireskin)) {
                 attacker.setFire(5);
             }
-            if (!event.source.isProjectile() && victim.isPotionActive(PotionRegistry.IceShroud)) {
+            if (!event.source.isProjectile() && victim.isPotionActive(MboPotions.iceShroud)) {
                 SyncedPotionEffects.apply(attacker,
-                        new PotionEffect(PotionRegistry.Frost.id, 100, 0, true));
+                        new PotionEffect(MboPotions.frost.id, 100, 0, true));
             }
-            if (!event.source.isProjectile() && victim.isPotionActive(PotionRegistry.StaticAura)
+            if (!event.source.isProjectile() && victim.isPotionActive(MboPotions.staticAura)
                     && !"mbo.staticAura".equals(event.source.getDamageType())) {
                 attacker.attackEntityFrom(new EntityDamageSource("mbo.staticAura", victim).setMagicDamage(), 4.0F);
                 PacketManager.INSTANCE.sendToAllAround(new PacketStaticAuraImpact(attacker),
@@ -207,7 +208,7 @@ public class PotionEvents {
                 victim.worldObj.playSoundAtEntity(attacker, "mbo:arc", 1.0F,
                         victim.worldObj.rand.nextFloat() * 0.4F + 1.5F);
             }
-            if (attacker.isPotionActive(PotionRegistry.Transience)) {
+            if (attacker.isPotionActive(MboPotions.transience)) {
                 event.setCanceled(true);
                 return;
             }
@@ -234,7 +235,7 @@ public class PotionEvents {
                 source == DamageSource.outOfWorld ||
                 source.isDamageAbsolute() ||
                 isPotionDamage ||
-                player.isPotionActive(PotionRegistry.DodgeHit)) {
+                player.isPotionActive(MboPotions.dodgeHit)) {
             return;
         }
 
@@ -382,12 +383,12 @@ public class PotionEvents {
             double x = entity.posX + (world.rand.nextDouble() - 0.5D) * entity.width;
             double y = entity.boundingBox.minY + world.rand.nextDouble() * entity.height;
             double z = entity.posZ + (world.rand.nextDouble() - 0.5D) * entity.width;
-            if (entity.isPotionActive(PotionRegistry.Frost)) MoreBeyondOrdinary.proxy.spawnParticle(
+            if (entity.isPotionActive(MboPotions.frost)) MoreBeyondOrdinary.proxy.spawnParticle(
                     EnumParticleType.SNOW, world, x, y, z, 0, -0.02D, 0,
                     new ParticleSettings(15 + world.rand.nextInt(5), 1, 1, 1, 0.6F, false));
-            if (entity.isPotionActive(PotionRegistry.Fireskin)) MoreBeyondOrdinary.proxy.spawnParticle(
+            if (entity.isPotionActive(MboPotions.fireskin)) MoreBeyondOrdinary.proxy.spawnParticle(
                     EnumParticleType.VANILLA_FLAME, world, x, y, z, 0, 0, 0);
-            if (entity.isPotionActive(PotionRegistry.IceShroud)) {
+            if (entity.isPotionActive(MboPotions.iceShroud)) {
                 float brightness = 0.5F + world.rand.nextFloat() * 0.5F;
                 MoreBeyondOrdinary.proxy.spawnParticle(EnumParticleType.SNOW,
                         world, x, y, z, 0, -0.02D, 0,
@@ -397,15 +398,15 @@ public class PotionEvents {
                         new ParticleSettings(48 + world.rand.nextInt(12), brightness,
                                 brightness + 0.1F, 1.0F, 0.75F, true));
             }
-            if (entity.isPotionActive(PotionRegistry.StaticAura)) MoreBeyondOrdinary.proxy.spawnParticle(
+            if (entity.isPotionActive(MboPotions.staticAura)) MoreBeyondOrdinary.proxy.spawnParticle(
                     EnumParticleType.SPARK, world, x, y, z, 0, 0, 0,
                     new ParticleSettings(3, 1, 1, 1, 1.4F, false));
-            if (entity.isPotionActive(PotionRegistry.Transience)) MoreBeyondOrdinary.proxy.spawnParticle(
+            if (entity.isPotionActive(MboPotions.transience)) MoreBeyondOrdinary.proxy.spawnParticle(
                     EnumParticleType.SPARKLE, world, x, y, z, 0, 0, 0,
                     new ParticleSettings(20, 0.8F, 0.8F, 1.0F, 0.6F, false));
             return;
         }
-        if (entity.isPotionActive(PotionRegistry.Decay) && entity.onGround
+        if (entity.isPotionActive(MboPotions.decay) && entity.onGround
                 && entity.ticksExisted % 20 == 0) {
             boolean hasPatch = false;
             List nearby = world.getEntitiesWithinAABB(
@@ -424,21 +425,21 @@ public class PotionEvents {
                             ru.givler.mbo.entity.magic.EntityGroundMagicEffect.Kind.DECAY,
                             400, 1.0F));
         }
-        if (entity instanceof EntityLiving && entity.isPotionActive(PotionRegistry.MindTrick)) {
+        if (entity instanceof EntityLiving && entity.isPotionActive(MboPotions.mindTrick)) {
             ((EntityLiving) entity).setAttackTarget(null);
             if (entity instanceof EntityCreature) ((EntityCreature) entity).setTarget(null);
         }
-        if (entity instanceof EntityLiving && entity.isPotionActive(PotionRegistry.MindControl)) {
+        if (entity instanceof EntityLiving && entity.isPotionActive(MboPotions.mindControl)) {
             controlMind((EntityLiving) entity);
         }
-        if (entity instanceof EntityCreature && entity.isPotionActive(PotionRegistry.Fear)) {
+        if (entity instanceof EntityCreature && entity.isPotionActive(MboPotions.fear)) {
             runAway((EntityCreature) entity, Fear.getSource(entity));
         }
     }
 
     @SubscribeEvent
     public void onMagicBreakSpeed(BreakSpeed event) {
-        PotionEffect frost = event.entityPlayer.getActivePotionEffect(PotionRegistry.Frost);
+        PotionEffect frost = event.entityPlayer.getActivePotionEffect(MboPotions.frost);
         if (frost != null) {
             event.newSpeed = Math.max(0.0F,
                     event.originalSpeed * (1.0F - 0.5F * (frost.getAmplifier() + 1)));
@@ -447,28 +448,28 @@ public class PotionEvents {
 
     @SubscribeEvent
     public void onMagicBlockPlace(BlockEvent.PlaceEvent event) {
-        if (event.player.isPotionActive(PotionRegistry.Transience)) event.setCanceled(true);
+        if (event.player.isPotionActive(MboPotions.transience)) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public void onMagicBlockBreak(BlockEvent.BreakEvent event) {
-        if (event.getPlayer().isPotionActive(PotionRegistry.Transience)) event.setCanceled(true);
+        if (event.getPlayer().isPotionActive(MboPotions.transience)) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public void onMagicTarget(LivingSetAttackTargetEvent event) {
         if (!(event.entityLiving instanceof EntityLiving)) return;
-        if ((event.entityLiving.isPotionActive(PotionRegistry.MindTrick)
-                || event.entityLiving.isPotionActive(PotionRegistry.Fear)) && event.target != null) {
+        if ((event.entityLiving.isPotionActive(MboPotions.mindTrick)
+                || event.entityLiving.isPotionActive(MboPotions.fear)) && event.target != null) {
             ((EntityLiving) event.entityLiving).setAttackTarget(null);
-        } else if (event.entityLiving.isPotionActive(PotionRegistry.MindControl)) {
+        } else if (event.entityLiving.isPotionActive(MboPotions.mindControl)) {
             controlMind((EntityLiving) event.entityLiving);
         }
     }
 
     private static void controlMind(EntityLiving controlled) {
         // Retire combat effects from older saves; possession is now a transient server session.
-        controlled.removePotionEffect(PotionRegistry.MindControl.id);
+        controlled.removePotionEffect(MboPotions.mindControl.id);
         controlled.setAttackTarget(null);
         if (controlled instanceof EntityCreature) ((EntityCreature) controlled).setTarget(null);
         controlled.getEntityData().removeTag("mboMagicController");

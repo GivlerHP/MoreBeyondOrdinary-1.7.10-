@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.render;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -156,8 +158,8 @@ public final class GlassRain {
   public static boolean supports(Block block) {
     return enabled && block != null && (block == Blocks.glass || block == Blocks.stained_glass
         || block == Blocks.glass_pane || block == Blocks.stained_glass_pane
-        || block == BlockRegistry.FramelessGlass || block == BlockRegistry.FramelessStainedGlass
-        || block == BlockRegistry.FramelessTintedGlass);
+        || block == MboBlocks.framelessGlass || block == MboBlocks.framelessStainedGlass
+        || block == MboBlocks.framelessTintedGlass);
   }
 
   public static boolean needsPass(Block block) {

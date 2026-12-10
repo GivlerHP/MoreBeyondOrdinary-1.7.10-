@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.magic;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import io.netty.buffer.ByteBuf;
@@ -18,7 +20,6 @@ import ru.givler.mbo.network.packet.magic.PacketMagicBurst;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.particles.ParticleSettings;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** One persistent floor trap with fire, frost and lightning variants. */
 public final class EntityMagicSigil extends Entity implements IEntityAdditionalSpawnData {
@@ -108,7 +109,7 @@ public final class EntityMagicSigil extends Entity implements IEntityAdditionalS
       worldObj.playAuxSFX(1009, (int) posX, (int) posY, (int) posZ, 0);
     } else if (kind == Kind.FROST) {
       target.attackEntityFrom(source(), 8 * damageMultiplier);
-      SyncedPotionEffects.apply(target, new PotionEffect(PotionRegistry.Frost.id, 200, 1, true));
+      SyncedPotionEffects.apply(target, new PotionEffect(MboPotions.frost.id, 200, 1, true));
       playSound("mbo:freeze", 1, 1);
     } else {
       if (target.attackEntityFrom(source(), 6 * damageMultiplier)) {

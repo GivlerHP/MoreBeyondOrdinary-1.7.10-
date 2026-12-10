@@ -1,5 +1,7 @@
 package ru.givler.mbo.handler;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import baubles.api.BaublesApi;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
@@ -74,7 +76,7 @@ public class BeltEvents {
     private boolean isWearingFertilityBelt(EntityPlayer player) {
         for (int i = 0; i < BaublesApi.getBaubles(player).getSizeInventory(); i++) {
             ItemStack stack = BaublesApi.getBaubles(player).getStackInSlot(i);
-            if (stack != null && stack.getItem() == ItemRegistry.FertilityBelt) {
+            if (stack != null && stack.getItem() == MboItems.fertilityBelt) {
                 return true;
             }
         }
@@ -100,7 +102,7 @@ public class BeltEvents {
     private boolean hasFallBelt(EntityPlayer player) {
         for (int i = 0; i < BaublesApi.getBaubles(player).getSizeInventory(); i++) {
             ItemStack stack = BaublesApi.getBaubles(player).getStackInSlot(i);
-            if (stack != null && stack.getItem() == ItemRegistry.FallBelt) {
+            if (stack != null && stack.getItem() == MboItems.fallBelt) {
                 return true;
             }
         }
@@ -130,7 +132,7 @@ public class BeltEvents {
     private boolean hasEfficiencyBelt(EntityPlayer player) {
         for (int i = 0; i < BaublesApi.getBaubles(player).getSizeInventory(); i++) {
             ItemStack stack = BaublesApi.getBaubles(player).getStackInSlot(i);
-            if (stack != null && stack.getItem() == ItemRegistry.MinerBelt) {
+            if (stack != null && stack.getItem() == MboItems.minerBelt) {
                 return true;
             }
         }
@@ -140,7 +142,7 @@ public class BeltEvents {
     private boolean hasWaterMiningBelt(EntityPlayer player) {
         for (int i = 0; i < BaublesApi.getBaubles(player).getSizeInventory(); i++) {
             ItemStack stack = BaublesApi.getBaubles(player).getStackInSlot(i);
-            if (stack != null && stack.getItem() == ItemRegistry.WaterminerBelt) {
+            if (stack != null && stack.getItem() == MboItems.waterminerBelt) {
                 return true;
             }
         }
@@ -165,7 +167,7 @@ public class BeltEvents {
 
         for (int i = 0; i < BaublesApi.getBaubles(player).getSizeInventory(); i++) {
             ItemStack stack = BaublesApi.getBaubles(player).getStackInSlot(i);
-            if (stack != null && stack.getItem() == ItemRegistry.KnightBelt) {
+            if (stack != null && stack.getItem() == MboItems.knightBelt) {
                 player.addPotionEffect(new PotionEffect(Potion.resistance.id, 200, 0));
                 player.addPotionEffect(new PotionEffect(Potion.regeneration.id, 200, 0));
                 player.worldObj.playSoundAtEntity(player, "random.break", 1.0F, 1.0F);

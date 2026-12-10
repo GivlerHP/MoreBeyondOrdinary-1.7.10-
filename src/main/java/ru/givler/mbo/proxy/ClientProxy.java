@@ -1,5 +1,21 @@
 package ru.givler.mbo.proxy;
 
+import ru.givler.mbo.block.BlockBarrel;
+import ru.givler.mbo.block.BlockBarrier;
+import ru.givler.mbo.block.BlockBasicFence;
+import ru.givler.mbo.block.BlockCampfire;
+import ru.givler.mbo.block.BlockColourFire;
+import ru.givler.mbo.block.BlockLeafLitter;
+import ru.givler.mbo.block.BlockObserver;
+import ru.givler.mbo.block.BlockSlimeMBO;
+import ru.givler.mbo.block.fauna.BlockSeagrass;
+
+import ru.givler.mbo.api.content.MboItems;
+
+import ru.givler.mbo.api.content.MboDecor;
+
+import ru.givler.mbo.api.content.MboBlocks;
+
 import ru.givler.mbo.client.render.fauna.RenderRabbit;
 import ru.givler.mbo.client.render.monster.RenderStoneGolem;
 
@@ -264,27 +280,27 @@ public class ClientProxy extends CommonProxy {
     registerFenceRenderer();
     registerBarrierRenderer();
     int adminFireRenderId = RenderingRegistry.getNextAvailableRenderId();
-    BlockRegistry.ColourFire.setRenderType(adminFireRenderId);
-    BlockRegistry.ColourFireVanilla.setRenderType(adminFireRenderId);
+    ((BlockColourFire) MboBlocks.colourFire).setRenderType(adminFireRenderId);
+    ((BlockColourFire) MboBlocks.colourFireVanilla).setRenderType(adminFireRenderId);
     RenderingRegistry.registerBlockHandler(new RenderAdminFire(adminFireRenderId));
     int slimeRenderId = RenderingRegistry.getNextAvailableRenderId();
-    BlockRegistry.SlimeBlock.setSlimeRenderType(slimeRenderId);
+    ((BlockSlimeMBO) MboBlocks.slimeBlock).setSlimeRenderType(slimeRenderId);
     RenderingRegistry.registerBlockHandler(new RenderSlimeBlock(slimeRenderId));
     int campfireRenderId = RenderingRegistry.getNextAvailableRenderId();
-    BlockRegistry.Campfire.setCampfireRenderType(campfireRenderId);
+    ((BlockCampfire) MboBlocks.campfire).setCampfireRenderType(campfireRenderId);
     RenderingRegistry.registerBlockHandler(new RenderCampfire(campfireRenderId));
     int leafLitterRenderId = RenderingRegistry.getNextAvailableRenderId();
-    BlockRegistry.LeafLitter.setLeafLitterRenderType(leafLitterRenderId);
+    ((BlockLeafLitter) MboBlocks.leafLitter).setLeafLitterRenderType(leafLitterRenderId);
     RenderingRegistry.registerBlockHandler(new RenderLeafLitter(leafLitterRenderId));
     int observerRenderId = RenderingRegistry.getNextAvailableRenderId();
-    BlockRegistry.Observer.setObserverRenderType(observerRenderId);
+    ((BlockObserver) MboBlocks.observer).setObserverRenderType(observerRenderId);
     RenderingRegistry.registerBlockHandler(new RenderObserver(observerRenderId));
     ClientRegistry.bindTileEntitySpecialRenderer(TileEntityCampfire.class, new RenderCampfireFood());
     int stonecutterRenderId = RenderingRegistry.getNextAvailableRenderId();
-    StonecutterRegistry.stonecutter.setStonecutterRenderType(stonecutterRenderId);
+    ((ru.givler.mbo.block.craft.BlockStonecutter) MboBlocks.stonecutter).setStonecutterRenderType(stonecutterRenderId);
     RenderingRegistry.registerBlockHandler(new RenderStonecutter(stonecutterRenderId));
     int barrelRenderId = RenderingRegistry.getNextAvailableRenderId();
-    BlockRegistry.Barrel.setBarrelRenderType(barrelRenderId);
+    ((BlockBarrel) MboBlocks.barrel).setBarrelRenderType(barrelRenderId);
     RenderingRegistry.registerBlockHandler(new RenderBarrel(barrelRenderId));
     int cauldronRenderId = RenderingRegistry.getNextAvailableRenderId();
     CauldronHooks.setRenderType(cauldronRenderId);
@@ -306,13 +322,13 @@ public class ClientProxy extends CommonProxy {
     RenderBanner bannerRenderer = new RenderBanner();
     ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBanner.class, bannerRenderer);
     MinecraftForgeClient.registerItemRenderer(
-        Item.getItemFromBlock(BannerRegistry.banner), new RenderBannerItem());
+        Item.getItemFromBlock(MboBlocks.banner), new RenderBannerItem());
     RenderSpectralItem spectralItemRenderer = new RenderSpectralItem();
-    MinecraftForgeClient.registerItemRenderer(MagicItemRegistry.spectralSword, spectralItemRenderer);
-    MinecraftForgeClient.registerItemRenderer(MagicItemRegistry.spectralPickaxe, spectralItemRenderer);
-    MinecraftForgeClient.registerItemRenderer(MagicItemRegistry.spectralBow, spectralItemRenderer);
-    MinecraftForgeClient.registerItemRenderer(MagicItemRegistry.flamingAxe, spectralItemRenderer);
-    MinecraftForgeClient.registerItemRenderer(MagicItemRegistry.frostAxe, spectralItemRenderer);
+    MinecraftForgeClient.registerItemRenderer(MboItems.spectralSword, spectralItemRenderer);
+    MinecraftForgeClient.registerItemRenderer(MboItems.spectralPickaxe, spectralItemRenderer);
+    MinecraftForgeClient.registerItemRenderer(MboItems.spectralBow, spectralItemRenderer);
+    MinecraftForgeClient.registerItemRenderer(MboItems.flamingAxe, spectralItemRenderer);
+    MinecraftForgeClient.registerItemRenderer(MboItems.frostAxe, spectralItemRenderer);
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOBoat.class, new RenderMBOBoat());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOChestBoat.class, new RenderMBOBoat());
     RenderingRegistry.registerEntityRenderingHandler(
@@ -379,9 +395,9 @@ public class ClientProxy extends CommonProxy {
     MinecraftForge.EVENT_BUS.register(new ru.givler.mbo.client.render.DollPlayer.Events());
     ClientRegistry.bindTileEntitySpecialRenderer(ru.givler.mbo.tileentity.TileMirror.class,
         new ru.givler.mbo.client.render.RenderWallMirror());
-    MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(ru.givler.mbo.registry.DecorBlockRegistry.ModelSilverMirror),
+    MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(MboDecor.silverMirror),
         new ru.givler.mbo.client.render.RenderMirrorItem());
-    MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(ru.givler.mbo.registry.DecorBlockRegistry.ModelMirror),
+    MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(MboDecor.mirror),
         new ru.givler.mbo.client.render.RenderMirrorItem());
     MinecraftForge.EVENT_BUS.register(new AreaEditorMouseEvents());
     FMLCommonHandler.instance().bus().register(new MovingPlatformClientEvents());
@@ -457,14 +473,14 @@ public class ClientProxy extends CommonProxy {
   private void registerFenceRenderer() {
     int renderId = RenderingRegistry.getNextAvailableRenderId();
     RenderMetaFence renderer = new RenderMetaFence(renderId);
-    BlockRegistry.FenceVanilla.setFenceRenderType(renderId);
+    ((BlockBasicFence) MboBlocks.fenceVanilla).setFenceRenderType(renderId);
     BiomesOPlentyCompat.setFenceRenderType(renderId);
     RenderingRegistry.registerBlockHandler(renderer);
   }
 
   private void registerBarrierRenderer() {
     int renderId = RenderingRegistry.getNextAvailableRenderId();
-    BlockRegistry.Barrier.setBarrierRenderType(renderId);
+    ((BlockBarrier) MboBlocks.barrier).setBarrierRenderType(renderId);
     RenderingRegistry.registerBlockHandler(new RenderBarrier(renderId));
   }
 
@@ -497,14 +513,14 @@ public class ClientProxy extends CommonProxy {
   public void registerRenderers() {
     ThaumcraftClientCompat.registerRenderers();
     MinecraftForgeClient.registerItemRenderer(
-        ItemRegistry.BrokenLongsword, new RenderWeapon(1.3F, -0.3F, -0.13F, 0.01F));
+        MboItems.brokenLongsword, new RenderWeapon(1.3F, -0.3F, -0.13F, 0.01F));
     MinecraftForgeClient.registerItemRenderer(
-        ItemRegistry.BrokenDagger, new RenderWeapon(0.9F, 0.1F, 0.0F, 0.01F));
+        MboItems.brokenDagger, new RenderWeapon(0.9F, 0.1F, 0.0F, 0.01F));
     MinecraftForgeClient.registerItemRenderer(
-        ItemRegistry.Uchigatana, new RenderWeapon(1.6F, -0.43F, -0.15F, 0.01F));
+        MboItems.uchigatana, new RenderWeapon(1.6F, -0.43F, -0.15F, 0.01F));
     MinecraftForgeClient.registerItemRenderer(
-        ItemRegistry.DragonSlayer, new RenderWeapon(1.8F, -0.68F, -0.10F, 0.01F));
-    MinecraftForgeClient.registerItemRenderer(ItemRegistry.BrokenBowHunting, new RenderCrossbow());
+        MboItems.dragonSlayer, new RenderWeapon(1.8F, -0.68F, -0.10F, 0.01F));
+    MinecraftForgeClient.registerItemRenderer(MboItems.brokenBowHunting, new RenderCrossbow());
     RenderStoneGolem.register();
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOHusk.class, new RenderMBOHusk());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOParched.class, new RenderMBOVariantSkeleton("parched"));
@@ -530,10 +546,10 @@ public class ClientProxy extends CommonProxy {
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOCamelHusk.class,new RenderMBOCamel());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOCamelSeat.class,new RenderMBOBoatSeat());
     int seagrassRender=RenderingRegistry.getNextAvailableRenderId();
-    BlockRegistry.seagrassBlock.setRenderType(seagrassRender);
+    ((BlockSeagrass) MboBlocks.seagrassBlock).setRenderType(seagrassRender);
     RenderingRegistry.registerBlockHandler(new RenderSeagrass(seagrassRender));
     int turtleEggRender=RenderingRegistry.getNextAvailableRenderId();
-    ((BlockTurtleEgg)BlockRegistry.turtleEgg).setRenderType(turtleEggRender);
+    ((BlockTurtleEgg)MboBlocks.turtleEgg).setRenderType(turtleEggRender);
     RenderingRegistry.registerBlockHandler(new RenderTurtleEgg(turtleEggRender));
   }
 

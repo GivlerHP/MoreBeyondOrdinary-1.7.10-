@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.monster;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import net.minecraft.block.Block;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -76,6 +78,6 @@ public abstract class EntityMBOVariantSkeleton extends EntitySkeleton {
   protected void dropFewItems(boolean player, int looting) {
     super.dropFewItems(player, looting);
     if (player && rand.nextInt(2) + (looting > 0 ? rand.nextInt(looting + 1) : 0) > 0)
-      entityDropItem(new ItemStack(ItemRegistry.effectArrow, 1, arrowEffect().getPotionID()), 0F);
+      entityDropItem(new ItemStack(MboItems.effectArrow, 1, arrowEffect().getPotionID()), 0F);
   }
 }

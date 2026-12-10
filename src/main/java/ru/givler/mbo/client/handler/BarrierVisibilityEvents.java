@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.handler;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import net.minecraft.client.Minecraft;
@@ -32,7 +34,7 @@ public class BarrierVisibilityEvents {
 
         ItemStack held = player.getHeldItem();
         boolean holdingBarrier = held != null
-                && held.getItem() == Item.getItemFromBlock(BlockRegistry.Barrier);
+                && held.getItem() == Item.getItemFromBlock(MboBlocks.barrier);
 
         int x = MathHelper.floor_double(player.posX);
         int y = MathHelper.floor_double(player.posY);

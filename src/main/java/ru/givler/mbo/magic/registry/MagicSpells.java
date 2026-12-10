@@ -1,5 +1,9 @@
 package ru.givler.mbo.magic.registry;
 
+import ru.givler.mbo.api.content.MboItems;
+
+import ru.givler.mbo.api.content.MboPotions;
+
 import net.minecraft.item.EnumAction;
 import net.minecraft.potion.Potion;
 import ru.givler.mbo.entity.magic.EntityArcaneArrow;
@@ -74,7 +78,6 @@ import ru.givler.mbo.magic.spell.WeaponEnchantmentExecutor;
 import ru.givler.mbo.magic.spell.WhirlwindExecutor;
 import ru.givler.mbo.magic.spell.WitherSkullExecutor;
 import ru.givler.mbo.registry.MagicItemRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Built-in spell definitions owned by MBO. */
 public final class MagicSpells {
@@ -233,7 +236,7 @@ public final class MagicSpells {
             SpellTier.APPRENTICE,
             25,
             50,
-            new ConjureItemExecutor(MagicItemRegistry.spectralSword));
+            new ConjureItemExecutor(MboItems.spectralSword));
     CONJURE_BOW =
         register(
             "conjure_bow",
@@ -241,7 +244,7 @@ public final class MagicSpells {
             SpellTier.APPRENTICE,
             40,
             50,
-            new ConjureItemExecutor(MagicItemRegistry.spectralBow));
+            new ConjureItemExecutor(MboItems.spectralBow));
     CONJURE_PICKAXE =
         register(
             "conjure_pickaxe",
@@ -249,7 +252,7 @@ public final class MagicSpells {
             SpellTier.APPRENTICE,
             25,
             50,
-            new ConjureItemExecutor(MagicItemRegistry.spectralPickaxe));
+            new ConjureItemExecutor(MboItems.spectralPickaxe));
     FLAMING_AXE =
         register(
             "flaming_axe",
@@ -257,7 +260,7 @@ public final class MagicSpells {
             SpellTier.ADVANCED,
             45,
             50,
-            new ConjureItemExecutor(MagicItemRegistry.flamingAxe));
+            new ConjureItemExecutor(MboItems.flamingAxe));
     FROST_AXE =
         register(
             "frost_axe",
@@ -265,7 +268,7 @@ public final class MagicSpells {
             SpellTier.ADVANCED,
             45,
             50,
-            new ConjureItemExecutor(MagicItemRegistry.frostAxe));
+            new ConjureItemExecutor(MboItems.frostAxe));
     FIREBOLT =
         register(
             "firebolt",
@@ -331,7 +334,7 @@ public final class MagicSpells {
             40,
             250,
             new SelfPotionExecutor(
-                PotionRegistry.Fireskin, 600, 0, 1.0F, 0.2F, 0.0F, "fire.ignite", true));
+                MboPotions.fireskin, 600, 0, 1.0F, 0.2F, 0.0F, "fire.ignite", true));
     ICE_SHROUD =
         register(
             "ice_shroud",
@@ -340,7 +343,7 @@ public final class MagicSpells {
             40,
             250,
             new SelfPotionExecutor(
-                PotionRegistry.IceShroud, 600, 0, 0.3F, 0.8F, 1.0F, "mbo:ice", true));
+                MboPotions.iceShroud, 600, 0, 0.3F, 0.8F, 1.0F, "mbo:ice", true));
     STATIC_AURA =
         register(
             "static_aura",
@@ -349,7 +352,7 @@ public final class MagicSpells {
             40,
             250,
             new SelfPotionExecutor(
-                PotionRegistry.StaticAura, 600, 0, 0.2F, 0.5F, 1.0F, "mbo:arc", true));
+                MboPotions.staticAura, 600, 0, 0.2F, 0.5F, 1.0F, "mbo:arc", true));
     WATER_BREATHING =
         register(
             "water_breathing",
@@ -376,7 +379,7 @@ public final class MagicSpells {
             20,
             100,
             new SelfPotionExecutor(
-                PotionRegistry.SixthSense, 400, 0, 0.5F, 0.8F, 0.3F, "mob.wither.shoot", false));
+                MboPotions.sixthSense, 400, 0, 0.5F, 0.8F, 0.3F, "mob.wither.shoot", false));
     TRANSIENCE =
         register(
             "transience",
@@ -385,7 +388,7 @@ public final class MagicSpells {
             50,
             100,
             new SelfPotionExecutor(
-                PotionRegistry.Transience,
+                MboPotions.transience,
                 Potion.invisibility,
                 400,
                 0,
@@ -453,7 +456,7 @@ public final class MagicSpells {
             30,
             50,
             new RayEffectExecutor(
-                RayEffectExecutor.Kind.ARCANE_JAMMER, PotionRegistry.ArcaneJammer, 300, 0));
+                RayEffectExecutor.Kind.ARCANE_JAMMER, MboPotions.arcaneJammer, 300, 0));
     MIND_TRICK =
         register(
             "mind_trick",

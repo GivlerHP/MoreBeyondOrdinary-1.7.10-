@@ -1,5 +1,8 @@
 package ru.givler.mbo.handler;
 
+import ru.givler.mbo.api.event.MboEvents;
+import ru.givler.mbo.api.event.ConnectionEvent;
+
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
@@ -52,13 +55,14 @@ public final class BlockConnectionEvents {
       return;
     }
     event.setCanceled(true);
-    event.entityPlayer.swingItem();
-
     int dx = side == 4 ? -1 : side == 5 ? 1 : 0;
     int dz = side == 2 ? -1 : side == 3 ? 1 : 0;
     FenceConnectionData data = FenceConnectionData.get(event.world);
     byte before = data.mask(event.x, event.y, event.z);
     boolean disable = (before & FenceConnectionData.bit(side)) == 0;
+    if (MboEvents.post(new ConnectionEvent.SawUse(event.world, event.x, event.y, event.z,
+        event.entityPlayer, event.entityPlayer.getCurrentEquippedItem(), side, disable))) return;
+    event.entityPlayer.swingItem();
     data.set(event.world, event.x, event.y, event.z, side, disable);
     int nx = event.x + dx, nz = event.z + dz;
     if (isFenceOrWall(event.world.getBlock(nx, event.y, nz)))

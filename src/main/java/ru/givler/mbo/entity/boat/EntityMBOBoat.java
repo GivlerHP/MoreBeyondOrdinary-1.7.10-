@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.boat;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import java.util.ArrayList;
@@ -555,7 +557,7 @@ public class EntityMBOBoat extends Entity {
   protected ItemStack getBoatDrop() {
     boolean bop = getBoatType() >= 6;
     return new ItemStack(
-        bop ? BoatRegistry.bopBoats : BoatRegistry.vanillaBoats,
+        bop ? MboItems.bopBoats : MboItems.vanillaBoats,
         1,
         bop ? getBoatType() - 6 : getBoatType());
   }

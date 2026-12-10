@@ -1,5 +1,7 @@
 package ru.givler.mbo.lighting;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import java.io.*;
 import java.lang.reflect.*;
 import java.nio.file.*;
@@ -958,14 +960,14 @@ public final class ColoredLightSmoke {
     Unsafe unsafe = (Unsafe) unsafeField.get(null);
     Field singleton = net.minecraft.client.Minecraft.class.getDeclaredField("theMinecraft"); singleton.setAccessible(true);
     Object previousMinecraft = singleton.get(null);
-    ru.givler.mbo.block.BlockColourFire previousFire = ru.givler.mbo.registry.BlockRegistry.ColourFire;
+    ru.givler.mbo.block.BlockColourFire previousFire = (ru.givler.mbo.block.BlockColourFire) MboBlocks.colourFire;
     try {
       net.minecraft.client.Minecraft mc = (net.minecraft.client.Minecraft) unsafe.allocateInstance(net.minecraft.client.Minecraft.class);
       NightWorld world = (NightWorld) unsafe.allocateInstance(NightWorld.class);
       world.present = true; world.metadata = 10; world.isRemote=true; world.farLoaded=true;world.farPresent=true;
       world.fire = (ru.givler.mbo.block.BlockColourFire) unsafe.allocateInstance(ru.givler.mbo.block.BlockColourFire.class);
       world.air = (net.minecraft.block.BlockAir) unsafe.allocateInstance(net.minecraft.block.BlockAir.class);
-      ru.givler.mbo.registry.BlockRegistry.ColourFire = (ru.givler.mbo.block.BlockColourFire) world.fire;
+      MboBlocks.colourFire = (ru.givler.mbo.block.BlockColourFire) world.fire;
       net.minecraft.world.WorldProvider provider = new net.minecraft.world.WorldProviderSurface() {
         @Override public float getSunBrightnessFactor(float partialTicks) { return world.daylight ? 1F : 0F; }
       };
@@ -1089,7 +1091,7 @@ public final class ColoredLightSmoke {
       System.out.println("Fire removal and placement applied within three client ticks");
       System.out.println("Client ticks: admin fire detected; outdoor night tint and daylight suppression passed");
     } finally {
-      singleton.set(null, previousMinecraft); ru.givler.mbo.registry.BlockRegistry.ColourFire = previousFire;
+      singleton.set(null, previousMinecraft); MboBlocks.colourFire = previousFire;
       ColoredLightClient.volume = null; ColoredLightClient.cacheActive = false;
     }
   }

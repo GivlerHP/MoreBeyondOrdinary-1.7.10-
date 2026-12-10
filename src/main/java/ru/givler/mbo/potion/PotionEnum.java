@@ -1,22 +1,23 @@
 package ru.givler.mbo.potion;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import net.minecraft.potion.Potion;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public class PotionEnum {
-    public static final Potion BASH_STUN = PotionRegistry.BashStun;
-    public static final Potion VULNERABILITY = PotionRegistry.Vulnerability;
-    public static final Potion DISARM = PotionRegistry.Disarm;
-    public static final Potion VAMPIRISM = PotionRegistry.Vampirism;
-    public static final Potion PHOENIX = PotionRegistry.Phoenix;
-    public static final Potion APPLYSTUN = PotionRegistry.ApplyStun;
-    public static final Potion HEX = PotionRegistry.Hex;
-    public static final Potion DODGE = PotionRegistry.Dodge;
-    public static final Potion SIXTH = PotionRegistry.SixthSense;
-    public static final Potion THORNS = PotionRegistry.Thorns;
-    public static final Potion LUCK = PotionRegistry.Luck;
-    public static final Potion ATTACK_HASTE = PotionRegistry.AttackHaste;
-    public static final Potion LONG_REACH = PotionRegistry.LongReach;
-    public static final Potion ATTACK_SLOWNESS = PotionRegistry.AttackSlowness;
-    public static final Potion SHORT_REACH = PotionRegistry.ShortReach;
+    public static final Potion BASH_STUN = MboPotions.bashStun;
+    public static final Potion VULNERABILITY = MboPotions.vulnerability;
+    public static final Potion DISARM = MboPotions.disarm;
+    public static final Potion VAMPIRISM = MboPotions.vampirism;
+    public static final Potion PHOENIX = MboPotions.phoenix;
+    public static final Potion APPLYSTUN = MboPotions.applyStun;
+    public static final Potion HEX = MboPotions.hex;
+    public static final Potion DODGE = MboPotions.dodge;
+    public static final Potion SIXTH = MboPotions.sixthSense;
+    public static final Potion THORNS = MboPotions.thorns;
+    public static final Potion LUCK = MboPotions.luck;
+    public static final Potion ATTACK_HASTE = MboPotions.attackHaste;
+    public static final Potion LONG_REACH = MboPotions.longReach;
+    public static final Potion ATTACK_SLOWNESS = MboPotions.attackSlowness;
+    public static final Potion SHORT_REACH = MboPotions.shortReach;
 }

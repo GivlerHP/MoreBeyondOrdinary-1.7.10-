@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
@@ -10,7 +12,6 @@ import ru.givler.mbo.magic.api.SpellContext;
 import ru.givler.mbo.magic.api.SpellExecutor;
 import ru.givler.mbo.magic.api.SpellResult;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public final class MindTrickExecutor implements SpellExecutor {
   @Override
@@ -27,7 +28,7 @@ public final class MindTrickExecutor implements SpellExecutor {
         ((EntityLiving) target).setAttackTarget(null);
         if (target instanceof EntityCreature) ((EntityCreature) target).setTarget(null);
         SyncedPotionEffects.apply(
-            target, new PotionEffect(PotionRegistry.MindTrick.id, duration, 0, true));
+            target, new PotionEffect(MboPotions.mindTrick.id, duration, 0, true));
       } else return SpellResult.PASS;
       SpellEffects.sparkleBurst(target, 15, 0.35F, 0.0F, 0.5F);
       context

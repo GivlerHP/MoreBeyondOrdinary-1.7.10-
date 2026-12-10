@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
@@ -317,16 +319,16 @@ public class EntityRabbit extends EntityAnimal {
   protected void dropFewItems(boolean hitRencently, int fortune) {
     int j = rand.nextInt(2) + rand.nextInt(1 + fortune);
 
-    for (int i = 0; i < j; i++) dropItem(ItemRegistry.RabbitHide, 1);
+    for (int i = 0; i < j; i++) dropItem(MboItems.rabbitHide, 1);
 
     j = rand.nextInt(2);
 
     for (int i = 0; i < j; i++)
-      if (isBurning()) dropItem(FoodRegistry.RabbitCooked, 1);
-      else dropItem(FoodRegistry.RabbitRaw, 1);
+      if (isBurning()) dropItem(MboItems.rabbitCooked, 1);
+      else dropItem(MboItems.rabbitRaw, 1);
 
     if (rand.nextInt(100) <= 10 + fortune)
-      entityDropItem(new ItemStack(ItemRegistry.RabbitFoot), 0.0F);
+      entityDropItem(new ItemStack(MboItems.rabbitFoot), 0.0F);
   }
 
   private boolean isRabbitBreedingItem(Item item) {

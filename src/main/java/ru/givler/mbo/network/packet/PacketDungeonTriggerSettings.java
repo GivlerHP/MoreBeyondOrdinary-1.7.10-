@@ -1,5 +1,7 @@
 package ru.givler.mbo.network.packet;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.*;
 import io.netty.buffer.ByteBuf;
@@ -39,7 +41,7 @@ public final class PacketDungeonTriggerSettings implements IMessage {
           new Runnable() {
             public void run() {
               ItemStack held = EditorPacketAccess.heldEditor(p);
-              if (held == null || held.getItem() != ItemRegistry.DungeonEditor) return;
+              if (held == null || held.getItem() != MboItems.dungeonEditor) return;
               DungeonAreaSavedData data = DungeonAreaSavedData.get(p.worldObj);
               String id = m.tag.getString("Id");
               DungeonAreaRecord r = id.isEmpty() ? null : data.byId(id);

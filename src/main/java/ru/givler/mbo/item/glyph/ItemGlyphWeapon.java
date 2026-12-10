@@ -1,5 +1,7 @@
 package ru.givler.mbo.item.glyph;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -9,8 +11,6 @@ import net.minecraft.world.World;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.network.packet.PacketSpawnParticle;
 import ru.givler.mbo.registry.CreativeTabRegistry;
-
-import static ru.givler.mbo.registry.ItemRegistry.WeaponRapier;
 
 public class ItemGlyphWeapon extends ItemGlyphBasic {
 
@@ -26,7 +26,7 @@ public class ItemGlyphWeapon extends ItemGlyphBasic {
     @Override
     public ItemStack onItemRightClick(ItemStack itemStack, World world, EntityPlayer player) {
         if (!world.isRemote) {
-            ItemStack summonedItem = new ItemStack(WeaponRapier, 1);
+            ItemStack summonedItem = new ItemStack(MboItems.weaponRapier, 1);
             summonedItem.setTagCompound(new NBTTagCompound());
             summonedItem.getTagCompound().setFloat("durationMultiplier", 1.0F);
             summonedItem.addEnchantment(Enchantment.smite, 3);

@@ -1,5 +1,7 @@
 package ru.givler.mbo.magic.spell;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import java.util.List;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.potion.PotionEffect;
@@ -8,7 +10,6 @@ import ru.givler.mbo.magic.api.SpellExecutor;
 import ru.givler.mbo.magic.api.SpellResult;
 import ru.givler.mbo.potion.Fear;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public final class IntimidateExecutor implements SpellExecutor {
   @Override
@@ -27,7 +28,7 @@ public final class IntimidateExecutor implements SpellExecutor {
         SyncedPotionEffects.apply(
             target,
             new PotionEffect(
-                PotionRegistry.Fear.id, Math.max(1, (int) (600 * context.duration())), 0, true));
+                MboPotions.fear.id, Math.max(1, (int) (600 * context.duration())), 0, true));
       }
       SpellEffects.sparkleBurst(context.caster(), 30, 0.25F, 0.0F, 0.15F);
     }

@@ -1,5 +1,7 @@
 package ru.givler.mbo.item.amulets;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -9,7 +11,6 @@ import net.minecraft.potion.PotionEffect;
 import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.item.ItemAmuletBase;
 import ru.givler.mbo.registry.CreativeTabRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public class ItemMercenaryAmulet  extends ItemAmuletBase {
 
@@ -26,8 +27,8 @@ public class ItemMercenaryAmulet  extends ItemAmuletBase {
     public void activate(EntityPlayer player, ItemStack stack) {
         player.addPotionEffect(new PotionEffect(Potion.nightVision.id, 600, 0));
         player.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 240, 0));
-        player.addPotionEffect(new PotionEffect(PotionRegistry.MeleeDamage.id, 120, 0));
-        player.addPotionEffect(new PotionEffect(PotionRegistry.Vulnerability.id, 200, 0));
+        player.addPotionEffect(new PotionEffect(MboPotions.meleeDamage.id, 120, 0));
+        player.addPotionEffect(new PotionEffect(MboPotions.vulnerability.id, 200, 0));
     }
 
     @Override

@@ -1,22 +1,19 @@
 package ru.givler.mbo.registry;
 
-import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import ru.givler.mbo.api.content.MboItems;
+
 import cpw.mods.fml.common.registry.GameRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import ru.givler.mbo.item.ItemCustomArmor;
 import ru.givler.mbo.item.fauna.ItemTurtleHelmet;
 
-public class ArmorRegistry {
-    public static ItemTurtleHelmet turtleHelmet;
+/** MBO armor. */
+public final class ArmorRegistry {
+    private ArmorRegistry() {}
+
     public static ItemArmor.ArmorMaterial RustyKnight, RustyMercenary, RustyWanderer, RustyWizard;
-    public static ItemCustomArmor KnightHelmet, KnightChest, KnightLegs, KnightBoots;
-    public static ItemCustomArmor MercenaryHelmet, MercenaryChest, MercenaryLegs, MercenaryBoots;
-    public static ItemCustomArmor WandererHelmet, WandererChest, WandererLegs, WandererBoots;
-    public static ItemCustomArmor PyromancerHelmet, PyromancerChest, PyromancerLegs, PyromancerBoots;
-    public static ItemCustomArmor ClericHelmet, ClericChest, ClericLegs, ClericBoots;
-    public static ItemCustomArmor WizardHelmet, WizardChest, WizardLegs, WizardBoots;
     static {
         RustyKnight = ItemCustomArmor.createArmorMaterial("RustyKnight", 8,
                 new int[]{2, 4, 4, 2}, 10);
@@ -26,72 +23,47 @@ public class ArmorRegistry {
                 new int[]{1, 3, 3, 1}, 10);
         RustyWizard = ItemCustomArmor.createArmorMaterial("RustyWizard", 8,
                 new int[]{1, 2, 2, 1}, 10);
-
-        KnightHelmet = new ItemCustomArmor("KnightHelmet", "knight_helmet", "knight", RustyKnight, 0, 0);
-        KnightChest = new ItemCustomArmor("KnightChest", "knight_chest", "knight", RustyKnight, 0, 1);
-        KnightLegs = new ItemCustomArmor("KnightLegs", "knight_legs", "knight", RustyKnight, 0, 2);
-        KnightBoots = new ItemCustomArmor("KnightBoots", "knight_boots", "knight", RustyKnight, 0, 3);
-
-        MercenaryHelmet = new ItemCustomArmor("MercenaryHelmet", "mercenary_helmet", "mercenary", RustyMercenary, 0, 0);
-        MercenaryChest = new ItemCustomArmor("MercenaryChest", "mercenary_chest", "mercenary", RustyMercenary, 0, 1);
-        MercenaryLegs = new ItemCustomArmor("MercenaryLegs", "mercenary_legs", "mercenary", RustyMercenary, 0, 2);
-        MercenaryBoots = new ItemCustomArmor("MercenaryBoots", "mercenary_boots", "mercenary", RustyMercenary, 0, 3);
-
-        WandererHelmet = new ItemCustomArmor("WandererHelmet", "wanderer_helmet", "wanderer", RustyWanderer, 0, 0);
-        WandererChest = new ItemCustomArmor("WandererChest", "wanderer_chest", "wanderer", RustyWanderer, 0, 1);
-        WandererLegs = new ItemCustomArmor("WandererLegs", "wanderer_legs", "wanderer", RustyWanderer, 0, 2);
-        WandererBoots = new ItemCustomArmor("WandererBoots", "wanderer_boots", "wanderer", RustyWanderer, 0, 3);
-
-        PyromancerHelmet = new ItemCustomArmor("PyromancerHelmet", "pyromancer_helmet", "pyromancer", RustyWizard, 0, 0);
-        PyromancerChest = new ItemCustomArmor("PyromancerChest", "pyromancer_chest", "pyromancer", RustyWizard, 0, 1);
-        PyromancerLegs = new ItemCustomArmor("PyromancerLegs", "pyromancer_legs", "pyromancer", RustyWizard, 0, 2);
-        PyromancerBoots = new ItemCustomArmor("PyromancerBoots", "pyromancer_boots", "pyromancer", RustyWizard, 0, 3);
-
-        ClericHelmet = new ItemCustomArmor("ClericHelmet", "cleric_helmet", "cleric", RustyWizard, 0, 0);
-        ClericChest = new ItemCustomArmor("ClericChest", "cleric_chest", "cleric", RustyWizard, 0, 1);
-        ClericLegs = new ItemCustomArmor("ClericLegs", "cleric_legs", "cleric", RustyWizard, 0, 2);
-        ClericBoots = new ItemCustomArmor("ClericBoots", "cleric_boots", "cleric", RustyWizard, 0, 3);
-
-        WizardHelmet = new ItemCustomArmor("WizardHelmet", "wizard_helmet", "wizard", RustyWizard, 0, 0);
-        WizardChest = new ItemCustomArmor("WizardChest", "wizard_chest", "wizard", RustyWizard, 0, 1);
-        WizardLegs = new ItemCustomArmor("WizardLegs", "wizard_legs", "wizard", RustyWizard, 0, 2);
-        WizardBoots = new ItemCustomArmor("WizardBoots", "wizard_boots", "wizard", RustyWizard, 0, 3);
     }
-    @Mod.EventHandler
-    public static void preLoad(FMLPreInitializationEvent event) {
-        turtleHelmet = new ItemTurtleHelmet();
-        GameRegistry.registerItem(turtleHelmet, "turtle_helmet");
-        GameRegistry.addRecipe(new ItemStack(turtleHelmet),
-                "SSS", "S S", 'S', ItemRegistry.turtleScute);
-        KnightHelmet.register();
-        KnightChest.register();
-        KnightLegs.register();
-        KnightBoots.register();
+    /** Pre-init: turtle helmet and armor sets. */
+    public static void register() {
+        MboItems.turtleHelmet = new ItemTurtleHelmet();
+        GameRegistry.registerItem(MboItems.turtleHelmet, "turtle_helmet");
+        MboItems.knightHelmet = armor("KnightHelmet", "knight_helmet", "knight", RustyKnight, 0, 0);
+        MboItems.knightChest = armor("KnightChest", "knight_chest", "knight", RustyKnight, 0, 1);
+        MboItems.knightLegs = armor("KnightLegs", "knight_legs", "knight", RustyKnight, 0, 2);
+        MboItems.knightBoots = armor("KnightBoots", "knight_boots", "knight", RustyKnight, 0, 3);
 
-        MercenaryHelmet.register();
-        MercenaryChest.register();
-        MercenaryLegs.register();
-        MercenaryBoots.register();
+        MboItems.mercenaryHelmet = armor("MercenaryHelmet", "mercenary_helmet", "mercenary", RustyMercenary, 0, 0);
+        MboItems.mercenaryChest = armor("MercenaryChest", "mercenary_chest", "mercenary", RustyMercenary, 0, 1);
+        MboItems.mercenaryLegs = armor("MercenaryLegs", "mercenary_legs", "mercenary", RustyMercenary, 0, 2);
+        MboItems.mercenaryBoots = armor("MercenaryBoots", "mercenary_boots", "mercenary", RustyMercenary, 0, 3);
 
-        WandererHelmet.register();
-        WandererChest.register();
-        WandererLegs.register();
-        WandererBoots.register();
+        MboItems.wandererHelmet = armor("WandererHelmet", "wanderer_helmet", "wanderer", RustyWanderer, 0, 0);
+        MboItems.wandererChest = armor("WandererChest", "wanderer_chest", "wanderer", RustyWanderer, 0, 1);
+        MboItems.wandererLegs = armor("WandererLegs", "wanderer_legs", "wanderer", RustyWanderer, 0, 2);
+        MboItems.wandererBoots = armor("WandererBoots", "wanderer_boots", "wanderer", RustyWanderer, 0, 3);
 
-        PyromancerHelmet.register();
-        PyromancerChest.register();
-        PyromancerLegs.register();
-        PyromancerBoots.register();
+        MboItems.pyromancerHelmet = armor("PyromancerHelmet", "pyromancer_helmet", "pyromancer", RustyWizard, 0, 0);
+        MboItems.pyromancerChest = armor("PyromancerChest", "pyromancer_chest", "pyromancer", RustyWizard, 0, 1);
+        MboItems.pyromancerLegs = armor("PyromancerLegs", "pyromancer_legs", "pyromancer", RustyWizard, 0, 2);
+        MboItems.pyromancerBoots = armor("PyromancerBoots", "pyromancer_boots", "pyromancer", RustyWizard, 0, 3);
 
-        ClericHelmet.register();
-        ClericChest.register();
-        ClericLegs.register();
-        ClericBoots.register();
+        MboItems.clericHelmet = armor("ClericHelmet", "cleric_helmet", "cleric", RustyWizard, 0, 0);
+        MboItems.clericChest = armor("ClericChest", "cleric_chest", "cleric", RustyWizard, 0, 1);
+        MboItems.clericLegs = armor("ClericLegs", "cleric_legs", "cleric", RustyWizard, 0, 2);
+        MboItems.clericBoots = armor("ClericBoots", "cleric_boots", "cleric", RustyWizard, 0, 3);
 
-        WizardHelmet.register();
-        WizardChest.register();
-        WizardLegs.register();
-        WizardBoots.register();
+        MboItems.wizardHelmet = armor("WizardHelmet", "wizard_helmet", "wizard", RustyWizard, 0, 0);
+        MboItems.wizardChest = armor("WizardChest", "wizard_chest", "wizard", RustyWizard, 0, 1);
+        MboItems.wizardLegs = armor("WizardLegs", "wizard_legs", "wizard", RustyWizard, 0, 2);
+        MboItems.wizardBoots = armor("WizardBoots", "wizard_boots", "wizard", RustyWizard, 0, 3);
     }
 
+
+    private static Item armor(String name, String texture, String set, ItemArmor.ArmorMaterial material,
+                              int renderIndex, int slot) {
+        ItemCustomArmor armor = new ItemCustomArmor(name, texture, set, material, renderIndex, slot);
+        armor.register();
+        return armor;
+    }
 }

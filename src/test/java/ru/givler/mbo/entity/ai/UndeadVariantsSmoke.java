@@ -1,5 +1,9 @@
 package ru.givler.mbo.entity.ai;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.relauncher.FMLInjectionData;
 import cpw.mods.fml.relauncher.FMLRelaunchLog;
 import cpw.mods.fml.relauncher.Side;
@@ -56,7 +60,6 @@ import ru.givler.mbo.handler.FaunaEvents;
 import ru.givler.mbo.handler.UndeadEvents;
 import ru.givler.mbo.potion.Frost;
 import ru.givler.mbo.registry.BlockRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 import sun.misc.Unsafe;
 
 public final class UndeadVariantsSmoke {
@@ -216,13 +219,13 @@ public final class UndeadVariantsSmoke {
     world.spawned = null;
     world.snow = true;
     BlockPowderSnow powder = new BlockPowderSnow();
-    BlockRegistry.powderSnow = powder;
+    MboBlocks.powderSnow = powder;
     check(
         !powder.isOpaqueCube() && !powder.renderAsNormalBlock(),
         "sinking snow must not hide adjacent faces or count as an opaque full cube");
     int frostId = 24;
     while (Potion.potionTypes[frostId] != null) frostId++;
-    PotionRegistry.Frost = new Frost(frostId, true, 0x38ddec);
+    MboPotions.frost = new Frost(frostId, true, 0x38ddec);
     TestTarget freezing = new TestTarget(world);
     FaunaEvents faunaEvents = new FaunaEvents();
     for (int tick = 1; tick <= 140; tick++) {
@@ -230,7 +233,7 @@ public final class UndeadVariantsSmoke {
       faunaEvents.livingTick(new LivingUpdateEvent(freezing));
     }
     check(
-        freezing.isPotionActive(PotionRegistry.Frost),
+        freezing.isPotionActive(MboPotions.frost),
         "snow applies the existing MBO Frost effect after freezing");
     freezing.setPosition(0, 1, 0);
     check(!BlockPowderSnow.contains(freezing), "standing above powder snow is not immersion");
@@ -498,7 +501,7 @@ public final class UndeadVariantsSmoke {
     @Override
     public Block getBlock(int x, int y, int z) {
       if (chargeGround && y <= 2 && !(chargeCliff && z >= 13)) return CHARGE_GROUND;
-      return snow && y == 0 ? BlockRegistry.powderSnow : AIR;
+      return snow && y == 0 ? MboBlocks.powderSnow : AIR;
     }
 
     @Override

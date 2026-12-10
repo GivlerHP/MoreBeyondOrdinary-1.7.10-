@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import java.util.UUID;
 import net.minecraft.entity.EnumCreatureAttribute;
 import net.minecraft.entity.IEntityLivingData;
@@ -108,7 +110,7 @@ public abstract class EntityMBOUndeadHorse extends EntityHorse {
     ItemStack stack = player.getCurrentEquippedItem();
     if (!isTame()
         && stack != null
-        && stack.getItem() == ItemRegistry.Drop
+        && stack.getItem() == MboItems.drop
         && stack.getItemDamage() == 0) {
       if (!worldObj.isRemote) {
         consume(player, stack);

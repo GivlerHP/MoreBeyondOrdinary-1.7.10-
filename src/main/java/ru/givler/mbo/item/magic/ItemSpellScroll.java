@@ -1,5 +1,7 @@
 package ru.givler.mbo.item.magic;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import java.util.List;
@@ -20,7 +22,6 @@ import ru.givler.mbo.magic.api.SpellContext;
 import ru.givler.mbo.magic.api.SpellResult;
 import ru.givler.mbo.magic.registry.SpellRegistry;
 import ru.givler.mbo.registry.CreativeTabRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Consumable scroll that stores a stable MBO spell id in NBT. */
 public final class ItemSpellScroll extends Item {
@@ -130,7 +131,7 @@ public final class ItemSpellScroll extends Item {
   public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
     Spell spell = getSpell(stack);
     if (spell == null) return stack;
-    if (player.isPotionActive(PotionRegistry.ArcaneJammer)) return stack;
+    if (player.isPotionActive(MboPotions.arcaneJammer)) return stack;
 
     if (spell.castType() == CastType.CONTINUOUS) {
       player.setItemInUse(stack, Math.max(1, getChannelRemaining(stack)));
@@ -150,7 +151,7 @@ public final class ItemSpellScroll extends Item {
     Spell spell = getSpell(stack);
     if (spell == null || !(SpellRegistry.id("mind_control").equals(spell.id())
         || SpellRegistry.id("vision_control").equals(spell.id()) || SpellRegistry.id("exorcism").equals(spell.id()))) return false;
-    if (player.isPotionActive(PotionRegistry.ArcaneJammer)) return true;
+    if (player.isPotionActive(MboPotions.arcaneJammer)) return true;
     SpellResult result = spell.cast(new SpellContext(player.worldObj, player, target, stack, 0, 1, 1, 1, 1));
     if (result.consumesResources() && !player.worldObj.isRemote && !player.capabilities.isCreativeMode) {
       stack.stackSize--;
@@ -167,7 +168,7 @@ public final class ItemSpellScroll extends Item {
       player.clearItemInUse();
       return;
     }
-    if (player.isPotionActive(PotionRegistry.ArcaneJammer)) {
+    if (player.isPotionActive(MboPotions.arcaneJammer)) {
       player.clearItemInUse();
       return;
     }

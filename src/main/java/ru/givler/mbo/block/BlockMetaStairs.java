@@ -19,13 +19,13 @@ public class BlockMetaStairs extends BlockStairs {
     private int copperState = -1;
 
 
-    public BlockMetaStairs(BlockMeta baseBlock, int meta) {
+    public BlockMetaStairs(Block baseBlock, int meta) {
         this(baseBlock, meta, baseBlock.getUnlocalizedName() + "_stairs_" + meta, true);
     }
 
-    public BlockMetaStairs(BlockMeta baseBlock, int meta, String registrationName, boolean addRecipe) {
+    public BlockMetaStairs(Block baseBlock, int meta, String registrationName, boolean addRecipe) {
         super(baseBlock, meta); // Используем текстуру базового блока с указанным метаданным
-        this.baseBlock = baseBlock;
+        this.baseBlock = (BlockMeta) baseBlock;
         this.meta = meta;
 
 
@@ -85,7 +85,7 @@ public class BlockMetaStairs extends BlockStairs {
     }
 
     // Регистрация всех вариаций ступенек (по метаданным)
-    public static Block[] registerStairs(BlockMeta baseBlock, int count) {
+    public static Block[] registerStairs(Block baseBlock, int count) {
         Block[] stairsArray = new Block[count];
         for (int i = 0; i < count; i++) {
             stairsArray[i] = new BlockMetaStairs(baseBlock, i);

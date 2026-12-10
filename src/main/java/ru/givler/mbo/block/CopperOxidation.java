@@ -1,5 +1,7 @@
 package ru.givler.mbo.block;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import ru.givler.mbo.data.world.QuarterCubeData;
 
 import cpw.mods.fml.common.network.NetworkRegistry;
@@ -153,31 +155,31 @@ public final class CopperOxidation {
     private static void setState(World world, int x, int y, int z, Block block, int meta, int state) {
         if (block instanceof BlockMeta && ((BlockMeta) block).isCopper()) world.setBlockMetadataWithNotify(x, y, z, state, 3);
         else if (block instanceof BlockMetaStairs)
-            world.setBlock(x, y, z, BlockRegistry.CutCopperStairs[state], meta, 3);
+            world.setBlock(x, y, z, MboBlocks.cutCopperStairs[state], meta, 3);
         else if (block instanceof BlockQuarterColumn) {
             boolean cube = ((BlockQuarterColumn) block).isCube();
             int mask = cube && (meta & 8) != 0 ? BlockQuarterColumn.cubeMask(world, x, y, z) : 0;
-            if (world.setBlock(x, y, z, cube ? BlockRegistry.CutCopperCubes[state] : BlockRegistry.CutCopperColumns[state], meta, 3)
+            if (world.setBlock(x, y, z, cube ? MboBlocks.cutCopperCubes[state] : MboBlocks.cutCopperColumns[state], meta, 3)
                     && mask != 0) QuarterCubeData.set(world, x, y, z, mask);
         }
         else if (block instanceof BlockMetaVerticalSlab)
-            world.setBlock(x, y, z, BlockRegistry.CutCopperVerticalSlabs[state], meta, 3);
+            world.setBlock(x, y, z, MboBlocks.cutCopperVerticalSlabs[state], meta, 3);
         else if (block instanceof BlockMetaSlab)
             world.setBlock(x, y, z, ((BlockMetaSlab) block).isDoubleSlab()
-                    ? BlockRegistry.CutCopperDoubleSlabs[state] : BlockRegistry.CutCopperSlabs[state], meta, 3);
+                    ? MboBlocks.cutCopperDoubleSlabs[state] : MboBlocks.cutCopperSlabs[state], meta, 3);
         else if (block instanceof TrapDoorBase)
-            world.setBlock(x, y, z, BlockRegistry.CopperTrapdoors[state], meta, 3);
+            world.setBlock(x, y, z, MboBlocks.copperTrapdoors[state], meta, 3);
         else if (block instanceof DoorBase) {
             int bottomY = (meta & 8) != 0 ? y - 1 : y;
             int bottomMeta = world.getBlockMetadata(x, bottomY, z);
             int topMeta = world.getBlockMetadata(x, bottomY + 1, z);
-            Block replacement = BlockRegistry.CopperDoors[state];
+            Block replacement = MboBlocks.copperDoors[state];
             world.setBlock(x, bottomY, z, replacement, bottomMeta, 2);
             world.setBlock(x, bottomY + 1, z, replacement, topMeta, 2);
             world.markBlockRangeForRenderUpdate(x, bottomY, z, x, bottomY + 1, z);
         }
         else if (block instanceof BlockCopperBulb)
-            world.setBlock(x, y, z, BlockRegistry.CopperBulbs[state], meta, 3);
+            world.setBlock(x, y, z, MboBlocks.copperBulbs[state], meta, 3);
     }
 
     public static boolean isWax(ItemStack stack) {

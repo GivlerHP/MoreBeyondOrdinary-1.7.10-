@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.magic;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
@@ -15,7 +17,6 @@ import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.particles.EnumParticleType;
 import ru.givler.mbo.particles.ParticleSettings;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 /** Shared stationary area effect used by fire rings and patches of decay. */
 public final class EntityGroundMagicEffect extends Entity implements IEntityAdditionalSpawnData {
@@ -143,8 +144,8 @@ public final class EntityGroundMagicEffect extends Entity implements IEntityAddi
             AxisAlignedBB.getBoundingBox(
                 posX - 1, posY - 0.5D, posZ - 1, posX + 1, posY + 1, posZ + 1));
     for (EntityLivingBase target : targets)
-      if (target != owner && !target.isPotionActive(PotionRegistry.Decay)) {
-        SyncedPotionEffects.apply(target, new PotionEffect(PotionRegistry.Decay.id, 400, 0, false));
+      if (target != owner && !target.isPotionActive(MboPotions.decay)) {
+        SyncedPotionEffects.apply(target, new PotionEffect(MboPotions.decay.id, 400, 0, false));
       }
   }
 

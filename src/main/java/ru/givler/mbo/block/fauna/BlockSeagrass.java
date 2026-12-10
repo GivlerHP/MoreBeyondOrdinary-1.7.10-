@@ -1,5 +1,7 @@
 package ru.givler.mbo.block.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -77,7 +79,7 @@ public final class BlockSeagrass extends BlockBase {
   public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int metadata) {
     ItemStack tool = player.getCurrentEquippedItem();
     if (!world.isRemote && tool != null && tool.getItem() == Items.shears)
-      dropBlockAsItem(world, x, y, z, new ItemStack(ItemRegistry.seagrass));
+      dropBlockAsItem(world, x, y, z, new ItemStack(MboItems.seagrass));
   }
 
   @Override

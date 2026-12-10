@@ -1,5 +1,7 @@
 package ru.givler.mbo.network.packet;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
@@ -44,7 +46,7 @@ public final class PacketDungeonAreaDelete implements IMessage {
             @Override
             public void run() {
               ItemStack held = EditorPacketAccess.heldEditor(player);
-              if (held == null || held.getItem() != ItemRegistry.DungeonEditor) return;
+              if (held == null || held.getItem() != MboItems.dungeonEditor) return;
               DungeonAreaSavedData data = DungeonAreaSavedData.get(player.worldObj);
               DungeonAreaRecord area = data.byId(message.areaId);
               if (area != null && area.isNear(player, 64D)) {

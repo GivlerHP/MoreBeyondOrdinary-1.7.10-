@@ -1,8 +1,9 @@
 package ru.givler.mbo.registry;
 
-import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import ru.givler.mbo.api.content.MboDecor;
+
+import ru.givler.mbo.api.content.MboPotions;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -13,542 +14,461 @@ import ru.givler.mbo.block.model.BlockModelFood;
 
 import static net.minecraft.block.Block.*;
 
-public class DecorBlockRegistry {
-    public static ru.givler.mbo.block.BlockMirror ModelMirror, ModelSilverMirror;
-    //Интерьер портного
-    public static BlockDecorModel ModelThreads;
-    public static BlockDecorModel  ModelTailorShelf, ModelCloth, ModelDummy, ModelHangers, ModelPillow, ModelRulers, ModelScissors;
-    //Интерьер алхимика
-    public static BlockDecorModel ModelIngredients, ModelCauldron, ModelBottles, ModelBooks, ModelAlchemistShelf, ModelAlchemicalFlag;
-    //Интерьер охотника
-    public static BlockDecorModel ModelArrow, ModelBowWall, ModelBow, ModelDucks, ModelFurKnife, ModelFur, ModelHorn, ModelLeatherDryer,
-            ModelRabbits, ModelMooseHead, ModelDeerHead,ModelDeerLegendHead;
-    //Интерьер обменщика
-    public static BlockDecorModel ModelMagnifyinGlass, ModelBagGold, ModelCoins, ModelSmallChest, ModelScales;
-    //Интерьер фермера
-    public static BlockDecorModel ModelBagsPotatoes, ModelBasketApples, ModelBasketBerries, ModelBucket, ModelCarrot, ModelGarlic, ModelHay,
-            ModelHayfork, ModelJugs, ModelShelfFlower, ModelWateringCan, ModelWheelBarrow;
-    //Интерьер ювелира
-    public static BlockDecorModel ModelFilledChest, ModelPliers, ModelJewelryHammer, ModelAmulet, ModelInstruments;
-    //Интерьер регистраторши
-    public static BlockDecorModel ModelLute, ModelBroom, ModelWanted, ModelPapers, ModelKeys, ModelDeskBell;
-    //Интерьер оружейника
-    public static BlockDecorModel ModelSword, ModelSwords, ModelShield1, ModelShield2, ModelShield3, ModelHelmet, ModelHammer,
-            ModelDragonSlayer, ModelAxe;
-    //Интерьер инженера
-    public static BlockDecorModel ModelGas, ModelOiler, ModelGears, ModelDrawing1, ModelDrawing2, ModelClock, ModelBrokenMechanism;
-    //Книжки
-    public static BlockDecorModel ModelBook0, ModelBook1, ModelBook2, ModelBook3, ModelBook4, ModelBook5, ModelBook6,
-            ModelBook7, ModelBook8, ModelBook9;
-    //гриюы
-    public static BlockDecorModel ModelVishroom;
-    //еда
-    public static BlockDecorModel ModelPlateVoid, ModelPlate1, ModelPlate2, ModelPlate3, ModelPlate4, ModelPlate5, ModelPlate6, ModelPlate7,
-            ModelPlate8, ModelPlate9, ModelPlate10, ModelCup, ModelBottle;
-    //кирпичи
-    public static BlockDecorModel ModelBricks1, ModelBricks2, ModelBricks3, ModelBricks4, ModelBricks5, ModelBricks6, ModelBricks7;
-    //скелеты
-    public static BlockDecorModel ModelPileBones0, ModelPileBones1, ModelPileBones2, ModelPileBones3, ModelPileBones4, ModelPileBones5,
-            ModelPileBones6, ModelPileBones7, ModelPileBones8, ModelPileBones9;
-    //Урны
-    public static BlockDecorModel ModelUrn0, ModelUrn1, ModelUrn2, ModelUrn3, ModelUrn4, ModelFuneraryUrn0,
-            ModelFuneraryUrn1, ModelFuneraryUrn2, ModelFuneraryUrn3;
-    //склеп
-    public static BlockDecorModel ModelAltar, ModelStonePedestal, ModelStoneCoffin, ModelStatue, ModelGraveyardPlate0,
-            ModelGraveyardPlate1, ModelGraveyardPlate2, ModelGraveyardPlate3;
-
-    // Instruments of torture
-    public static BlockDecorModel ModelTortureCorpseTruck;
-    public static BlockDecorModel ModelTortureBag;
-    public static BlockDecorModel ModelTortureBedOnChains;
-    public static BlockDecorModel ModelTortureBeheading;
-    public static BlockDecorModel ModelTortureBench;
-    public static BlockDecorModel ModelTortureBundleOfKeys;
-    public static BlockDecorModel ModelTortureBagsOnTheFeet;
-    public static BlockDecorModel ModelTortureDeathHorse;
-    public static BlockDecorModel ModelTortureEmbalmedCorpse;
-    public static BlockDecorModel ModelTortureGrave;
-    public static BlockDecorModel ModelTortureGuillotine;
-    public static BlockDecorModel ModelTortureHandcuffs;
-    public static BlockDecorModel ModelTortureHangedCorpse;
-    public static BlockDecorModel ModelTortureHook;
-    public static BlockDecorModel ModelTortureHourglass;
-    public static BlockDecorModel ModelTortureIronBall;
-    public static BlockDecorModel ModelTortureIronCage;
-    public static BlockDecorModel ModelTortureIronCollar;
-    public static BlockDecorModel ModelTortureIronMaiden;
-    public static BlockDecorModel ModelTortureKeys;
-    public static BlockDecorModel ModelTorturePileOfRottingCorpses;
-    public static BlockDecorModel ModelTorturePlaceOfSleep;
-    public static BlockDecorModel ModelTorturePrisonWagon;
-    public static BlockDecorModel ModelTortureRope;
-    public static BlockDecorModel ModelTortureRope1;
-    public static BlockDecorModel ModelTortureRope2;
-    public static BlockDecorModel ModelTortureRope3;
-    public static BlockDecorModel ModelTortureRope4;
-    public static BlockDecorModel ModelTortureRope5;
-    public static BlockDecorModel ModelTortureRopeAroundTheNeck;
-    public static BlockDecorModel ModelTortureRopeCore;
-    public static BlockDecorModel ModelTortureSharpenedInThePads;
-    public static BlockDecorModel ModelTortureStoneGrave;
-    public static BlockDecorModel ModelTortureStretchingTable;
-    public static BlockDecorModel ModelTortureSuspendedCorpse;
-    public static BlockDecorModel ModelTortureToolsForOversupply;
-    public static BlockDecorModel ModelTortureToolsForOversupply1;
-    public static BlockDecorModel ModelTortureToolsForOversupply2;
-    public static BlockDecorModel ModelTortureToolsForOversupply3;
-    public static BlockDecorModel ModelTortureToolsForOversupply4;
-    public static BlockDecorModel ModelTortureToolsForOversupply5;
-    public static BlockDecorModel ModelTortureTortureTable;
-    public static BlockDecorModel ModelTortureTortureTable1;
-    public static BlockDecorModel ModelTortureTortureWithCoals;
-    public static BlockDecorModel ModelTortureWheeledCorpse;
-    public static BlockDecorModel ModelTortureWheeling;
-    public static BlockDecorModel ModelTortureWitchSChair;
-
-    public static BlockDecorModel LootContainer;
-
-    //анимированные модели
-    public static BlockDecorModel ModelWisp;
-
-    public static void preInit(FMLPreInitializationEvent event){
-        ModelMirror = new ru.givler.mbo.block.BlockMirror();
-        ModelSilverMirror = new ru.givler.mbo.block.BlockMirror(true);
-
-        ModelThreads = new BlockDecorModel(Material.cloth, "ModelThreads", "threads", "threads");
-        ModelTailorShelf = new BlockDecorModel(Material.wood,"ModelTailorShelf", "tailor's_shelf", "tailor's_shelf");
-        ModelCloth = new BlockDecorModel(Material.cloth,"ModelCloth", "cloth", "cloth");
-        ModelCloth.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelCloth.setCollisionEnabled(false);
-        ModelDummy = new BlockDecorModel(Material.wood, "ModelDummy", "dummy", "dummy");
-        ModelDummy.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 1.6F, 0.8F);
-        ModelHangers = new BlockDecorModel(Material.wood,"ModelHangers", "hangers", "hangers");
-        ModelHangers.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelHangers.setCollisionEnabled(false);
-        ModelPillow = new BlockDecorModel(Material.cloth,"ModelPillow", "pillow_for_needles", "pillow_for_needles");
-        ModelRulers = new BlockDecorModel(Material.wood,"ModelRulers", "rulers", "rulers");
-        ModelRulers.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelRulers.setCollisionEnabled(false);
-        ModelScissors = new BlockDecorModel(Material.iron,"ModelScissors", "scissors", "scissors");
+/** MBO decorative models: created in {@link #register()}, registered in {@link #registerModels()}. */
+public final class DecorBlockRegistry {
+    private DecorBlockRegistry() {}
+
+    /** Pre-init: creates the decorative models. */
+    public static void register(){
+        // Mirrors: regular and silver
+        MboDecor.mirror = new ru.givler.mbo.block.BlockMirror();
+        MboDecor.silverMirror = new ru.givler.mbo.block.BlockMirror(true);
+
+        // Tailor interior
+        MboDecor.threads = new BlockDecorModel(Material.cloth, "ModelThreads", "threads", "threads");
+        MboDecor.tailorShelf = new BlockDecorModel(Material.wood,"ModelTailorShelf", "tailor's_shelf", "tailor's_shelf");
+        MboDecor.cloth = new BlockDecorModel(Material.cloth,"ModelCloth", "cloth", "cloth")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
+        MboDecor.dummy = new BlockDecorModel(Material.wood, "ModelDummy", "dummy", "dummy")
+                .withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 1.6F, 0.8F);
+        MboDecor.hangers = new BlockDecorModel(Material.wood,"ModelHangers", "hangers", "hangers")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
+        MboDecor.pillow = new BlockDecorModel(Material.cloth,"ModelPillow", "pillow_for_needles", "pillow_for_needles");
+        MboDecor.rulers = new BlockDecorModel(Material.wood,"ModelRulers", "rulers", "rulers")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
+        MboDecor.scissors = new BlockDecorModel(Material.iron,"ModelScissors", "scissors", "scissors");
 
-        //алхимик
-        ModelIngredients = new BlockDecorModel(Material.wood,"ModelIngredients", "ingredients", "ingredients");
-        ModelIngredients.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelIngredients.setCollisionEnabled(false);
-        ModelCauldron = new BlockDecorModel(Material.iron,"ModelCauldron", "cauldron", "cauldron");
-        ModelBottles = new BlockDecorModel(Material.glass,"ModelBottles", "bottles", "bottles");
-        ModelBooks = new BlockDecorModel(Material.wood,"ModelBooks", "books", "books");
+        // Alchemist interior
+        MboDecor.ingredients = new BlockDecorModel(Material.wood,"ModelIngredients", "ingredients", "ingredients")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
+        MboDecor.cauldron = new BlockDecorModel(Material.iron,"ModelCauldron", "cauldron", "cauldron");
+        MboDecor.bottles = new BlockDecorModel(Material.glass,"ModelBottles", "bottles", "bottles");
+        MboDecor.books = new BlockDecorModel(Material.wood,"ModelBooks", "books", "books");
 
-        ModelAlchemistShelf = new BlockDecorModel(Material.wood,"ModelAlchemistShelf", "alchemist's_shelf", "alchemist's_shelf");
+        MboDecor.alchemistShelf = new BlockDecorModel(Material.wood,"ModelAlchemistShelf", "alchemist's_shelf", "alchemist's_shelf");
 
-        ModelAlchemicalFlag = new BlockDecorModel(Material.cloth,"ModelAlchemicalFlag", "alchemical_flag", "alchemical_flag");
-        ModelAlchemicalFlag.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelAlchemicalFlag.setCollisionEnabled(false);
+        MboDecor.alchemicalFlag = new BlockDecorModel(Material.cloth,"ModelAlchemicalFlag", "alchemical_flag", "alchemical_flag")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        //ниже модели охотника
-        ModelArrow = new BlockDecorModel(Material.wood,"ModelArrow", "arrows", "arrows");
-        ModelArrow.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
+        // Hunter interior
+        MboDecor.arrow = new BlockDecorModel(Material.wood,"ModelArrow", "arrows", "arrows")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
 
-        ModelBowWall = new BlockDecorModel(Material.wood,"ModelBowWall", "bow", "bow_on_the_wall");
-        ModelBowWall.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelBowWall.setCollisionEnabled(false);
+        MboDecor.bowWall = new BlockDecorModel(Material.wood,"ModelBowWall", "bow", "bow_on_the_wall")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelBow = new BlockDecorModel(Material.wood,"ModelBow", "bow", "bow");
-        ModelBow.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
+        MboDecor.bow = new BlockDecorModel(Material.wood,"ModelBow", "bow", "bow")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
 
-        ModelDucks = new BlockDecorModel(Material.cloth,"ModelDucks", "ducks", "ducks");
-        ModelDucks.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelDucks.setCollisionEnabled(false);
+        MboDecor.ducks = new BlockDecorModel(Material.cloth,"ModelDucks", "ducks", "ducks")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelFurKnife = new BlockDecorModel(Material.cloth,"ModelFurKnife", "fur_with_a_knife", "fur_with_a_knife");
-        ModelFurKnife.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.1F, 1.0F);
+        MboDecor.furKnife = new BlockDecorModel(Material.cloth,"ModelFurKnife", "fur_with_a_knife", "fur_with_a_knife")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.1F, 1.0F);
 
-        ModelFur = new BlockDecorModel(Material.cloth,"ModelFur", "fur", "fur");
-        ModelFur.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.1F, 1.0F);
+        MboDecor.fur = new BlockDecorModel(Material.cloth,"ModelFur", "fur", "fur")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.1F, 1.0F);
 
-        ModelHorn = new BlockDecorModel(Material.cloth,"ModelHorn", "horn", "horn");
-        ModelHorn.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelHorn.setCollisionEnabled(false);
+        MboDecor.horn = new BlockDecorModel(Material.cloth,"ModelHorn", "horn", "horn")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelLeatherDryer = new BlockDecorModel(Material.wood,"ModelLeatherDryer", "leather_dryer", "leather_dryer");
-        ModelLeatherDryer.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.7F, 1.0F);
+        MboDecor.leatherDryer = new BlockDecorModel(Material.wood,"ModelLeatherDryer", "leather_dryer", "leather_dryer")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.7F, 1.0F);
 
-        ModelRabbits = new BlockDecorModel(Material.cloth,"ModelRabbits", "rabbits", "rabbits");
-        ModelRabbits.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelRabbits.setCollisionEnabled(false);
+        MboDecor.rabbits = new BlockDecorModel(Material.cloth,"ModelRabbits", "rabbits", "rabbits")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelMooseHead = new BlockDecorModel(Material.cloth,"ModelMooseHead", "moose_head", "moose_head");
-        ModelMooseHead.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        MboDecor.mooseHead = new BlockDecorModel(Material.cloth,"ModelMooseHead", "moose_head", "moose_head")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
 
-        ModelDeerHead = new BlockDecorModel(Material.cloth,"ModelDeerHead", "deer_head", "deer_head");
-        ModelDeerHead.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        MboDecor.deerHead = new BlockDecorModel(Material.cloth,"ModelDeerHead", "deer_head", "deer_head")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
 
-        ModelDeerLegendHead = new BlockDecorModel(Material.cloth,"ModelDeerLegendHead", "deer_legend_head", "deer_head");
-        ModelDeerLegendHead.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        //ниже модели обменщика
-        ModelMagnifyinGlass = new BlockDecorModel(Material.glass,"ModelMagnifyinGlass", "magnifying_glass", "magnifying_glass");
-        ModelMagnifyinGlass.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.1F, 1.0F);
+        MboDecor.deerLegendHead = new BlockDecorModel(Material.cloth,"ModelDeerLegendHead", "deer_legend_head", "deer_head")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        // Trader interior
+        MboDecor.magnifyinGlass = new BlockDecorModel(Material.glass,"ModelMagnifyinGlass", "magnifying_glass", "magnifying_glass")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.1F, 1.0F);
 
-        ModelBagGold = new BlockDecorModel(Material.cloth,"ModelBagGold", "bag_of_gold", "bag_of_gold");
+        MboDecor.bagGold = new BlockDecorModel(Material.cloth,"ModelBagGold", "bag_of_gold", "bag_of_gold");
 
-        ModelCoins = new BlockDecorModel(Material.iron,"ModelCoins", "coins", "coins");
-        ModelCoins.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
+        MboDecor.coins = new BlockDecorModel(Material.iron,"ModelCoins", "coins", "coins")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
 
-        ModelSmallChest = new BlockDecorModel(Material.wood,"ModelSmallChest", "small_chest", "small_chest");
-        ModelSmallChest.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.5F, 0.8F);
+        MboDecor.smallChest = new BlockDecorModel(Material.wood,"ModelSmallChest", "small_chest", "small_chest")
+                .withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.5F, 0.8F);
 
-        ModelScales = new BlockDecorModel(Material.iron,"ModelScales", "scales", "scales");
-        ModelScales.withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.5F, 0.9F);
+        MboDecor.scales = new BlockDecorModel(Material.iron,"ModelScales", "scales", "scales")
+                .withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.5F, 0.9F);
 
-        //ниже модели фермера
-        ModelBagsPotatoes = new BlockDecorModel(Material.cloth,"ModelBagsPotatoes", "bags_of_potatoes", "bags_of_potatoes");
+        // Farmer interior
+        MboDecor.bagsPotatoes = new BlockDecorModel(Material.cloth,"ModelBagsPotatoes", "bags_of_potatoes", "bags_of_potatoes");
 
-        ModelBasketApples = new BlockDecorModel(Material.cloth,"ModelBasketApples", "basket_of_apples", "basket_of_apples");
-        ModelBasketApples.withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.3F, 0.9F);
+        MboDecor.basketApples = new BlockDecorModel(Material.cloth,"ModelBasketApples", "basket_of_apples", "basket_of_apples")
+                .withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.3F, 0.9F);
 
-        ModelBasketBerries = new BlockDecorModel(Material.cloth,"ModelBasketBerries", "basket_of_berries", "basket_of_berries");
-        ModelBasketBerries.withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.4F, 0.9F);
+        MboDecor.basketBerries = new BlockDecorModel(Material.cloth,"ModelBasketBerries", "basket_of_berries", "basket_of_berries")
+                .withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.4F, 0.9F);
 
-        ModelBucket = new BlockDecorModel(Material.iron,"ModelBucket", "bucket", "bucket");
-        ModelBucket.withRotatingBounds(0.3F, 0.0F, 0.3F, 0.7F, 0.4F, 0.7F);
+        MboDecor.bucket = new BlockDecorModel(Material.iron,"ModelBucket", "bucket", "bucket")
+                .withRotatingBounds(0.3F, 0.0F, 0.3F, 0.7F, 0.4F, 0.7F);
 
-        ModelCarrot = new BlockDecorModel(Material.plants,"ModelCarrot", "carrot", "carrot");
-        ModelCarrot.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
+        MboDecor.carrot = new BlockDecorModel(Material.plants,"ModelCarrot", "carrot", "carrot")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
 
-        ModelGarlic = new BlockDecorModel(Material.plants,"ModelGarlic", "garlic", "garlic");
-        ModelGarlic.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelGarlic.setCollisionEnabled(false);
+        MboDecor.garlic = new BlockDecorModel(Material.plants,"ModelGarlic", "garlic", "garlic")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelHay = new BlockDecorModel(Material.grass,"ModelHay", "hay", "hay");
-        ModelHay.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.1F, 1.0F);
+        MboDecor.hay = new BlockDecorModel(Material.grass,"ModelHay", "hay", "hay")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.1F, 1.0F);
 
-        ModelHayfork = new BlockDecorModel(Material.iron,"ModelHayfork", "hayfork", "hayfork");
-        ModelHayfork.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F);
-        ModelHayfork.setCollisionEnabled(false);
+        MboDecor.hayfork = new BlockDecorModel(Material.iron,"ModelHayfork", "hayfork", "hayfork")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelJugs = new BlockDecorModel(Material.clay,"ModelJugs", "jugs", "jugs");
+        MboDecor.jugs = new BlockDecorModel(Material.clay,"ModelJugs", "jugs", "jugs");
 
-        ModelShelfFlower = new BlockDecorModel(Material.wood,"ModelShelfFlower", "shelf_with_flower", "shelf_with_flower");
+        MboDecor.shelfFlower = new BlockDecorModel(Material.wood,"ModelShelfFlower", "shelf_with_flower", "shelf_with_flower");
 
-        ModelWateringCan = new BlockDecorModel(Material.iron,"ModelWateringСan", "watering_can", "watering_can");
-        ModelWateringCan.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelWateringCan.setCollisionEnabled(false);
+        MboDecor.wateringCan = new BlockDecorModel(Material.iron,"ModelWateringCan", "watering_can", "watering_can")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
 
-        ModelWheelBarrow = new BlockDecorModel(Material.wood,"ModelWheelBarrow", "wheelbarrow", "wheelbarrow");
-        ModelWheelBarrow.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        MboDecor.wheelBarrow = new BlockDecorModel(Material.wood,"ModelWheelBarrow", "wheelbarrow", "wheelbarrow")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
 
 
-        //ниже модели ювелира
-        ModelFilledChest = new BlockDecorModel(Material.wood,"ModelFilledChest", "small_filled_chest", "small_filled_chest");
-        ModelFilledChest.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.6F, 1.0F);
+        // Jeweler interior
+        MboDecor.filledChest = new BlockDecorModel(Material.wood,"ModelFilledChest", "small_filled_chest", "small_filled_chest")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.6F, 1.0F);
 
 
-        ModelPliers = new BlockDecorModel(Material.iron,"ModelPliers", "pliers", "pliers");
-        ModelPliers.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.3F, 1.0F);
+        MboDecor.pliers = new BlockDecorModel(Material.iron,"ModelPliers", "pliers", "pliers")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.3F, 1.0F);
 
-        ModelJewelryHammer = new BlockDecorModel(Material.iron,"ModelJewelryHammer", "jewelry_hammer", "jewelry_hammer");
-        ModelJewelryHammer.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.3F, 1.0F);
+        MboDecor.jewelryHammer = new BlockDecorModel(Material.iron,"ModelJewelryHammer", "jewelry_hammer", "jewelry_hammer")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.3F, 1.0F);
 
-        ModelAmulet = new BlockDecorModel(Material.iron,"ModelAmulet", "amulet", "amulet");
-        ModelAmulet.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelAmulet.setCollisionEnabled(false);
+        MboDecor.amulet = new BlockDecorModel(Material.iron,"ModelAmulet", "amulet", "amulet")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelInstruments = new BlockDecorModel(Material.wood,"ModelInstruments", "instruments", "instruments");
-        ModelInstruments.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelInstruments.setCollisionEnabled(false);
+        MboDecor.instruments = new BlockDecorModel(Material.wood,"ModelInstruments", "instruments", "instruments")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        //ниже модели регистраторши
-        ModelLute = new BlockDecorModel(Material.wood,"ModelLute", "lute", "lute");
-        ModelLute.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelLute.setCollisionEnabled(false);
+        // Registrar interior
+        MboDecor.lute = new BlockDecorModel(Material.wood,"ModelLute", "lute", "lute")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelBroom = new BlockDecorModel(Material.wood,"ModelBroom", "broom", "broom");
-        ModelBroom.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.5F, 1.0F);
-        ModelBroom.setCollisionEnabled(false);
+        MboDecor.broom = new BlockDecorModel(Material.wood,"ModelBroom", "broom", "broom")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.5F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelWanted = new BlockDecorModel(Material.cloth,"ModelWanted", "wanted", "wanted");
-        ModelWanted.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelWanted.setCollisionEnabled(false);
+        MboDecor.wanted = new BlockDecorModel(Material.cloth,"ModelWanted", "wanted", "wanted")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelPapers = new BlockDecorModel(Material.cloth,"ModelPapers", "papers", "papers");
-        ModelPapers.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
+        MboDecor.papers = new BlockDecorModel(Material.cloth,"ModelPapers", "papers", "papers")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
 
-        ModelKeys = new BlockDecorModel(Material.iron,"ModelKeys", "keys", "keys");
-        ModelKeys.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelKeys.setCollisionEnabled(false);
+        MboDecor.keys = new BlockDecorModel(Material.iron,"ModelKeys", "keys", "keys")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelDeskBell = new BlockDecorModel(Material.iron,"ModelDeskBell", "desk_bell", "desk_bell");
-        ModelDeskBell.withRotatingBounds(0.3F, 0.0F, 0.3F, 0.7F, 0.3F, 0.7F);
-        ModelDeskBell.setCollisionEnabled(false);
+        MboDecor.deskBell = new BlockDecorModel(Material.iron,"ModelDeskBell", "desk_bell", "desk_bell")
+                .withRotatingBounds(0.3F, 0.0F, 0.3F, 0.7F, 0.3F, 0.7F)
+                .setCollisionEnabled(false);
 
-        //ниже модели оружейника
-        ModelSword = new BlockDecorModel(Material.iron,"ModelSword", "sword", "sword");
-        ModelSword.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
+        // Armorer interior
+        MboDecor.sword = new BlockDecorModel(Material.iron,"ModelSword", "sword", "sword")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
 
-        ModelSwords = new BlockDecorModel(Material.iron,"ModelSwords", "swords", "swords");
-        ModelSwords.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
+        MboDecor.swords = new BlockDecorModel(Material.iron,"ModelSwords", "swords", "swords")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
 
 
-        ModelShield1 = new BlockDecorModel(Material.wood,"ModelShield1", "shield1", "shield");
-        ModelShield1.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelShield1.setCollisionEnabled(false);
+        MboDecor.shield1 = new BlockDecorModel(Material.wood,"ModelShield1", "shield1", "shield")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelShield2 = new BlockDecorModel(Material.wood,"ModelShield2", "shield2", "shield");
-        ModelShield2.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelShield2.setCollisionEnabled(false);
+        MboDecor.shield2 = new BlockDecorModel(Material.wood,"ModelShield2", "shield2", "shield")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelShield3 = new BlockDecorModel(Material.wood,"ModelShield3", "shield3", "shield");
-        ModelShield3.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelShield3.setCollisionEnabled(false);
+        MboDecor.shield3 = new BlockDecorModel(Material.wood,"ModelShield3", "shield3", "shield")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelHelmet = new BlockDecorModel(Material.iron,"ModelHelmet", "helmet", "helmet");
-        ModelHelmet.withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.7F, 0.9F);
+        MboDecor.helmet = new BlockDecorModel(Material.iron,"ModelHelmet", "helmet", "helmet")
+                .withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.7F, 0.9F);
 
-        ModelHammer = new BlockDecorModel(Material.iron,"ModelHammer", "hammer", "hammer");
+        MboDecor.hammer = new BlockDecorModel(Material.iron,"ModelHammer", "hammer", "hammer");
 
-        ModelDragonSlayer = new BlockDecorModel(Material.iron, "ModelDragonSlayer", "dragon_slayer", "dragon_slayer")
-                .setModelHeight(2);
-        ModelDragonSlayer.withRotatingBounds(0.0F, 0.0F, 0.4F, 0.7F, 2.0F, 0.6F);
+        MboDecor.dragonSlayer = new BlockDecorModel(Material.iron, "ModelDragonSlayer", "dragon_slayer", "dragon_slayer")
+                .setModelHeight(2)
+                .withRotatingBounds(0.0F, 0.0F, 0.4F, 0.7F, 2.0F, 0.6F);
 
-        ModelDragonSlayer.setStepSound(soundTypeAnvil);
+        MboDecor.dragonSlayer.setStepSound(soundTypeAnvil);
 
-        ModelAxe = new BlockDecorModel(Material.iron,"ModelAxe", "axe", "axe");
-        ModelAxe.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelAxe.setCollisionEnabled(false);
+        MboDecor.axe = new BlockDecorModel(Material.iron,"ModelAxe", "axe", "axe")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        //Ниже модели инженера
-        ModelGas = new BlockDecorModel(Material.iron,"ModelGas", "gas_cylinders", "gas_cylinders");
-        ModelGas.withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.7F, 0.9F);
+        // Engineer interior
+        MboDecor.gas = new BlockDecorModel(Material.iron,"ModelGas", "gas_cylinders", "gas_cylinders")
+                .withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.7F, 0.9F);
 
-        ModelOiler = new BlockDecorModel(Material.iron,"ModelOiler", "oiler", "oiler");
-        ModelOiler.withRotatingBounds(0.3F, 0.0F, 0.3F, 0.7F, 0.6F, 0.7F);
+        MboDecor.oiler = new BlockDecorModel(Material.iron,"ModelOiler", "oiler", "oiler")
+                .withRotatingBounds(0.3F, 0.0F, 0.3F, 0.7F, 0.6F, 0.7F);
 
-        ModelGears = new BlockDecorModel(Material.iron,"ModelGears", "gears", "gears");
-        ModelGears.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
+        MboDecor.gears = new BlockDecorModel(Material.iron,"ModelGears", "gears", "gears")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
 
-        ModelDrawing1 = new BlockDecorModel(Material.cloth,"ModelDrawing1", "drawing1", "drawing");
-        ModelDrawing1.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelDrawing1.setCollisionEnabled(false);
+        MboDecor.drawing1 = new BlockDecorModel(Material.cloth,"ModelDrawing1", "drawing1", "drawing")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelDrawing2 = new BlockDecorModel(Material.cloth,"ModelDrawing2", "drawing2", "drawing");
-        ModelDrawing2.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelDrawing2.setCollisionEnabled(false);
+        MboDecor.drawing2 = new BlockDecorModel(Material.cloth,"ModelDrawing2", "drawing2", "drawing")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelClock = new BlockDecorModel(Material.wood,"ModelClock", "clock", "clock");
-        ModelClock.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelClock.setCollisionEnabled(false);
+        MboDecor.clock = new BlockDecorModel(Material.wood,"ModelClock", "clock", "clock")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setCollisionEnabled(false);
 
-        ModelBrokenMechanism = new BlockDecorModel(Material.iron,"ModelBrokenMechanism", "broken_mechanism", "broken_mechanism");
+        MboDecor.brokenMechanism = new BlockDecorModel(Material.iron,"ModelBrokenMechanism", "broken_mechanism", "broken_mechanism")
+                .withRotatingBounds(0.3F, 0.0F, 0.3F, 0.7F, 0.3F, 0.7F);
 
-        ModelBrokenMechanism.withRotatingBounds(0.3F, 0.0F, 0.3F, 0.7F, 0.3F, 0.7F);
 
+        // Books
+        MboDecor.book0 = new BlockDecorModel(Material.cloth, "ModelBook0", "book_0", "book_0")
+                .withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.3F, 0.8F);
+        MboDecor.book1 = new BlockDecorModel(Material.cloth, "ModelBook1", "book_1", "book_1")
+                .withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.5F, 0.8F);
+        MboDecor.book2 = new BlockDecorModel(Material.cloth, "ModelBook2", "book_2", "book_2")
+                .withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.6F, 0.9F);
+        MboDecor.book3 = new BlockDecorModel(Material.cloth, "ModelBook3", "book_3", "book_3")
+                .withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.7F, 0.9F);
+        MboDecor.book4 = new BlockDecorModel(Material.cloth, "ModelBook4", "book_4", "book_4")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.65F, 1.0F);
+        MboDecor.book5 = new BlockDecorModel(Material.cloth, "ModelBook5", "book_5", "book_5")
+                .withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.75F, 0.9F);
+        MboDecor.book6 = new BlockDecorModel(Material.cloth, "ModelBook6", "book_6", "book_6")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.65F, 1.0F);
+        MboDecor.book7 = new BlockDecorModel(Material.cloth, "ModelBook7", "book_7", "book_7")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.65F, 1.0F);
+        MboDecor.book8 = new BlockDecorModel(Material.cloth, "ModelBook8", "book_8", "book_8")
+                .withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.3F, 0.8F);
+        MboDecor.book9 = new BlockDecorModel(Material.cloth, "ModelBook9", "book_9", "book_9");
 
-        ModelBook0 = new BlockDecorModel(Material.cloth, "ModelBook0", "book_0", "book_0");
-        ModelBook0.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.3F, 0.8F);
-        ModelBook1 = new BlockDecorModel(Material.cloth, "ModelBook1", "book_1", "book_1");
-        ModelBook1.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.5F, 0.8F);
-        ModelBook2 = new BlockDecorModel(Material.cloth, "ModelBook2", "book_2", "book_2");
-        ModelBook2.withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.6F, 0.9F);
-        ModelBook3 = new BlockDecorModel(Material.cloth, "ModelBook3", "book_3", "book_3");
-        ModelBook3.withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.7F, 0.9F);
-        ModelBook4 = new BlockDecorModel(Material.cloth, "ModelBook4", "book_4", "book_4");
-        ModelBook4.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.65F, 1.0F);
-        ModelBook5 = new BlockDecorModel(Material.cloth, "ModelBook5", "book_5", "book_5");
-        ModelBook5.withRotatingBounds(0.1F, 0.0F, 0.1F, 0.9F, 0.75F, 0.9F);
-        ModelBook6 = new BlockDecorModel(Material.cloth, "ModelBook6", "book_6", "book_6");
-        ModelBook6.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.65F, 1.0F);
-        ModelBook7 = new BlockDecorModel(Material.cloth, "ModelBook7", "book_7", "book_7");
-        ModelBook7.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.65F, 1.0F);
-        ModelBook8 = new BlockDecorModel(Material.cloth, "ModelBook8", "book_8", "book_8");
-        ModelBook8.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.3F, 0.8F);
-        ModelBook9 = new BlockDecorModel(Material.cloth, "ModelBook9", "book_9", "book_9");
 
+        // Mushrooms
+        MboDecor.vishroom = new BlockDecorModel(Material.plants, "ModelVishroom", "vishroom", "vishroom")
+                .withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.5F, 0.8F);
 
-        ModelVishroom = new BlockDecorModel(Material.plants, "ModelVishroom", "vishroom", "vishroom");
-        ModelVishroom.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.5F, 0.8F);
+        // Food and tableware
+        MboDecor.plateVoid = new BlockDecorModel(Material.iron, "ModelPlateVoid", "plate_empty", "plate");
+        MboDecor.plateVoid.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plateVoid).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
 
-        ModelPlateVoid = new BlockDecorModel(Material.iron, "ModelPlateVoid", "plate_empty", "plate");
-        ModelPlateVoid.setStepSound(soundTypeGlass);
-        ModelPlateVoid.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-
-        ModelPlate1 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate1", "plate_1", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate1 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate1", "plate_1", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(6)
                 .setSaturationModifier(0.4F)
                 .setEatDelay(30);
-        ModelPlate1.setStepSound(soundTypeGlass);
-        ModelPlate1.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-        ModelPlate2 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate2", "plate_2", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate1.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate1).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate2 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate2", "plate_2", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(4)
                 .setSaturationModifier(0.4F)
                 .setEatDelay(30);
-        ModelPlate2.setStepSound(soundTypeGlass);
-        ModelPlate2.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-        ModelPlate3 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate3", "plate_3", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate2.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate2).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate3 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate3", "plate_3", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(6)
                 .setSaturationModifier(0.4F)
                 .setEatDelay(30);
-        ModelPlate3.setStepSound(soundTypeGlass);
-        ModelPlate3.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-        ModelPlate4 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate4", "plate_4", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate3.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate3).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate4 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate4", "plate_4", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(7)
                 .setSaturationModifier(0.4F)
                 .setEatDelay(30);
-        ModelPlate4.setStepSound(soundTypeGlass);
-        ModelPlate4.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-        ModelPlate5 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate5", "plate_5", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate4.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate4).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate5 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate5", "plate_5", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(8)
                 .setSaturationModifier(0.4F)
                 .setEatDelay(30);
-        ModelPlate5.setStepSound(soundTypeGlass);
-        ModelPlate5.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-        ModelPlate6 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate6", "plate_6", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate5.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate5).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate6 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate6", "plate_6", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(6)
                 .setSaturationModifier(0.4F)
                 .setEatDelay(30);
-        ModelPlate6.setStepSound(soundTypeGlass);
-        ModelPlate6.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-        ModelPlate7 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate7", "plate_7", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate6.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate6).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate7 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate7", "plate_7", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(7)
                 .setSaturationModifier(0.4F)
                 .setEatDelay(30);
-        ModelPlate7.setStepSound(soundTypeGlass);
-        ModelPlate7.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-        ModelPlate8 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate8", "plate_8", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate7.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate7).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate8 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate8", "plate_8", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(4)
                 .setSaturationModifier(0.4F)
                 .setEatDelay(30);
-        ModelPlate8.setStepSound(soundTypeGlass);
-        ModelPlate8.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-        ModelPlate9 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate9", "plate_9", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate8.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate8).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate9 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate9", "plate_9", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(4)
                 .setSaturationModifier(0.4F)
                 .setEatDelay(30);
-        ModelPlate9.setStepSound(soundTypeGlass);
-        ModelPlate9.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
-        ModelPlate10 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate10", "plate_10", "plate"))
-                .setEmptyBlock(ModelPlateVoid)
+        MboDecor.plate9.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate9).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate10 = ((BlockModelFood) new BlockModelFood(Material.cloth, "ModelPlate10", "plate_10", "plate"))
+                .setEmptyBlock(MboDecor.plateVoid)
                 .setFoodAmount(4)
                 .setSaturationModifier(0.4F)
                 .setEatSound("mbo:omnomnom")
                 .setEatDelay(30).
                 setFoodEffects(
-                    new PotionEffect(PotionRegistry.SixthSense.id, 200, 0),
+                    new PotionEffect(MboPotions.sixthSense.id, 200, 0),
                     new PotionEffect(Potion.confusion.id, 600, 1)
         );
-        ModelPlate10.setStepSound(soundTypeGlass);
-        ModelPlate10.withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
+        MboDecor.plate10.setStepSound(soundTypeGlass);
+        ((BlockDecorModel) MboDecor.plate10).withRotatingBounds(0.2F, 0.0F, 0.2F, 0.8F, 0.1F, 0.8F);
 
-        ModelWisp = new BlockDecorModel(Material.cloth,"ModelWisp", "wisp", "wisp")
+        // Animated models
+        MboDecor.wisp = new BlockDecorModel(Material.cloth,"ModelWisp", "wisp", "wisp")
                 .withAnimation("idle", true)
                 .withAnimatedTexture(6, 100)
                 .withParticleTexture("wisp_0");
 
-        ModelCup = new BlockDecorModel(Material.glass, "ModelCup", "cup", "cup");
-        ModelCup.withRotatingBounds(0.4F, 0.0F, 0.4F, 0.6F, 0.3F, 0.6F);
+        // Food and tableware
+        MboDecor.cup = new BlockDecorModel(Material.glass, "ModelCup", "cup", "cup")
+                .withRotatingBounds(0.4F, 0.0F, 0.4F, 0.6F, 0.3F, 0.6F);
 
-        ModelBottle  = new BlockDecorModel(Material.glass, "ModelBottle", "bottle", "bottle");
-        ModelBottle.withRotatingBounds(0.4F, 0.0F, 0.4F, 0.6F, 0.5F, 0.6F);
+        MboDecor.bottle  = new BlockDecorModel(Material.glass, "ModelBottle", "bottle", "bottle");
+        ((BlockDecorModel) MboDecor.bottle).withRotatingBounds(0.4F, 0.0F, 0.4F, 0.6F, 0.5F, 0.6F);
 
-        LootContainer = new BlockDestructibleLootContainer(Material.cloth, "LootContainer");
+        // Breakable loot container
+        MboDecor.lootContainer = new BlockDestructibleLootContainer(Material.cloth, "LootContainer");
 
-        ModelBricks1 = new BlockDecorModel(Material.rock, "ModelBricks1", "bricks_1", "bricks_1");
-        ModelBricks1.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelBricks1.setStepSound(soundTypeStone);
-        ModelBricks2 = new BlockDecorModel(Material.rock, "ModelBricks2", "bricks_2", "bricks_2");
-        ModelBricks2.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelBricks2.setStepSound(soundTypeStone);
-        ModelBricks3 = new BlockDecorModel(Material.rock, "ModelBricks3", "bricks_3", "bricks_3");
-        ModelBricks3.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelBricks3.setStepSound(soundTypeStone);
-        ModelBricks4 = new BlockDecorModel(Material.rock, "ModelBricks4", "bricks_4", "bricks_4");
-        ModelBricks5 = new BlockDecorModel(Material.rock, "ModelBricks5", "bricks_5", "bricks_5");
-        ModelBricks6 = new BlockDecorModel(Material.rock, "ModelBricks6", "bricks_6", "bricks_6");
-        ModelBricks6.setStepSound(soundTypeStone);
-        ModelBricks7 = new BlockDecorModel(Material.rock, "ModelBricks7", "bricks_7", "bricks_7");
-        ModelBricks7.setStepSound(soundTypeStone);
+        // Bricks
+        MboDecor.bricks1 = new BlockDecorModel(Material.rock, "ModelBricks1", "bricks_1", "bricks_1")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        MboDecor.bricks1.setStepSound(soundTypeStone);
+        MboDecor.bricks2 = new BlockDecorModel(Material.rock, "ModelBricks2", "bricks_2", "bricks_2")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        MboDecor.bricks2.setStepSound(soundTypeStone);
+        MboDecor.bricks3 = new BlockDecorModel(Material.rock, "ModelBricks3", "bricks_3", "bricks_3")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        MboDecor.bricks3.setStepSound(soundTypeStone);
+        MboDecor.bricks4 = new BlockDecorModel(Material.rock, "ModelBricks4", "bricks_4", "bricks_4");
+        MboDecor.bricks5 = new BlockDecorModel(Material.rock, "ModelBricks5", "bricks_5", "bricks_5");
+        MboDecor.bricks6 = new BlockDecorModel(Material.rock, "ModelBricks6", "bricks_6", "bricks_6");
+        MboDecor.bricks6.setStepSound(soundTypeStone);
+        MboDecor.bricks7 = new BlockDecorModel(Material.rock, "ModelBricks7", "bricks_7", "bricks_7");
+        MboDecor.bricks7.setStepSound(soundTypeStone);
 
-        ModelPileBones0 = new BlockDecorModel(Material.rock, "ModelPileBones0", "pile_of_bones_0", "pile_of_bones_0");
-        ModelPileBones0.setStepSound(soundTypeStone);
-        ModelPileBones0.withRotatingBounds(0.25F, 0.0F, 0.6F, 0.8F, 0.35F, 0.9F);
+        // Bones
+        MboDecor.pileBones0 = new BlockDecorModel(Material.rock, "ModelPileBones0", "pile_of_bones_0", "pile_of_bones_0");
+        MboDecor.pileBones0.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones0).withRotatingBounds(0.25F, 0.0F, 0.6F, 0.8F, 0.35F, 0.9F);
 
-        ModelPileBones1 = new BlockDecorModel(Material.rock, "ModelPileBones1", "pile_of_bones_1", "pile_of_bones_1");
-        ModelPileBones1.setStepSound(soundTypeStone);
-        ModelPileBones1.withRotatingBounds(0.1F, 0.0F, 0.2F, 0.7F, 0.5F, 0.7F);
+        MboDecor.pileBones1 = new BlockDecorModel(Material.rock, "ModelPileBones1", "pile_of_bones_1", "pile_of_bones_1");
+        MboDecor.pileBones1.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones1).withRotatingBounds(0.1F, 0.0F, 0.2F, 0.7F, 0.5F, 0.7F);
 
-        ModelPileBones2 = new BlockDecorModel(Material.rock, "ModelPileBones2", "pile_of_bones_2", "pile_of_bones_2");
-        ModelPileBones2.setStepSound(soundTypeStone);
-        ModelPileBones2.withRotatingBounds(0.2F, 0.0F, 0.0F, 0.8F, 0.8F, 0.35F);
+        MboDecor.pileBones2 = new BlockDecorModel(Material.rock, "ModelPileBones2", "pile_of_bones_2", "pile_of_bones_2");
+        MboDecor.pileBones2.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones2).withRotatingBounds(0.2F, 0.0F, 0.0F, 0.8F, 0.8F, 0.35F);
 
-        ModelPileBones3 = new BlockDecorModel(Material.rock, "ModelPileBones3", "pile_of_bones_3", "pile_of_bones_3");
-        ModelPileBones3.setStepSound(soundTypeStone);
-        ModelPileBones3.withRotatingBounds(0.15F, 0.0F, 0.0F, 0.9F, 0.5F, 0.9F);
+        MboDecor.pileBones3 = new BlockDecorModel(Material.rock, "ModelPileBones3", "pile_of_bones_3", "pile_of_bones_3");
+        MboDecor.pileBones3.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones3).withRotatingBounds(0.15F, 0.0F, 0.0F, 0.9F, 0.5F, 0.9F);
 
-        ModelPileBones4 = new BlockDecorModel(Material.rock, "ModelPileBones4", "pile_of_bones_4", "pile_of_bones_4");
-        ModelPileBones4.setStepSound(soundTypeStone);
-        ModelPileBones4.withRotatingBounds(0.3F, 0.0F, 0.1F, 1.0F, 0.7F, 0.65F);
+        MboDecor.pileBones4 = new BlockDecorModel(Material.rock, "ModelPileBones4", "pile_of_bones_4", "pile_of_bones_4");
+        MboDecor.pileBones4.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones4).withRotatingBounds(0.3F, 0.0F, 0.1F, 1.0F, 0.7F, 0.65F);
 
-        ModelPileBones5 = new BlockDecorModel(Material.rock, "ModelPileBones5", "pile_of_bones_5", "pile_of_bones_5");
-        ModelPileBones5.setStepSound(soundTypeStone);
-        ModelPileBones5.withRotatingBounds(0.15F, 0.0F, 0.0F, 0.85F, 0.25F, 1.0F);
+        MboDecor.pileBones5 = new BlockDecorModel(Material.rock, "ModelPileBones5", "pile_of_bones_5", "pile_of_bones_5");
+        MboDecor.pileBones5.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones5).withRotatingBounds(0.15F, 0.0F, 0.0F, 0.85F, 0.25F, 1.0F);
 
-        ModelPileBones6 = new BlockDecorModel(Material.rock, "ModelPileBones6", "pile_of_bones_6", "pile_of_bones_6");
-        ModelPileBones6.setStepSound(soundTypeStone);
-        ModelPileBones6.withRotatingBounds(0.3F, 0.0F, 0.0F, 0.8F, 0.45F, 1.0F);
+        MboDecor.pileBones6 = new BlockDecorModel(Material.rock, "ModelPileBones6", "pile_of_bones_6", "pile_of_bones_6");
+        MboDecor.pileBones6.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones6).withRotatingBounds(0.3F, 0.0F, 0.0F, 0.8F, 0.45F, 1.0F);
 
-        ModelPileBones7 = new BlockDecorModel(Material.rock, "ModelPileBones7", "pile_of_bones_7", "pile_of_bones_7");
-        ModelPileBones7.setStepSound(soundTypeStone);
-        ModelPileBones7.withRotatingBounds(0.15F, 0.0F, 0.1F, 0.85F, 0.3F, 1.0F);
-        ModelPileBones8 = new BlockDecorModel(Material.rock, "ModelPileBones8", "pile_of_bones_8", "pile_of_bones_8");
-        ModelPileBones8.setStepSound(soundTypeStone);
-        ModelPileBones8.withRotatingBounds(0.15F, 0.0F, 0.0F, 0.85F, 0.25F, 1.0F);
-        ModelPileBones9 = new BlockDecorModel(Material.rock, "ModelPileBones9", "pile_of_bones_9", "pile_of_bones_9");
-        ModelPileBones9.setStepSound(soundTypeStone);
-        ModelPileBones9.withRotatingBounds(0.2F, 0.0F, 0.0F, 0.8F, 0.8F, 0.35F);
+        MboDecor.pileBones7 = new BlockDecorModel(Material.rock, "ModelPileBones7", "pile_of_bones_7", "pile_of_bones_7");
+        MboDecor.pileBones7.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones7).withRotatingBounds(0.15F, 0.0F, 0.1F, 0.85F, 0.3F, 1.0F);
+        MboDecor.pileBones8 = new BlockDecorModel(Material.rock, "ModelPileBones8", "pile_of_bones_8", "pile_of_bones_8");
+        MboDecor.pileBones8.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones8).withRotatingBounds(0.15F, 0.0F, 0.0F, 0.85F, 0.25F, 1.0F);
+        MboDecor.pileBones9 = new BlockDecorModel(Material.rock, "ModelPileBones9", "pile_of_bones_9", "pile_of_bones_9");
+        MboDecor.pileBones9.setStepSound(soundTypeStone);
+        ((BlockDecorModel) MboDecor.pileBones9).withRotatingBounds(0.2F, 0.0F, 0.0F, 0.8F, 0.8F, 0.35F);
 
-        ModelUrn0 = new BlockDecorModel(Material.rock, "ModelUrn0", "urn_0", "urn_0");
-        ModelUrn1 = new BlockDecorModel(Material.rock, "ModelUrn1", "urn_1", "urn_1");
-        ModelUrn2 = new BlockDecorModel(Material.rock, "ModelUrn2", "urn_2", "urn_1");
-        ModelUrn3 = new BlockDecorModel(Material.rock, "ModelUrn3", "urn_3", "urn_1");
-        ModelUrn4 = new BlockDecorModel(Material.rock, "ModelUrn4", "urn_4", "urn_4");
+        // Urns
+        MboDecor.urn0 = new BlockDecorModel(Material.rock, "ModelUrn0", "urn_0", "urn_0");
+        MboDecor.urn1 = new BlockDecorModel(Material.rock, "ModelUrn1", "urn_1", "urn_1");
+        MboDecor.urn2 = new BlockDecorModel(Material.rock, "ModelUrn2", "urn_2", "urn_1");
+        MboDecor.urn3 = new BlockDecorModel(Material.rock, "ModelUrn3", "urn_3", "urn_1");
+        MboDecor.urn4 = new BlockDecorModel(Material.rock, "ModelUrn4", "urn_4", "urn_4");
 
-        ModelFuneraryUrn0 = new BlockDecorModel(Material.rock, "ModelFuneraryUrn0", "funerary_urn_0", "funerary_urn_0");
-        ModelFuneraryUrn1 = new BlockDecorModel(Material.rock, "ModelFuneraryUrn1", "funerary_urn_1", "funerary_urn_1");
-        ModelFuneraryUrn2 = new BlockDecorModel(Material.rock, "ModelFuneraryUrn2", "funerary_urn_2", "funerary_urn_2");
-        ModelFuneraryUrn3 = new BlockDecorModel(Material.rock, "ModelFuneraryUrn3", "funerary_urn_3", "funerary_urn_3");
-        ModelFuneraryUrn3.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        ModelFuneraryUrn3.setModelHeight(2);
+        MboDecor.funeraryUrn0 = new BlockDecorModel(Material.rock, "ModelFuneraryUrn0", "funerary_urn_0", "funerary_urn_0");
+        MboDecor.funeraryUrn1 = new BlockDecorModel(Material.rock, "ModelFuneraryUrn1", "funerary_urn_1", "funerary_urn_1");
+        MboDecor.funeraryUrn2 = new BlockDecorModel(Material.rock, "ModelFuneraryUrn2", "funerary_urn_2", "funerary_urn_2");
+        MboDecor.funeraryUrn3 = new BlockDecorModel(Material.rock, "ModelFuneraryUrn3", "funerary_urn_3", "funerary_urn_3")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F)
+                .setModelHeight(2);
 
-        ModelAltar = new BlockDecorModel(Material.rock, "ModelAltar", "altar", "altar")
+        // Crypt
+        MboDecor.altar = new BlockDecorModel(Material.rock, "ModelAltar", "altar", "altar")
                 .addSideCollision(-1).addSideCollision(1);;
-        ModelAltar.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        ((BlockDecorModel) MboDecor.altar).withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
 
-        ModelStonePedestal = new BlockDecorModel(Material.rock, "ModelStonePedestal", "stone_pedestal", "stone_pedestal");
-        ModelStonePedestal.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        MboDecor.stonePedestal = new BlockDecorModel(Material.rock, "ModelStonePedestal", "stone_pedestal", "stone_pedestal")
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
 
-        ModelStoneCoffin = new BlockDecorModel(Material.rock, "ModelStoneCoffin", "stone_coffin", "stone_coffin").
-        addForwardCollision(-1);
-        ModelStoneCoffin.withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        MboDecor.stoneCoffin = new BlockDecorModel(Material.rock, "ModelStoneCoffin", "stone_coffin", "stone_coffin").
+        addForwardCollision(-1)
+                .withRotatingBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
 
-        ModelStatue = new BlockDecorModel(Material.rock, "ModelStatue", "statue", "statue");
-        ModelStatue.withRotatingBounds(0.17F, 0.0F, 0.32F, 0.83F, 1.0F, 0.68F);
-        ModelStatue.addVerticalCollisionUsingBaseBounds(1);
+        MboDecor.statue = new BlockDecorModel(Material.rock, "ModelStatue", "statue", "statue")
+                .withRotatingBounds(0.17F, 0.0F, 0.32F, 0.83F, 1.0F, 0.68F)
+                .addVerticalCollisionUsingBaseBounds(1);
 
         registerTortureModels();
     }
 
+    /** Torture chamber. */
     private static void registerTortureModels() {
-        ModelTortureCorpseTruck = new BlockDecorModel(Material.wood, "ModelTortureCorpseTruck", "instruments_of_torture/corpse_truck", "instruments_of_torture/corpse_truck");
-        ModelTortureCorpseTruck.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureCorpseTruck = new BlockDecorModel(Material.wood, "ModelTortureCorpseTruck", "instruments_of_torture/corpse_truck", "instruments_of_torture/corpse_truck")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.125000F, 0.000000F, -0.500000F, 0.000000F, 1.000000F, 0.250000F},
             {-0.125000F, 0.125000F, -0.625000F, 0.000000F, 0.875000F, -0.500000F},
             {-0.125000F, 0.125000F, 0.250000F, 0.000000F, 0.875000F, 0.375000F},
@@ -569,25 +489,25 @@ public class DecorBlockRegistry {
             {1.250000F, 0.125000F, 0.250000F, 1.375000F, 0.875000F, 0.375000F},
         });
 
-        ModelTortureBag = new BlockDecorModel(Material.cloth, "ModelTortureBag", "instruments_of_torture/bag", "instruments_of_torture/bag");
-        ModelTortureBag.withModelOffsetY(-0.1250F);
-        ModelTortureBag.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureBag = new BlockDecorModel(Material.cloth, "ModelTortureBag", "instruments_of_torture/bag", "instruments_of_torture/bag")
+                .withModelOffsetY(-0.1250F)
+                .withMultipartCollisionBoxes(new float[][] {
             {0.250000F, 0.000000F, 0.375000F, 0.625000F, 0.375000F, 0.750000F},
             {0.312500F, 0.375000F, 0.437500F, 0.562500F, 0.437500F, 0.687500F},
             {0.517453F, 0.384662F, 0.425486F, 0.709677F, 0.386662F, 0.587014F},
             {0.552004F, 0.376932F, 0.530250F, 0.737097F, 0.421509F, 0.594750F},
-        });
-        ModelTortureBag.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureBedOnChains = new BlockDecorModel(Material.wood, "ModelTortureBedOnChains", "instruments_of_torture/bed_on_chains", "instruments_of_torture/bed_on_chains");
-        ModelTortureBedOnChains.withModelOffsetY(0.2625F);
-        ModelTortureBedOnChains.withSleepingNoRespawn(0.3875F,1,.7F,.5625F);
-        ModelTortureBedOnChains.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureBedOnChains = new BlockDecorModel(Material.wood, "ModelTortureBedOnChains", "instruments_of_torture/bed_on_chains", "instruments_of_torture/bed_on_chains")
+                .withModelOffsetY(0.2625F)
+                .withSleepingNoRespawn(0.3875F,1,.7F,.5625F)
+                .withMultipartCollisionBoxes(new float[][] {
             {0.125F, 0.2625F, 0.0F, 1.875F, 0.3875F, 0.875F},
         });
 
-        ModelTortureBeheading = new BlockDecorModel(Material.wood, "ModelTortureBeheading", "instruments_of_torture/beheading", "instruments_of_torture/beheading");
-        ModelTortureBeheading.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureBeheading = new BlockDecorModel(Material.wood, "ModelTortureBeheading", "instruments_of_torture/beheading", "instruments_of_torture/beheading")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.786633F, 1.201307F, 0.768750F, 0.540284F, 1.817903F, 0.856250F},
             {0.000000F, 0.000000F, 0.500000F, 0.250000F, 0.750000F, 1.000000F},
             {0.076416F, 0.563051F, 0.811500F, 1.011116F, 1.430101F, 0.813500F},
@@ -603,17 +523,17 @@ public class DecorBlockRegistry {
             {0.750000F, 0.000000F, 0.500000F, 1.000000F, 0.750000F, 1.000000F},
         });
 
-        ModelTortureBench = new BlockDecorModel(Material.wood, "ModelTortureBench", "instruments_of_torture/bench", "instruments_of_torture/bench");
-        ModelTortureBench.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureBench = new BlockDecorModel(Material.wood, "ModelTortureBench", "instruments_of_torture/bench", "instruments_of_torture/bench")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.500000F, 0.375000F, 0.125000F, 1.500000F, 0.500000F, 0.875000F},
             {-0.375000F, 0.000000F, 0.250000F, -0.250000F, 0.375000F, 0.750000F},
             {-0.250000F, 0.125000F, 0.437500F, 1.250000F, 0.250000F, 0.562500F},
             {1.250000F, 0.000000F, 0.250000F, 1.375000F, 0.375000F, 0.750000F},
-        });
-        ModelTortureBench.withSeats(new float[]{0F,.5F,.5F},new float[]{1F,.5F,.5F});
+        })
+                .withSeats(new float[]{0F,.5F,.5F},new float[]{1F,.5F,.5F});
 
-        ModelTortureBundleOfKeys = new BlockDecorModel(Material.iron, "ModelTortureBundleOfKeys", "instruments_of_torture/bundle_of_keys", "instruments_of_torture/bundle_of_keys");
-        ModelTortureBundleOfKeys.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureBundleOfKeys = new BlockDecorModel(Material.iron, "ModelTortureBundleOfKeys", "instruments_of_torture/bundle_of_keys", "instruments_of_torture/bundle_of_keys")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.328125F, 0.000000F, -0.006250F, 0.703125F, 0.875000F, 0.056250F},
             {0.359375F, 0.437500F, 0.056250F, 0.671875F, 0.500000F, 0.118750F},
             {0.359375F, 0.500000F, 0.056250F, 0.421875F, 0.687500F, 0.118750F},
@@ -625,19 +545,19 @@ public class DecorBlockRegistry {
             {0.546875F, 0.343750F, -0.006250F, 0.609375F, 0.531250F, 0.181250F},
             {0.577125F, 0.092750F, 0.055250F, 0.579125F, 0.344750F, 0.182250F},
             {0.609375F, 0.500000F, 0.056250F, 0.671875F, 0.687500F, 0.118750F},
-        });
-        ModelTortureBundleOfKeys.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureBagsOnTheFeet = new BlockDecorModel(Material.cloth, "ModelTortureBagsOnTheFeet", "instruments_of_torture/bags_on_the_feet", "instruments_of_torture/bags_on_the_feet");
-        ModelTortureBagsOnTheFeet.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureBagsOnTheFeet = new BlockDecorModel(Material.cloth, "ModelTortureBagsOnTheFeet", "instruments_of_torture/bags_on_the_feet", "instruments_of_torture/bags_on_the_feet")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.312500F, 0.000000F, 0.312500F, 0.687500F, 0.375000F, 0.687500F},
             {0.375000F, 0.406250F, 0.375000F, 0.625000F, 0.531250F, 0.625000F},
             {0.437500F, 0.375000F, 0.437500F, 0.562500F, 0.437500F, 0.562500F},
-        });
-        ModelTortureBagsOnTheFeet.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureDeathHorse = new BlockDecorModel(Material.wood, "ModelTortureDeathHorse", "instruments_of_torture/death_horse", "instruments_of_torture/death_horse");
-        ModelTortureDeathHorse.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureDeathHorse = new BlockDecorModel(Material.wood, "ModelTortureDeathHorse", "instruments_of_torture/death_horse", "instruments_of_torture/death_horse")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.187500F, 0.000000F, 0.000000F, 0.312500F, 0.625000F, 0.187500F},
             {0.187500F, 0.000000F, 0.812500F, 0.312500F, 0.625000F, 1.000000F},
             {0.187500F, 0.625000F, 0.000000F, 0.812500F, 0.875000F, 0.187500F},
@@ -649,17 +569,17 @@ public class DecorBlockRegistry {
             {0.687500F, 0.000000F, 0.812500F, 0.812500F, 0.625000F, 1.000000F},
         });
 
-        ModelTortureEmbalmedCorpse = new BlockDecorModel(Material.cloth, "ModelTortureEmbalmedCorpse", "instruments_of_torture/embalmed_corpse", "instruments_of_torture/embalmed_corpse");
-        ModelTortureEmbalmedCorpse.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureEmbalmedCorpse = new BlockDecorModel(Material.cloth, "ModelTortureEmbalmedCorpse", "instruments_of_torture/embalmed_corpse", "instruments_of_torture/embalmed_corpse")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.126000F, 0.000000F, -1.001000F, 1.126000F, 0.001000F, 1.376000F},
             {0.037500F, 0.000000F, -0.337500F, 0.962500F, 0.275000F, 0.462500F},
             {0.225000F, 0.000000F, -0.837500F, 0.775000F, 0.400000F, -0.287500F},
             {0.225000F, 0.000000F, 0.412500F, 0.775000F, 0.275000F, 1.212500F},
-        });
-        ModelTortureEmbalmedCorpse.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureGrave = new BlockDecorModel(Material.rock, "ModelTortureGrave", "instruments_of_torture/grave", "instruments_of_torture/grave");
-        ModelTortureGrave.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureGrave = new BlockDecorModel(Material.rock, "ModelTortureGrave", "instruments_of_torture/grave", "instruments_of_torture/grave")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.251000F, 0.005250F, -0.251000F, 1.251000F, 0.007250F, 2.001000F},
             {0.000000F, 0.000000F, 0.000000F, 1.000000F, 0.006250F, 1.750000F},
             {0.542826F, 0.000000F, 0.155250F, 0.977658F, 0.378032F, 0.157250F},
@@ -668,9 +588,9 @@ public class DecorBlockRegistry {
             {1.073805F, 0.981550F, 0.112500F, 1.212047F, 1.153617F, 0.200000F},
         });
 
-        ModelTortureGuillotine = new BlockDecorModel(Material.iron, "ModelTortureGuillotine", "instruments_of_torture/guillotine", "instruments_of_torture/guillotine");
-        ModelTortureGuillotine.withModelOffsetY(1.0000F);
-        ModelTortureGuillotine.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureGuillotine = new BlockDecorModel(Material.iron, "ModelTortureGuillotine", "instruments_of_torture/guillotine", "instruments_of_torture/guillotine")
+                .withModelOffsetY(1.0000F)
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.375000F, 0.781250F, 0.312500F, -0.187500F, 0.968750F, 0.687500F},
             {-0.325000F, 0.643750F, 0.800000F, -0.237500F, 0.731250F, 1.012500F},
             {-0.312500F, 0.656250F, 0.750000F, -0.250000F, 0.843750F, 0.812500F},
@@ -698,8 +618,8 @@ public class DecorBlockRegistry {
             {1.186500F, 0.124000F, -0.001000F, 1.188500F, 0.876000F, 1.001000F},
         });
 
-        ModelTortureHandcuffs = new BlockDecorModel(Material.iron, "ModelTortureHandcuffs", "instruments_of_torture/handcuffs", "instruments_of_torture/handcuffs");
-        ModelTortureHandcuffs.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureHandcuffs = new BlockDecorModel(Material.iron, "ModelTortureHandcuffs", "instruments_of_torture/handcuffs", "instruments_of_torture/handcuffs")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.000000F, 0.750000F, 0.000000F, 1.000000F, 1.000000F, 0.062500F},
             {0.050000F, 0.118750F, 0.050000F, 0.325000F, 0.393750F, 0.200000F},
             {0.119795F, 0.380250F, 0.057295F, 0.255205F, 0.569750F, 0.192705F},
@@ -711,20 +631,20 @@ public class DecorBlockRegistry {
             {0.744795F, 0.624000F, 0.057295F, 0.880205F, 0.813500F, 0.192705F},
             {0.811500F, 0.499000F, 0.030250F, 0.813500F, 0.688500F, 0.219750F},
             {0.811500F, 0.749000F, 0.030250F, 0.813500F, 0.938500F, 0.219750F},
-        });
-        ModelTortureHandcuffs.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureHangedCorpse = new BlockDecorModel(Material.cloth, "ModelTortureHangedCorpse", "instruments_of_torture/hanged_corpse", "instruments_of_torture/hanged_corpse");
-        ModelTortureHangedCorpse.withModelOffsetY(1.0000F);
-        ModelTortureHangedCorpse.withRotatingBounds(0.0625F, 0.0000F, 0.2500F, 0.9375F, 1.0000F, 1.0000F);
-        ModelTortureHangedCorpse.setCollisionEnabled(false);
+        MboDecor.tortureHangedCorpse = new BlockDecorModel(Material.cloth, "ModelTortureHangedCorpse", "instruments_of_torture/hanged_corpse", "instruments_of_torture/hanged_corpse")
+                .withModelOffsetY(1.0000F)
+                .withRotatingBounds(0.0625F, 0.0000F, 0.2500F, 0.9375F, 1.0000F, 1.0000F)
+                .setCollisionEnabled(false);
 
-        ModelTortureHook = new BlockDecorModel(Material.iron, "ModelTortureHook", "instruments_of_torture/hook", "instruments_of_torture/hook");
-        ModelTortureHook.withRotatingBounds(0.4375F, 0.2500F, 0.3750F, 0.5625F, 1.0000F, 0.8750F);
-        ModelTortureHook.setCollisionEnabled(false);
+        MboDecor.tortureHook = new BlockDecorModel(Material.iron, "ModelTortureHook", "instruments_of_torture/hook", "instruments_of_torture/hook")
+                .withRotatingBounds(0.4375F, 0.2500F, 0.3750F, 0.5625F, 1.0000F, 0.8750F)
+                .setCollisionEnabled(false);
 
-        ModelTortureHourglass = new BlockDecorModel(Material.iron, "ModelTortureHourglass", "instruments_of_torture/hourglass", "instruments_of_torture/hourglass");
-        ModelTortureHourglass.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureHourglass = new BlockDecorModel(Material.iron, "ModelTortureHourglass", "instruments_of_torture/hourglass", "instruments_of_torture/hourglass")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.187500F, 0.000000F, 0.187500F, 0.812500F, 0.125000F, 0.812500F},
             {0.187500F, 0.125000F, 0.187500F, 0.312500F, 0.750000F, 0.312500F},
             {0.187500F, 0.125000F, 0.687500F, 0.312500F, 0.750000F, 0.812500F},
@@ -736,8 +656,8 @@ public class DecorBlockRegistry {
             {0.687500F, 0.125000F, 0.687500F, 0.812500F, 0.750000F, 0.812500F},
         });
 
-        ModelTortureIronBall = new BlockDecorModel(Material.iron, "ModelTortureIronBall", "instruments_of_torture/iron_ball", "instruments_of_torture/iron_ball");
-        ModelTortureIronBall.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureIronBall = new BlockDecorModel(Material.iron, "ModelTortureIronBall", "instruments_of_torture/iron_ball", "instruments_of_torture/iron_ball")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.437500F, 0.125000F, 0.312500F, 0.812500F, 0.250000F, 0.687500F},
             {0.749000F, 0.092750F, 0.499000F, 0.938500F, 0.282250F, 0.501000F},
             {0.874000F, 0.119795F, 0.432295F, 1.063500F, 0.255205F, 0.567705F},
@@ -746,10 +666,10 @@ public class DecorBlockRegistry {
             {1.242417F, 0.000000F, 0.102252F, 1.772748F, 0.375000F, 0.632583F},
         });
 
-        ModelTortureIronCage = new ru.givler.mbo.block.model.BlockDecorCage();
+        MboDecor.tortureIronCage = new ru.givler.mbo.block.model.BlockDecorCage();
 
-        ModelTortureIronCollar = new BlockDecorModel(Material.iron, "ModelTortureIronCollar", "instruments_of_torture/iron_collar", "instruments_of_torture/iron_collar");
-        ModelTortureIronCollar.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureIronCollar = new BlockDecorModel(Material.iron, "ModelTortureIronCollar", "instruments_of_torture/iron_collar", "instruments_of_torture/iron_collar")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.049010F, 0.067750F, 0.109815F, 0.933525F, 0.069750F, 1.092350F},
             {0.000000F, 0.750000F, 0.000000F, 1.000000F, 1.000000F, 0.062500F},
             {0.099285F, -0.006250F, 0.258110F, 0.785230F, 0.143750F, 0.944055F},
@@ -760,12 +680,12 @@ public class DecorBlockRegistry {
             {0.499000F, 0.255250F, 0.030250F, 0.501000F, 0.444750F, 0.219750F},
             {0.499000F, 0.505250F, 0.030250F, 0.501000F, 0.694750F, 0.219750F},
             {0.499000F, 0.755250F, 0.030250F, 0.501000F, 0.944750F, 0.219750F},
-        });
-        ModelTortureIronCollar.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureIronMaiden = new BlockDecorModel(Material.iron, "ModelTortureIronMaiden", "instruments_of_torture/iron_maiden", "instruments_of_torture/iron_maiden");
-        ModelTortureIronMaiden.withModelOffsetY(0.8750F);
-        ModelTortureIronMaiden.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureIronMaiden = new BlockDecorModel(Material.iron, "ModelTortureIronMaiden", "instruments_of_torture/iron_maiden", "instruments_of_torture/iron_maiden")
+                .withModelOffsetY(0.8750F)
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.812500F, 0.000000F, 0.000000F, 0.687500F, 0.187500F, 1.000000F},
             {-0.812500F, 0.187500F, 0.437500F, -0.687500F, 1.937500F, 0.562500F},
             {-0.751000F, 1.936500F, 0.499000F, 0.626000F, 2.876000F, 0.501000F},
@@ -813,8 +733,8 @@ public class DecorBlockRegistry {
             {0.562500F, 0.187500F, 0.437500F, 0.687500F, 1.937500F, 0.562500F},
         });
 
-        ModelTortureKeys = new BlockDecorModel(Material.iron, "ModelTortureKeys", "instruments_of_torture/keys", "instruments_of_torture/keys");
-        ModelTortureKeys.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureKeys = new BlockDecorModel(Material.iron, "ModelTortureKeys", "instruments_of_torture/keys", "instruments_of_torture/keys")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.002541F, 0.376536F, 0.092750F, 0.219060F, 0.658598F, 0.094750F},
             {0.000000F, 0.187500F, 0.000000F, 1.000000F, 0.500000F, 0.062500F},
             {0.000000F, 0.562500F, 0.000000F, 1.000000F, 0.875000F, 0.062500F},
@@ -825,12 +745,12 @@ public class DecorBlockRegistry {
             {0.422798F, 0.229442F, 0.062500F, 0.671972F, 0.478616F, 0.125000F},
             {0.684959F, 0.376536F, 0.092750F, 0.906560F, 0.658598F, 0.094750F},
             {0.735298F, 0.604442F, 0.062500F, 0.984472F, 0.853616F, 0.125000F},
-        });
-        ModelTortureKeys.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTorturePileOfRottingCorpses = new BlockDecorModel(Material.cloth, "ModelTorturePileOfRottingCorpses", "instruments_of_torture/pile_of_rotting_corpses", "instruments_of_torture/pile_of_rotting_corpses");
-        ModelTorturePileOfRottingCorpses.withModelOffsetY(0.1875F);
-        ModelTorturePileOfRottingCorpses.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.torturePileOfRottingCorpses = new BlockDecorModel(Material.cloth, "ModelTorturePileOfRottingCorpses", "instruments_of_torture/pile_of_rotting_corpses", "instruments_of_torture/pile_of_rotting_corpses")
+                .withModelOffsetY(0.1875F)
+                .withMultipartCollisionBoxes(new float[][] {
             {0.089787F, 0.109308F, 0.514342F, 0.504492F, 0.388714F, 0.654967F},
             {0.089787F, 0.109308F, 0.633092F, 0.504492F, 0.388714F, 0.773717F},
             {0.134309F, 0.186500F, 0.321809F, 0.490691F, 0.688500F, 0.678191F},
@@ -847,20 +767,20 @@ public class DecorBlockRegistry {
             {0.617188F, 0.117188F, 0.242188F, 0.757812F, 0.257812F, 0.632812F},
             {0.634309F, 0.374000F, 0.384309F, 0.990691F, 0.876000F, 0.740691F},
             {0.690625F, 0.128765F, 0.285015F, 0.971875F, 0.496235F, 0.652485F},
-        });
-        ModelTorturePileOfRottingCorpses.setCollisionEnabled(false);
-        ModelTorturePileOfRottingCorpses.withAnimatedTexture(6, 50);
+        })
+                .setCollisionEnabled(false)
+                .withAnimatedTexture(6, 50);
 
-        ModelTorturePlaceOfSleep = new BlockDecorModel(Material.wood, "ModelTorturePlaceOfSleep", "instruments_of_torture/place_of_sleep", "instruments_of_torture/place_of_sleep");
-        ModelTorturePlaceOfSleep.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.torturePlaceOfSleep = new BlockDecorModel(Material.wood, "ModelTorturePlaceOfSleep", "instruments_of_torture/place_of_sleep", "instruments_of_torture/place_of_sleep")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.001000F, 0.000000F, 0.499000F, 1.001000F, 0.001000F, 2.001000F},
             {0.125000F, 0.000000F, 0.125000F, 0.875000F, 0.125000F, 0.500000F},
-        });
-        ModelTorturePlaceOfSleep.withSleepingNoRespawn(.125F,2,.5F,.3125F);
+        })
+                .withSleepingNoRespawn(.125F,2,.5F,.3125F);
 
-        ModelTorturePrisonWagon = new BlockDecorModel(Material.wood, "ModelTorturePrisonWagon", "instruments_of_torture/prison_wagon", "instruments_of_torture/prison_wagon");
-        ModelTorturePrisonWagon.withModelOffsetY(0.8750F);
-        ModelTorturePrisonWagon.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.torturePrisonWagon = new BlockDecorModel(Material.wood, "ModelTorturePrisonWagon", "instruments_of_torture/prison_wagon", "instruments_of_torture/prison_wagon")
+                .withModelOffsetY(0.8750F)
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.375000F, 0.000000F, -0.375000F, -0.250000F, 1.000000F, 0.375000F},
             {-0.375000F, 0.000000F, 1.125000F, -0.250000F, 1.000000F, 1.875000F},
             {-0.375000F, 0.125000F, -0.500000F, -0.250000F, 0.875000F, -0.375000F},
@@ -931,34 +851,34 @@ public class DecorBlockRegistry {
             {1.250000F, 0.125000F, 1.875000F, 1.375000F, 0.875000F, 2.000000F},
         });
 
-        ModelTortureRope = new BlockConnectedRope("ModelTortureRope", "instruments_of_torture/rope");
+        MboDecor.tortureRope = new BlockConnectedRope("ModelTortureRope", "instruments_of_torture/rope");
 
-        ModelTortureRope1 = new BlockConnectedRope("ModelTortureRope1", "instruments_of_torture/rope_1");
+        MboDecor.tortureRope1 = new BlockConnectedRope("ModelTortureRope1", "instruments_of_torture/rope_1");
 
-        ModelTortureRope2 = new BlockConnectedRope("ModelTortureRope2", "instruments_of_torture/rope_2");
+        MboDecor.tortureRope2 = new BlockConnectedRope("ModelTortureRope2", "instruments_of_torture/rope_2");
 
-        ModelTortureRope3 = new BlockConnectedRope("ModelTortureRope3", "instruments_of_torture/rope_3");
+        MboDecor.tortureRope3 = new BlockConnectedRope("ModelTortureRope3", "instruments_of_torture/rope_3");
 
-        ModelTortureRope4 = new BlockConnectedRope("ModelTortureRope4", "instruments_of_torture/rope_4");
+        MboDecor.tortureRope4 = new BlockConnectedRope("ModelTortureRope4", "instruments_of_torture/rope_4");
 
-        ModelTortureRope5 = new BlockConnectedRope("ModelTortureRope5", "instruments_of_torture/rope_5");
+        MboDecor.tortureRope5 = new BlockConnectedRope("ModelTortureRope5", "instruments_of_torture/rope_5");
 
-        ModelTortureRopeAroundTheNeck = new BlockDecorModel(Material.cloth, "ModelTortureRopeAroundTheNeck", "instruments_of_torture/rope_around_the_neck", "instruments_of_torture/rope_around_the_neck");
-        ModelTortureRopeAroundTheNeck.withRotatingBounds(0.2500F, 0.2500F, 0.3750F, 0.7500F, 1.0000F, 0.6250F);
-        ModelTortureRopeAroundTheNeck.setCollisionEnabled(true);
+        MboDecor.tortureRopeAroundTheNeck = new BlockDecorModel(Material.cloth, "ModelTortureRopeAroundTheNeck", "instruments_of_torture/rope_around_the_neck", "instruments_of_torture/rope_around_the_neck")
+                .withRotatingBounds(0.2500F, 0.2500F, 0.3750F, 0.7500F, 1.0000F, 0.6250F)
+                .setCollisionEnabled(true);
 
-        ModelTortureRopeCore = new BlockDecorModel(Material.cloth, "ModelTortureRopeCore", "instruments_of_torture/rope_core", "instruments_of_torture/rope_core");
-        ModelTortureRopeCore.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureRopeCore = new BlockDecorModel(Material.cloth, "ModelTortureRopeCore", "instruments_of_torture/rope_core", "instruments_of_torture/rope_core")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.12500000F, 0.00000000F, 0.25000000F, 0.87500000F, 0.50000000F, 0.37500000F},
             {0.62500000F, 0.18750000F, 0.18750000F, 0.75000000F, 0.56250000F, 0.31250000F},
             {0.12500000F, 0.00000000F, 0.81250000F, 0.87500000F, 0.50000000F, 0.93750000F},
             {0.75000000F, 0.00000000F, 0.37500000F, 0.87500000F, 0.50000000F, 0.81250000F},
             {0.12500000F, 0.00000000F, 0.37500000F, 0.25000000F, 0.50000000F, 0.81250000F},
-        });
-        ModelTortureRopeCore.setCollisionEnabled(true);
+        })
+                .setCollisionEnabled(true);
 
-        ModelTortureSharpenedInThePads = new BlockDecorModel(Material.wood, "ModelTortureSharpenedInThePads", "instruments_of_torture/sharpened_in_the_pads", "instruments_of_torture/sharpened_in_the_pads");
-        ModelTortureSharpenedInThePads.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureSharpenedInThePads = new BlockDecorModel(Material.wood, "ModelTortureSharpenedInThePads", "instruments_of_torture/sharpened_in_the_pads", "instruments_of_torture/sharpened_in_the_pads")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.062500F, 1.375000F, 0.389343F, 0.062500F, 1.625000F, 0.514343F},
             {0.000000F, 1.121064F, 0.235734F, 0.062500F, 1.366044F, 0.480715F},
             {0.030250F, 1.292985F, 0.306181F, 0.032250F, 1.540578F, 0.553774F},
@@ -972,8 +892,8 @@ public class DecorBlockRegistry {
             {1.062500F, 0.000000F, -0.048157F, 1.312500F, 0.250000F, 0.951843F},
         });
 
-        ModelTortureStoneGrave = new BlockDecorModel(Material.rock, "ModelTortureStoneGrave", "instruments_of_torture/stone_grave", "instruments_of_torture/stone_grave");
-        ModelTortureStoneGrave.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureStoneGrave = new BlockDecorModel(Material.rock, "ModelTortureStoneGrave", "instruments_of_torture/stone_grave", "instruments_of_torture/stone_grave")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.250000F, 0.000000F, -0.250000F, 1.250000F, 0.187500F, 0.000000F},
             {-0.250000F, 0.000000F, 0.000000F, 0.000000F, 0.187500F, 1.750000F},
             {-0.250000F, 0.000000F, 1.750000F, 1.250000F, 0.187500F, 2.000000F},
@@ -981,8 +901,8 @@ public class DecorBlockRegistry {
             {1.000000F, 0.000000F, 0.000000F, 1.250000F, 0.187500F, 1.750000F},
         });
 
-        ModelTortureStretchingTable = new BlockDecorModel(Material.wood, "ModelTortureStretchingTable", "instruments_of_torture/stretching_table", "instruments_of_torture/stretching_table");
-        ModelTortureStretchingTable.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureStretchingTable = new BlockDecorModel(Material.wood, "ModelTortureStretchingTable", "instruments_of_torture/stretching_table", "instruments_of_torture/stretching_table")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.200000F, 0.498407F, -0.907843F, -0.112500F, 0.754733F, -0.651517F},
             {-0.200000F, 0.498407F, -0.598483F, -0.112500F, 0.754733F, -0.342157F},
             {-0.200000F, 0.807767F, -0.907843F, -0.112500F, 1.064093F, -0.651517F},
@@ -1008,9 +928,9 @@ public class DecorBlockRegistry {
             {1.125000F, 0.648667F, -0.757583F, 1.187500F, 0.913833F, -0.492417F},
         });
 
-        ModelTortureSuspendedCorpse = new BlockDecorModel(Material.cloth, "ModelTortureSuspendedCorpse", "instruments_of_torture/suspended_corpse", "instruments_of_torture/suspended_corpse");
-        ModelTortureSuspendedCorpse.withModelOffsetY(0.1875F);
-        ModelTortureSuspendedCorpse.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureSuspendedCorpse = new BlockDecorModel(Material.cloth, "ModelTortureSuspendedCorpse", "instruments_of_torture/suspended_corpse", "instruments_of_torture/suspended_corpse")
+                .withModelOffsetY(0.1875F)
+                .withMultipartCollisionBoxes(new float[][] {
             {0.25000000F, 1.33984375F, 0.20507812F, 0.75000000F, 1.99609375F, 0.85742188F},
             {0.25000000F, 0.75000000F, 0.43945312F, 0.75000000F, 1.50000000F, 0.68945312F},
             {0.49218750F, 1.35546875F, 0.43945312F, 1.01171875F, 2.00000000F, 0.68945312F},
@@ -1019,11 +939,11 @@ public class DecorBlockRegistry {
             {0.24218750F, 0.00000000F, 0.43945312F, 0.49218750F, 0.75000000F, 0.68945312F},
             {0.12500000F, 1.87500000F, 0.37695312F, 0.87500000F, 2.00000000F, 0.75195312F},
             {-0.01171875F, 1.35546875F, 0.43945312F, 0.50781250F, 2.00000000F, 0.68945312F},
-        });
-        ModelTortureSuspendedCorpse.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureToolsForOversupply = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply", "instruments_of_torture/tools_for_oversupply", "instruments_of_torture/tools_for_oversupply");
-        ModelTortureToolsForOversupply.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureToolsForOversupply = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply", "instruments_of_torture/tools_for_oversupply", "instruments_of_torture/tools_for_oversupply")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.001000F, 0.000000F, 0.061500F, 1.001000F, 0.001000F, 0.938500F},
             {0.193330F, 0.036500F, 0.138097F, 0.464841F, 0.038500F, 0.443433F},
             {0.224357F, 0.006250F, 0.211157F, 0.521277F, 0.068750F, 0.812499F},
@@ -1031,11 +951,11 @@ public class DecorBlockRegistry {
             {0.526474F, 0.036500F, 0.206544F, 0.869738F, 0.038500F, 0.685107F},
             {0.527780F, 0.006250F, 0.554305F, 0.609440F, 0.068750F, 0.635965F},
             {0.643265F, 0.006250F, 0.602141F, 0.724925F, 0.068750F, 0.683801F},
-        });
-        ModelTortureToolsForOversupply.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureToolsForOversupply1 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply1", "instruments_of_torture/tools_for_oversupply_1", "instruments_of_torture/tools_for_oversupply_1");
-        ModelTortureToolsForOversupply1.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureToolsForOversupply1 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply1", "instruments_of_torture/tools_for_oversupply_1", "instruments_of_torture/tools_for_oversupply_1")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.001000F, 0.000000F, 0.061500F, 1.001000F, 0.001000F, 0.938500F},
             {0.125000F, 0.006250F, 0.187500F, 0.187500F, 0.068750F, 0.437500F},
             {0.125000F, 0.006250F, 0.562500F, 0.187500F, 0.068750F, 0.812500F},
@@ -1047,11 +967,11 @@ public class DecorBlockRegistry {
             {0.250000F, 0.006250F, 0.562500F, 0.312500F, 0.068750F, 0.812500F},
             {0.311500F, 0.036500F, 0.186500F, 0.876000F, 0.038500F, 0.438500F},
             {0.311500F, 0.036500F, 0.561500F, 0.876000F, 0.038500F, 0.813500F},
-        });
-        ModelTortureToolsForOversupply1.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureToolsForOversupply2 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply2", "instruments_of_torture/tools_for_oversupply_2", "instruments_of_torture/tools_for_oversupply_2");
-        ModelTortureToolsForOversupply2.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureToolsForOversupply2 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply2", "instruments_of_torture/tools_for_oversupply_2", "instruments_of_torture/tools_for_oversupply_2")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.001000F, 0.000000F, 0.061500F, 1.001000F, 0.001000F, 0.938500F},
             {0.155250F, 0.049000F, 0.186500F, 0.469750F, 0.051000F, 0.438500F},
             {0.187500F, 0.018750F, 0.500000F, 0.250000F, 0.081250F, 0.812500F},
@@ -1062,21 +982,21 @@ public class DecorBlockRegistry {
             {0.610649F, 0.012500F, 0.331101F, 0.807794F, 0.075000F, 0.460597F},
             {0.625000F, 0.012500F, 0.437500F, 0.687500F, 0.075000F, 0.812500F},
             {0.663582F, 0.012500F, 0.418340F, 0.864831F, 0.075000F, 0.788712F},
-        });
-        ModelTortureToolsForOversupply2.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureToolsForOversupply3 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply3", "instruments_of_torture/tools_for_oversupply_3", "instruments_of_torture/tools_for_oversupply_3");
-        ModelTortureToolsForOversupply3.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureToolsForOversupply3 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply3", "instruments_of_torture/tools_for_oversupply_3", "instruments_of_torture/tools_for_oversupply_3")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.001000F, 0.000000F, 0.061500F, 1.001000F, 0.001000F, 0.938500F},
             {0.160227F, 0.006250F, 0.189848F, 0.727744F, 0.131250F, 0.520593F},
             {0.194051F, 0.037500F, 0.299530F, 0.467053F, 0.100000F, 0.843130F},
             {0.279815F, 0.006250F, 0.478561F, 0.847333F, 0.131250F, 0.809305F},
             {0.540506F, 0.037500F, 0.156024F, 0.813508F, 0.100000F, 0.699623F},
-        });
-        ModelTortureToolsForOversupply3.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureToolsForOversupply4 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply4", "instruments_of_torture/tools_for_oversupply_4", "instruments_of_torture/tools_for_oversupply_4");
-        ModelTortureToolsForOversupply4.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureToolsForOversupply4 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply4", "instruments_of_torture/tools_for_oversupply_4", "instruments_of_torture/tools_for_oversupply_4")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.001000F, 0.000000F, 0.061500F, 1.001000F, 0.001000F, 0.938500F},
             {0.177855F, 0.006250F, 0.240747F, 0.432742F, 0.068750F, 0.394160F},
             {0.177855F, 0.006250F, 0.355840F, 0.432742F, 0.068750F, 0.509253F},
@@ -1089,11 +1009,11 @@ public class DecorBlockRegistry {
             {0.521733F, -0.025000F, 0.539941F, 0.685054F, 0.100000F, 0.703261F},
             {0.562500F, 0.006250F, 0.312500F, 0.625000F, 0.131250F, 0.437500F},
             {0.625259F, -0.056250F, 0.439316F, 0.870240F, 0.131250F, 0.684297F},
-        });
-        ModelTortureToolsForOversupply4.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureToolsForOversupply5 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply5", "instruments_of_torture/tools_for_oversupply_5", "instruments_of_torture/tools_for_oversupply_5");
-        ModelTortureToolsForOversupply5.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureToolsForOversupply5 = new BlockDecorModel(Material.iron, "ModelTortureToolsForOversupply5", "instruments_of_torture/tools_for_oversupply_5", "instruments_of_torture/tools_for_oversupply_5")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.001000F, 0.000000F, 0.061500F, 1.001000F, 0.001000F, 0.938500F},
             {0.205757F, 0.006250F, 0.285022F, 0.335253F, 0.068750F, 0.482167F},
             {0.277511F, 0.006250F, 0.410414F, 0.474656F, 0.068750F, 0.539909F},
@@ -1103,11 +1023,11 @@ public class DecorBlockRegistry {
             {0.487226F, -0.042192F, 0.162215F, 0.684371F, 0.145308F, 0.291710F},
             {0.568886F, 0.020308F, 0.243875F, 0.841888F, 0.082808F, 0.787475F},
             {0.672142F, 0.007808F, 0.516255F, 0.858220F, 0.095308F, 0.803807F},
-        });
-        ModelTortureToolsForOversupply5.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureTortureTable = new BlockDecorModel(Material.wood, "ModelTortureTortureTable", "instruments_of_torture/torture_table", "instruments_of_torture/torture_table");
-        ModelTortureTortureTable.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureTortureTable = new BlockDecorModel(Material.wood, "ModelTortureTortureTable", "instruments_of_torture/torture_table", "instruments_of_torture/torture_table")
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.625000F, 0.375000F, 0.062500F, 0.125000F, 0.562500F, 0.562500F},
             {-0.500000F, 0.562500F, 0.187500F, 0.250000F, 0.812500F, 0.437500F},
             {-0.387500F, 0.550000F, 0.112500F, -0.175000F, 0.825000F, 0.512500F},
@@ -1126,8 +1046,8 @@ public class DecorBlockRegistry {
             {1.187500F, 0.000000F, 0.187500F, 1.375000F, 0.375000F, 0.437500F},
         });
 
-        ModelTortureTortureTable1 = new BlockDecorModel(Material.wood, "ModelTortureTortureTable1", "instruments_of_torture/torture_table_1", "instruments_of_torture/torture_table_1");
-        ModelTortureTortureTable1.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureTortureTable1 = new BlockDecorModel(Material.wood, "ModelTortureTortureTable1", "instruments_of_torture/torture_table_1", "instruments_of_torture/torture_table_1")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.000000F, 0.000000F, -0.875000F, 0.250000F, 0.375000F, -0.625000F},
             {0.000000F, 0.000000F, 0.875000F, 0.250000F, 0.375000F, 1.125000F},
             {0.000000F, 0.375000F, -1.000000F, 1.000000F, 0.562500F, 1.250000F},
@@ -1143,8 +1063,8 @@ public class DecorBlockRegistry {
             {0.875000F, 0.125000F, -0.625000F, 0.937500F, 0.250000F, 0.875000F},
         });
 
-        ModelTortureTortureWithCoals = new BlockDecorModel(Material.iron, "ModelTortureTortureWithCoals", "instruments_of_torture/torture_with_coals", "instruments_of_torture/torture_with_coals");
-        ModelTortureTortureWithCoals.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureTortureWithCoals = new BlockDecorModel(Material.iron, "ModelTortureTortureWithCoals", "instruments_of_torture/torture_with_coals", "instruments_of_torture/torture_with_coals")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.125000F, 0.000000F, 0.125000F, 0.875000F, 0.250000F, 0.875000F},
             {0.125000F, 0.500000F, 0.125000F, 0.875000F, 0.875000F, 0.875000F},
             {0.125000F, 0.875000F, 0.125000F, 0.250000F, 1.000000F, 0.875000F},
@@ -1162,9 +1082,9 @@ public class DecorBlockRegistry {
             {1.019095F, 0.004562F, 0.375000F, 1.268179F, 0.490420F, 0.437500F},
         });
 
-        ModelTortureWheeledCorpse = new BlockDecorModel(Material.cloth, "ModelTortureWheeledCorpse", "instruments_of_torture/wheeled_corpse", "instruments_of_torture/wheeled_corpse");
-        ModelTortureWheeledCorpse.withModelOffsetY(0.3750F);
-        ModelTortureWheeledCorpse.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureWheeledCorpse = new BlockDecorModel(Material.cloth, "ModelTortureWheeledCorpse", "instruments_of_torture/wheeled_corpse", "instruments_of_torture/wheeled_corpse")
+                .withModelOffsetY(0.3750F)
+                .withMultipartCollisionBoxes(new float[][] {
             {-0.187500F, 0.375000F, -0.062500F, 1.312500F, 0.500000F, 1.187500F},
             {-0.062500F, 0.375000F, -0.187500F, 1.187500F, 0.500000F, -0.062500F},
             {-0.062500F, 0.375000F, 1.187500F, 1.187500F, 0.500000F, 1.312500F},
@@ -1175,12 +1095,12 @@ public class DecorBlockRegistry {
             {0.911612F, 0.044243F, -0.593316F, 1.161612F, 0.751350F, 0.113790F},
             {1.088388F, 0.001350F, 0.644120F, 1.441942F, 0.751350F, 0.997674F},
             {1.265165F, 0.063850F, 0.394120F, 1.515165F, 0.813850F, 0.644120F},
-        });
-        ModelTortureWheeledCorpse.setCollisionEnabled(false);
+        })
+                .setCollisionEnabled(false);
 
-        ModelTortureWheeling = new BlockDecorModel(Material.wood, "ModelTortureWheeling", "instruments_of_torture/wheeling", "instruments_of_torture/wheeling");
-        ModelTortureWheeling.withModelOffsetY(1.0000F);
-        ModelTortureWheeling.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureWheeling = new BlockDecorModel(Material.wood, "ModelTortureWheeling", "instruments_of_torture/wheeling", "instruments_of_torture/wheeling")
+                .withModelOffsetY(1.0000F)
+                .withMultipartCollisionBoxes(new float[][] {
             {0.000000F, 0.000000F, 0.875000F, 0.500000F, 0.250000F, 1.125000F},
             {0.124000F, 0.061500F, 0.999000F, 0.626000F, 0.626000F, 1.001000F},
             {0.437500F, 1.250000F, 0.937500F, 1.500000F, 1.375000F, 1.062500F},
@@ -1222,8 +1142,8 @@ public class DecorBlockRegistry {
             {1.537500F, 0.975000F, 0.943750F, 1.962500F, 1.087500F, 1.056250F},
         });
 
-        ModelTortureWitchSChair = new BlockDecorModel(Material.wood, "ModelTortureWitchSChair", "instruments_of_torture/witch_s_chair", "instruments_of_torture/witch_s_chair");
-        ModelTortureWitchSChair.withMultipartCollisionBoxes(new float[][] {
+        MboDecor.tortureWitchSChair = new BlockDecorModel(Material.wood, "ModelTortureWitchSChair", "instruments_of_torture/witch_s_chair", "instruments_of_torture/witch_s_chair")
+                .withMultipartCollisionBoxes(new float[][] {
             {0.000000F, 0.000000F, 0.000000F, 1.000000F, 0.125000F, 1.000000F},
             {0.000000F, 0.812500F, 0.187500F, 0.250000F, 1.062500F, 0.312500F},
             {0.055626F, 0.314814F, 0.000000F, 0.209039F, 0.569701F, 0.062500F},
@@ -1257,13 +1177,16 @@ public class DecorBlockRegistry {
 
     }
 
-    @Mod.EventHandler
-    public static void init(FMLInitializationEvent event){
-        cpw.mods.fml.common.registry.GameRegistry.registerBlock(ModelMirror, ru.givler.mbo.item.ItemBlockMirror.class, "ModelMirror");
+    /**
+     * Registers decor blocks in the game registry. Runs at the end of MBO pre-init, after every
+     * registry that creates decor models, so other mods see them in their own pre-init.
+     */
+    public static void registerModels(){
+        cpw.mods.fml.common.registry.GameRegistry.registerBlock(MboDecor.mirror, ru.givler.mbo.item.ItemBlockMirror.class, "ModelMirror");
         cpw.mods.fml.common.registry.GameRegistry.registerBlock(new ru.givler.mbo.block.BlockDoll(), ru.givler.mbo.item.ItemBlockDoll.class, "doll");
         cpw.mods.fml.common.registry.GameRegistry.registerTileEntity(ru.givler.mbo.tileentity.TileDoll.class, "mbo_doll");
         cpw.mods.fml.common.registry.GameRegistry.registerTileEntity(ru.givler.mbo.tileentity.TileMirror.class, "mbo_mirror");
-        cpw.mods.fml.common.registry.GameRegistry.registerBlock(ModelSilverMirror, ru.givler.mbo.item.ItemBlockMirror.class, "ModelSilverMirror");
+        cpw.mods.fml.common.registry.GameRegistry.registerBlock(MboDecor.silverMirror, ru.givler.mbo.item.ItemBlockMirror.class, "ModelSilverMirror");
         cpw.mods.fml.common.registry.GameRegistry.registerTileEntity(ru.givler.mbo.tileentity.TileSilverMirror.class, "mbo_silver_mirror");
         for (BlockDecorModel model : BlockDecorModel.getAllModels()) {
             model.register();

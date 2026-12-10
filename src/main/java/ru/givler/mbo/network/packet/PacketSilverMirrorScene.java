@@ -67,7 +67,7 @@ public final class PacketSilverMirrorScene implements IMessage {
         AxisAlignedBB box = AxisAlignedBB.getBoundingBox(exitX-13,exitY-8,exitZ-13,exitX+14,exitY+10,exitZ+14);
         for (Object value : world.getEntitiesWithinAABB(EntityLivingBase.class,box)) {
             EntityLivingBase entity = (EntityLivingBase)value;
-            if (!ru.givler.mbo.mirror.MirrorActors.isVisibleKind(entity) || entity.isDead || entity.isInvisible()) continue;
+            if (!ru.givler.mbo.mirror.MirrorActors.reflectsInScene(entity) || entity.isDead || entity.isInvisible()) continue;
             int type = entity instanceof EntityPlayer ? 0 : EntityList.getEntityID(entity);
             if (type <= 0 && !(entity instanceof EntityPlayer)) continue;
             actors.add(new Actor(type,entity));

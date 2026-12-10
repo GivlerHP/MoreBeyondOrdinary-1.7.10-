@@ -1,5 +1,7 @@
 package ru.givler.mbo.item.amulets;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
@@ -43,7 +45,7 @@ public class ItemVeilAmulet extends ItemAmuletBase {
                         int bz = pz + z;
                         Block block = world.getBlock(bx, by, bz);
                         if (block.isAir(world, bx, by, bz)) {
-                            world.setBlock(bx, by, bz, BlockRegistry.BlockGlass);
+                            world.setBlock(bx, by, bz, MboBlocks.glass);
                             scheduleGlassRemoval(world, bx, by, bz, delayTicks);
                         }
                     }
@@ -53,7 +55,7 @@ public class ItemVeilAmulet extends ItemAmuletBase {
     }
 
     private void scheduleGlassRemoval(final World world, final int x, final int y, final int z, int delay) {
-        world.scheduleBlockUpdate(x, y, z, BlockRegistry.BlockGlass, delay);
+        world.scheduleBlockUpdate(x, y, z, MboBlocks.glass, delay);
     }
 
     @Override

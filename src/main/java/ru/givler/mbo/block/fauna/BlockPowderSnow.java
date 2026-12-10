@@ -1,5 +1,7 @@
 package ru.givler.mbo.block.fauna;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.material.Material;
@@ -42,7 +44,7 @@ public final class BlockPowderSnow extends BlockBase {
 
   /** Actual body contact, including the edges of the entity rather than just its centre. */
   public static boolean contains(Entity entity) {
-    if (BlockRegistry.powderSnow == null) return false;
+    if (MboBlocks.powderSnow == null) return false;
     AxisAlignedBB box = entity.boundingBox;
     int minX = MathHelper.floor_double(box.minX + .000001D);
     int minY = MathHelper.floor_double(box.minY + .000001D);
@@ -54,7 +56,7 @@ public final class BlockPowderSnow extends BlockBase {
       for (int y = minY; y <= maxY; y++)
         for (int z = minZ; z <= maxZ; z++)
           if (entity.worldObj.blockExists(x, y, z)
-              && entity.worldObj.getBlock(x, y, z) == BlockRegistry.powderSnow) return true;
+              && entity.worldObj.getBlock(x, y, z) == MboBlocks.powderSnow) return true;
     return false;
   }
 

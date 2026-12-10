@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.magic;
 
+import ru.givler.mbo.api.content.MboPotions;
+
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
@@ -10,7 +12,6 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 import ru.givler.mbo.potion.SyncedPotionEffects;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public final class EntityIceSpike extends Entity implements IEntityAdditionalSpawnData {
   private int ownerId = -1, lifetime = 40;
@@ -53,7 +54,7 @@ public final class EntityIceSpike extends Entity implements IEntityAdditionalSpa
                   ? DamageSource.causeIndirectMagicDamage(this, (EntityLivingBase) owner)
                   : DamageSource.magic,
               5 * power))
-            SyncedPotionEffects.apply(t, new PotionEffect(PotionRegistry.Frost.id, 100, 0));
+            SyncedPotionEffects.apply(t, new PotionEffect(MboPotions.frost.id, 100, 0));
         }
     }
     super.onUpdate();

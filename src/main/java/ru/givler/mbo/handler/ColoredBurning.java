@@ -1,4 +1,4 @@
-package ru.givler.mbo.fire;
+package ru.givler.mbo.handler;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.network.NetworkRegistry;

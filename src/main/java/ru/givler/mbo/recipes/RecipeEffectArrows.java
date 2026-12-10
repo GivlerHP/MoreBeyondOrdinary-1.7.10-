@@ -1,5 +1,7 @@
 package ru.givler.mbo.recipes;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import java.util.List;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.InventoryCrafting;
@@ -30,7 +32,7 @@ public final class RecipeEffectArrows implements IRecipe {
     }
     List<PotionEffect> effects = ((ItemPotion) potion.getItem()).getEffects(potion);
     if (effects == null || effects.isEmpty()) return null;
-    return ItemEffectArrow.custom(ItemRegistry.effectArrow, effects);
+    return ItemEffectArrow.custom(MboItems.effectArrow, effects);
   }
 
   @Override
@@ -40,6 +42,6 @@ public final class RecipeEffectArrows implements IRecipe {
 
   @Override
   public ItemStack getRecipeOutput() {
-    return new ItemStack(ItemRegistry.effectArrow, 8, 19);
+    return new ItemStack(MboItems.effectArrow, 8, 19);
   }
 }

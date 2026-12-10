@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.IEntityLivingData;
@@ -163,7 +165,7 @@ public final class EntityMBOGlowSquid extends EntitySquid {
     if (!baby())
       entityDropItem(
           new ItemStack(
-              ItemRegistry.prismarineCrystal, 1 + rand.nextInt(3) + rand.nextInt(looting + 1)),
+              MboItems.prismarineCrystal, 1 + rand.nextInt(3) + rand.nextInt(looting + 1)),
           0);
   }
 

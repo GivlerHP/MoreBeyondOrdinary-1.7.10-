@@ -8,7 +8,6 @@ import net.minecraft.potion.PotionEffect;
 import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.item.ItemAmuletBase;
 import ru.givler.mbo.registry.CreativeTabRegistry;
-import ru.givler.mbo.registry.PotionRegistry;
 
 public class ItemVoidAmulet extends ItemAmuletBase {
 

@@ -1,5 +1,7 @@
 package ru.givler.mbo.lockable;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import cpw.mods.fml.common.Loader;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -15,12 +17,12 @@ public final class LockableAccess {
 
     public static boolean isAdminKey(EntityPlayer player) {
         ItemStack held = player == null ? null : player.getCurrentEquippedItem();
-        return BuilderAccess.canEdit(player) && held != null && held.getItem() == ItemRegistry.AdminKey;
+        return BuilderAccess.canEdit(player) && held != null && held.getItem() == MboItems.adminKey;
     }
 
     public static boolean hasLockpick(EntityPlayer player) {
         ItemStack held = player == null ? null : player.getCurrentEquippedItem();
-        return held != null && held.getItem() == ItemRegistry.Lockpick;
+        return held != null && held.getItem() == MboItems.lockpick;
     }
 
     public static ILockableTile get(World world, int x, int y, int z) {

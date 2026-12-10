@@ -1,5 +1,7 @@
 package ru.givler.mbo.entity.fauna;
 
+import ru.givler.mbo.api.content.MboItems;
+
 import java.util.List;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityAgeable;
@@ -53,7 +55,7 @@ public final class EntityMBOAxolotl extends EntityAnimal implements IBucketableC
     tasks.addTask(0, new StillWhenDead());
     tasks.addTask(1, new EntityAIPanic(this, 2D));
     tasks.addTask(2, new EntityAIMate(this, 1D));
-    tasks.addTask(3, new EntityAITempt(this, 1D, ItemRegistry.fishBuckets[2], false));
+    tasks.addTask(3, new EntityAITempt(this, 1D, MboItems.fishBuckets[2], false));
     tasks.addTask(4, new EntityAIFollowParent(this, 1.1D));
     tasks.addTask(
         5,
@@ -119,7 +121,7 @@ public final class EntityMBOAxolotl extends EntityAnimal implements IBucketableC
 
   @Override
   public boolean isBreedingItem(ItemStack stack) {
-    return stack != null && stack.getItem() == ItemRegistry.fishBuckets[2];
+    return stack != null && stack.getItem() == MboItems.fishBuckets[2];
   }
 
   @Override
@@ -138,7 +140,7 @@ public final class EntityMBOAxolotl extends EntityAnimal implements IBucketableC
     ItemStack held = player.getCurrentEquippedItem();
     if (held != null && held.getItem() == Items.water_bucket && isEntityAlive()) {
       if (!worldObj.isRemote) {
-        ItemStack bucket = new ItemStack(ItemRegistry.axolotlBucket);
+        ItemStack bucket = new ItemStack(MboItems.axolotlBucket);
         bucket.setTagCompound(bucketData());
         if (hasCustomNameTag()) bucket.setStackDisplayName(getCustomNameTag());
         if (player.capabilities.isCreativeMode) {

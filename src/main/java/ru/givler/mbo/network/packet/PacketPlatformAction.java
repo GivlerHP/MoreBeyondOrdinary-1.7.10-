@@ -1,5 +1,7 @@
 package ru.givler.mbo.network.packet;
 
+import ru.givler.mbo.api.content.MboBlocks;
+
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
@@ -113,7 +115,7 @@ public class PacketPlatformAction implements IMessage {
       else if (m.action == GO_B) p.start(true, player);
       else if (m.action == GET_STATION) {
         net.minecraft.item.ItemStack stack =
-            new net.minecraft.item.ItemStack(ru.givler.mbo.registry.BlockRegistry.PlatformStation);
+            new net.minecraft.item.ItemStack(MboBlocks.platformStation);
         stack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
         net.minecraft.nbt.NBTTagCompound tag = stack.getTagCompound();
         tag.setString("PlatformId", p.getPlatformId().toString());
