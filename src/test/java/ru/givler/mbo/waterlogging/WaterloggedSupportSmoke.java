@@ -81,6 +81,20 @@ public final class WaterloggedSupportSmoke {
     set(world,World.class,"provider",new WorldProviderSurface());
     set(world,World.class,"playerEntities",new ArrayList<Object>());
     set(world,World.class,"perWorldStorage",new MapStorage(null));
+    Block device=(Block)unsafe.allocateInstance(Class.forName("thaumcraft.common.blocks.BlockMetalDevice"));
+    String crucible=TestWorld.key(3,100,3);
+    world.cells.put(crucible,new TestTrapdoor());
+    WaterloggedWorldData legacy=WaterloggedWorldData.get(world);
+    require(legacy.set(world,3,100,3,true),"Cannot seed old water layer");
+    world.cells.put(crucible,device);
+    require(WaterloggingEventHandler.leaveToCrucible(world,3,100,3),"Bucket must reach Thaumcraft");
+    require(!legacy.contains(3,100,3),"Legacy source survived crucible click");
+    require(!WaterloggedBlockSupport.canWaterlog(world,3,100,3)
+        && !legacy.set(world,3,100,3,true),"Crucible accepted a second water layer");
+    world.metadata.put(crucible,1);
+    require(!WaterloggingEventHandler.leaveToCrucible(world,3,100,3),"Alembic classified as crucible");
+    world.metadata.remove(crucible);
+    world.cells.remove(crucible);
     String[] supported={
       "net.minecraft.block.BlockHopper", "net.minecraft.block.BlockAnvil",
       "net.minecraft.block.BlockCactus", "net.minecraft.block.BlockEndPortal",

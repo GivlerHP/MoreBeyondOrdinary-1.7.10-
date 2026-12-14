@@ -38,6 +38,7 @@ public final class WaterloggingEventHandler {
     ItemStack held = event.entityPlayer.getCurrentEquippedItem();
     if (held == null || (held.getItem() != Items.water_bucket && held.getItem() != Items.bucket))
       return;
+    if (leaveToCrucible(event.world, event.x, event.y, event.z)) return;
     if (!WaterloggedBlockSupport.canWaterlog(event.world, event.x, event.y, event.z)) return;
 
     event.setCanceled(true);
@@ -63,10 +64,23 @@ public final class WaterloggingEventHandler {
     }
   }
 
+  static boolean leaveToCrucible(World world, int x, int y, int z) {
+    if (!WaterloggedBlockSupport.isCrucible(world.getBlock(x,y,z), world.getBlockMetadata(x,y,z)))
+      return false;
+    // Remove only the legacy MBO layer. Never drain the actual Thaumcraft tank.
+    if (!world.isRemote) {
+      WaterloggedWorldData data = WaterloggedWorldData.get(world);
+      if (data.contains(x,y,z)) data.set(world,x,y,z,false);
+    }
+    return true;
+  }
+
   @SubscribeEvent
   public void fillBucket(FillBucketEvent event) {
     if (event.current == null || event.target == null) return;
     int x = event.target.blockX, y = event.target.blockY, z = event.target.blockZ;
+    // Return before the solid ray trace and neighbouring-face fallback.
+    if (leaveToCrucible(event.world,x,y,z)) return;
     if (event.current.getItem() == Items.bucket) {
       // Vanilla empty buckets trace liquids first, which can hide the pane
       // behind its own water. Trace the solid shape separately for draining.

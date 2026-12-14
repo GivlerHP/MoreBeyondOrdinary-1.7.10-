@@ -8,6 +8,8 @@ import org.objectweb.asm.tree.*;
 public final class WaterloggedPaneChunkTransformer implements IClassTransformer, Opcodes {
   private static final String HOOK = "ru/givler/mbo/client/render/WaterloggedPaneChunkHooks";
 
+  private static final String EXTRA_WEATHER = "com/garden/weather/client/render/ForgeGlassHooks";
+
   @Override public byte[] transform(String name, String transformedName, byte[] bytes) {
     if (bytes == null || !"net.minecraft.client.renderer.WorldRenderer".equals(transformedName)) return bytes;
     ClassNode node = new ClassNode();
@@ -38,10 +40,10 @@ public final class WaterloggedPaneChunkTransformer implements IClassTransformer,
         if (!(insn instanceof MethodInsnNode)) continue;
         MethodInsnNode call = (MethodInsnNode) insn;
         String mapped = mapped(call);
-        if ((mapped.equals("renderBlockByRenderType") || mapped.equals("func_147805_b"))
+        if (extraWeather(call, "render") || (mapped.equals("renderBlockByRenderType") || mapped.equals("func_147805_b"))
             && FMLDeobfuscatingRemapper.INSTANCE.mapMethodDesc(call.desc).equals("(Lnet/minecraft/block/Block;III)Z"))
           if (anchor == null) anchor = call;
-        if (mapped.equals("canRenderInPass") && call.desc.equals("(I)Z")) {
+        if (extraWeather(call, "canRender") || mapped.equals("canRenderInPass") && call.desc.equals("(I)Z")) {
           AbstractInsnNode load = previousCode(call);
           if (load instanceof VarInsnNode && load.getOpcode() == ILOAD) pass = ((VarInsnNode) load).var;
         }
@@ -70,7 +72,32 @@ public final class WaterloggedPaneChunkTransformer implements IClassTransformer,
             method.instructions.insert(call, filter); ++patched;
           }
           String mapped = mapped(call);
-          if (mapped.equals("getRenderBlockPass") || mapped.equals("func_149701_w")) {
+          // ExtraWeather can replace the Forge calls before this transformer runs.
+          // Keep its results and add the waterlogging contribution.
+          if (extraWeather(call, "renderPass") || extraWeather(call, "canRender") || extraWeather(call, "render")) {
+            boolean renderPass = extraWeather(call, "renderPass");
+            boolean canRender = extraWeather(call, "canRender");
+            InsnList filter = new InsnList();
+            if (renderPass || canRender) filter.add(new VarInsnNode(ALOAD, locals[1]));
+            if (canRender) filter.add(new VarInsnNode(ILOAD, pass));
+            filter.add(context(locals));
+            if (!renderPass && !canRender) filter.add(new VarInsnNode(ILOAD, pass));
+            String contextDesc = "Lnet/minecraft/client/renderer/RenderBlocks;III";
+            if (renderPass) {
+              filter.add(new MethodInsnNode(INVOKESTATIC, HOOK, "filterRenderPass",
+                  "(ILnet/minecraft/block/Block;" + contextDesc + ")I", false));
+            } else if (canRender) {
+              filter.add(new MethodInsnNode(INVOKESTATIC, HOOK, "filterCanRender",
+                  "(ZLnet/minecraft/block/Block;I" + contextDesc + ")Z", false));
+            } else {
+              // The main render call's block is also needed by the water hook.
+              filter.insert(new VarInsnNode(ALOAD, locals[1]));
+              filter.add(new MethodInsnNode(INVOKESTATIC, HOOK, "renderWater",
+                  "(ZLnet/minecraft/block/Block;" + contextDesc + "I)Z", false));
+            }
+            method.instructions.insert(call, filter);
+            ++patched;
+          } else if (mapped.equals("getRenderBlockPass") || mapped.equals("func_149701_w")) {
             method.instructions.insertBefore(call, context(locals));
             method.instructions.set(call, new MethodInsnNode(INVOKESTATIC, HOOK, "renderPass",
                 "(Lnet/minecraft/block/Block;Lnet/minecraft/client/renderer/RenderBlocks;III)I", false));
@@ -95,6 +122,10 @@ public final class WaterloggedPaneChunkTransformer implements IClassTransformer,
     node.accept(writer);
     System.out.println("[MBO ASM] Added pane water to sorted chunk geometry");
     return writer.toByteArray();
+  }
+
+  private static boolean extraWeather(MethodInsnNode call, String method) {
+    return call.getOpcode() == INVOKESTATIC && EXTRA_WEATHER.equals(call.owner) && method.equals(call.name);
   }
 
   private static String mapped(MethodInsnNode call) {

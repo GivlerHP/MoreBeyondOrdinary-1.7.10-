@@ -18,8 +18,7 @@ public final class WaterloggedPaneChunkHooks {
   }
 
   public static boolean filterAngelicaPass(boolean original,Block block,int pass,IBlockAccess view,int x,int y,int z) {
-    return original || pass==1 && (hasAngelicaWater(block,view,x,y,z)
-        || !(block instanceof BlockPane) && GlassRain.needsPass(block));
+    return original || pass==1 && hasAngelicaWater(block,view,x,y,z);
   }
 
   public static boolean filterAngelicaRenderPass(boolean original,Block block,int pass,RenderBlocks renderer,int x,int y,int z) {
@@ -30,7 +29,7 @@ public final class WaterloggedPaneChunkHooks {
     // Water geometry consults collision/flow information in World. Keep it on the client thread.
     boolean wet=view instanceof WaterloggingRenderHooks.ClientView
         && ((WaterloggingRenderHooks.ClientView)view).mbo$hasWaterlogging();
-    return GlassRain.supports(block) || block instanceof BlockPane || wet && (block.getMaterial()==Material.water
+    return block instanceof BlockPane || wet && (block.getMaterial()==Material.water
         || ru.givler.mbo.waterlogging.WaterloggedBlockSupport.supportsWaterlogging(block));
   }
 
@@ -53,27 +52,30 @@ public final class WaterloggedPaneChunkHooks {
         drawn=true;
       }
     }
-    if (block instanceof BlockPane) {
-      // Keep the native pane submission intact; draw its weather after translucent terrain.
-      GlassRain.trackAngelicaPane(block, x, y, z);
-      return drawn;
-    }
-    return GlassRain.render(renderer, block, x, y, z, pass) || drawn;
+    return drawn;
   }
 
   public static int renderPass(Block block, RenderBlocks renderer, int x, int y, int z) {
-    return hasWater(renderer, block, x, y, z) || GlassRain.needsPass(block) ? 1 : block.getRenderBlockPass();
+    return filterRenderPass(block.getRenderBlockPass(), block, renderer, x, y, z);
+  }
+
+  public static int filterRenderPass(int original, Block block, RenderBlocks renderer, int x, int y, int z) {
+    return hasWater(renderer, block, x, y, z) ? 1 : original;
   }
 
   public static boolean canRender(Block block, int pass, RenderBlocks renderer, int x, int y, int z) {
-    return block.canRenderInPass(pass) || pass == 1 && (hasWater(renderer, block, x, y, z) || GlassRain.needsPass(block));
+    return block.canRenderInPass(pass) || pass == 1 && hasWater(renderer, block, x, y, z);
   }
   public static boolean filterCanRender(boolean original, Block block, int pass, RenderBlocks renderer, int x, int y, int z) {
-    return original || pass == 1 && (hasWater(renderer, block, x, y, z) || GlassRain.needsPass(block));
+    return original || pass == 1 && hasWater(renderer, block, x, y, z);
   }
 
   public static boolean render(RenderBlocks renderer, Block block, int x, int y, int z, int pass) {
     boolean drawn = block.canRenderInPass(pass) && renderer.renderBlockByRenderType(block, x, y, z);
+    return renderWater(drawn, block, renderer, x, y, z, pass);
+  }
+
+  public static boolean renderWater(boolean drawn, Block block, RenderBlocks renderer, int x, int y, int z, int pass) {
     if (pass == 1 && hasWater(renderer, block, x, y, z)) {
       World world = renderer.blockAccess instanceof World
           ? (World) renderer.blockAccess : Minecraft.getMinecraft().theWorld;
@@ -82,6 +84,6 @@ public final class WaterloggedPaneChunkHooks {
         drawn = true;
       }
     }
-    return GlassRain.render(renderer, block, x, y, z, pass) || drawn;
+    return drawn;
   }
 }

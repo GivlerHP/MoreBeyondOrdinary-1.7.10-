@@ -33,6 +33,7 @@ import ru.givler.mbo.block.model.BlockModelCollision;
 public final class WaterloggedBlockSupport {
   private WaterloggedBlockSupport() {}
   private static final int MF2 = 1, CARPENTER = 2, NPC_DECOR = 4, MODEL = 8, NPC = 16;
+  private static final int THAUM_METAL_DEVICE = 32;
   private static final java.util.Map<Class<?>,Integer> OPTIONAL_TYPES =
       new java.util.concurrent.ConcurrentHashMap<Class<?>,Integer>();
 
@@ -47,6 +48,7 @@ public final class WaterloggedBlockSupport {
     int flags=0;
     for(Class<?> parent=type;parent!=null;parent=parent.getSuperclass()) {
       String name=parent.getName();
+      if(name.equals("thaumcraft.common.blocks.BlockMetalDevice")) flags|=THAUM_METAL_DEVICE;
       if(name.startsWith("minefantasy.mf2.block.")) flags|=MF2;
       if(name.equals("minefantasy.mf2.block.decor.BlockGeoModel")
           || name.equals("minefantasy.mf2.block.decor.BlockModelCollision")) flags|=MODEL;
@@ -97,9 +99,15 @@ public final class WaterloggedBlockSupport {
         && (optionalType(block) & (CARPENTER|MF2|NPC))==0 && isPartial(block);
   }
 
+  // Only metadata 0 is a crucible. Check the block even before its tank tile is synced.
+  static boolean isCrucible(Block block, int meta) {
+    return meta == 0 && (optionalType(block) & THAUM_METAL_DEVICE) != 0;
+  }
+
   public static boolean canWaterlog(World world, int x, int y, int z) {
     if (world == null || y < -64 || y > 255 || !world.blockExists(x, y, z)) return false;
     Block block = world.getBlock(x, y, z);
+    if (block instanceof BlockContainer && isCrucible(block, world.getBlockMetadata(x,y,z))) return false;
     if (ru.givler.mbo.block.BlockQuarterColumn.isCube(block)) {
       return ru.givler.mbo.block.BlockQuarterColumn.cubeMask(world, x, y, z) != 255;
     }
