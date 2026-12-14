@@ -64,6 +64,7 @@ public class MBOCorePlugin implements IFMLLoadingPlugin {
       "ru.givler.mbo.core.WeaponSettingsTransformer",
       "ru.givler.mbo.core.ArmorSkinTransformer",
       "ru.givler.mbo.core.DollPoseTransformer",
+      "ru.givler.mbo.core.ItemSearchTransformer",
       "ru.givler.mbo.integration.nei.core.NeiTooltipFrameTransformer",
       "ru.givler.mbo.integration.nei.core.NeiRecipeTextColorTransformer",
       "ru.givler.mbo.core.PotionDurationFontTransformer",
