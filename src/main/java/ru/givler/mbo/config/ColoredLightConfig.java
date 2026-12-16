@@ -189,6 +189,13 @@ public final class ColoredLightConfig {
     registeredBoth(blocks,items,"customnpcs:npcBloodBlock","#C92F3B");
     registeredBoth(blocks,items,"customnpcs:npcCarpentyBench","#FFD6A0");
     registeredBoth(blocks,items,"customnpcs:npcScripted","#FFFFFF");
+    if (net.minecraft.block.Block.blockRegistry.containsKey("minefantasy2:tempering_crucible")) {
+      add(blocks,"minefantasy2:tempering_crucible:0","#FF4918");
+      add(blocks,"minefantasy2:tempering_crucible:1","#55DFFF");
+      add(blocks,"minefantasy2:tempering_crucible:2","#83E137");
+      add(blocks,"minefantasy2:tempering_crucible:3","#B49AC9");
+      add(blocks,"minefantasy2:tempering_crucible:4","#FFD34B");
+    }
     registeredBoth(blocks,items,"minefantasy2:oreInferno","#FF9B45");
     registeredBoth(blocks,items,"minefantasy2:oreTear","#B9DFFF");
     registeredBoth(blocks,items,"minefantasy2:firepit","#FFD6A0");

@@ -33,7 +33,7 @@ import ru.givler.mbo.block.model.BlockModelCollision;
 public final class WaterloggedBlockSupport {
   private WaterloggedBlockSupport() {}
   private static final int MF2 = 1, CARPENTER = 2, NPC_DECOR = 4, MODEL = 8, NPC = 16;
-  private static final int THAUM_METAL_DEVICE = 32;
+  private static final int THAUM_METAL_DEVICE = 32, THAUM_STONE_DEVICE = 64, NATIVE_CONTAINER = 128;
   private static final java.util.Map<Class<?>,Integer> OPTIONAL_TYPES =
       new java.util.concurrent.ConcurrentHashMap<Class<?>,Integer>();
 
@@ -49,6 +49,15 @@ public final class WaterloggedBlockSupport {
     for(Class<?> parent=type;parent!=null;parent=parent.getSuperclass()) {
       String name=parent.getName();
       if(name.equals("thaumcraft.common.blocks.BlockMetalDevice")) flags|=THAUM_METAL_DEVICE;
+      if(name.equals("thaumcraft.common.blocks.BlockStoneDevice")) flags|=THAUM_STONE_DEVICE;
+      if(name.equals("growthcraft.cellar.common.block.BlockFermentBarrel")
+          || name.equals("growthcraft.cellar.common.block.BlockBrewKettle")
+          || name.equals("minefantasy.mf2.block.decor.BlockTrough")
+          || name.equals("minefantasy.mf2.block.decor.BlockDistillationCube")
+          || name.equals("minefantasy.mf2.block.crafting.BlockFirepit")
+          || name.equals("minefantasy.mf2.block.crafting.BlockSoupPot")
+          || name.equals("minefantasy.mf2.integration.growthcraft.BlockLargeBarrel")
+          || name.equals("minefantasy.mf2.integration.growthcraft.BlockPlacedBucket")) flags|=NATIVE_CONTAINER;
       if(name.startsWith("minefantasy.mf2.block.")) flags|=MF2;
       if(name.equals("minefantasy.mf2.block.decor.BlockGeoModel")
           || name.equals("minefantasy.mf2.block.decor.BlockModelCollision")) flags|=MODEL;
@@ -99,15 +108,19 @@ public final class WaterloggedBlockSupport {
         && (optionalType(block) & (CARPENTER|MF2|NPC))==0 && isPartial(block);
   }
 
-  // Only metadata 0 is a crucible. Check the block even before its tank tile is synced.
-  static boolean isCrucible(Block block, int meta) {
-    return meta == 0 && (optionalType(block) & THAUM_METAL_DEVICE) != 0;
+  // Block identity works even before the client has received the tile entity.
+  static boolean handlesBucket(Block block, int meta) {
+    int type = optionalType(block);
+    return (type & NATIVE_CONTAINER) != 0
+        || (meta == 0 && (type & THAUM_METAL_DEVICE) != 0) // crucible
+        || (meta == 1 && (type & THAUM_STONE_DEVICE) != 0); // item pedestal
   }
 
   public static boolean canWaterlog(World world, int x, int y, int z) {
     if (world == null || y < -64 || y > 255 || !world.blockExists(x, y, z)) return false;
     Block block = world.getBlock(x, y, z);
-    if (block instanceof BlockContainer && isCrucible(block, world.getBlockMetadata(x,y,z))) return false;
+    if ((optionalType(block) & (THAUM_METAL_DEVICE | THAUM_STONE_DEVICE)) != 0
+        && handlesBucket(block, world.getBlockMetadata(x,y,z))) return false;
     if (ru.givler.mbo.block.BlockQuarterColumn.isCube(block)) {
       return ru.givler.mbo.block.BlockQuarterColumn.cubeMask(world, x, y, z) != 255;
     }
@@ -128,6 +141,8 @@ public final class WaterloggedBlockSupport {
   /** Shared block eligibility for server flow, bucket use and client rendering. */
   public static boolean supportsWaterlogging(Block block) {
     if(block==null || block.getMaterial()==Material.lava) return false;
+    int type = optionalType(block);
+    if ((type & NATIVE_CONTAINER) != 0) return false;
     if (block instanceof BlockStairs || block instanceof BlockVerticalSlab || block instanceof BlockGroundCover || block instanceof BlockWallCladding) return true;
     if (block instanceof BlockChest || block instanceof BlockCampfire
         || block instanceof ru.givler.mbo.block.BlockShelf) return true;
@@ -135,7 +150,6 @@ public final class WaterloggedBlockSupport {
     if(block instanceof BlockAnvil || block instanceof BlockCactus || isPartialTile(block)
         || block instanceof BlockPistonBase || block instanceof BlockPistonExtension
         || block instanceof BlockPistonMoving || block instanceof BlockEndPortalFrame) return true;
-    int type=optionalType(block);
     if((type & (CARPENTER|NPC_DECOR|MODEL))!=0 || ((type & MF2)!=0 && isPartial(block))) return true;
     return block instanceof BlockDecorModel
         || block instanceof BlockModelCollision

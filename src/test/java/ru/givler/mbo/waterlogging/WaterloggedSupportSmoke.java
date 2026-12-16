@@ -87,13 +87,23 @@ public final class WaterloggedSupportSmoke {
     WaterloggedWorldData legacy=WaterloggedWorldData.get(world);
     require(legacy.set(world,3,100,3,true),"Cannot seed old water layer");
     world.cells.put(crucible,device);
-    require(WaterloggingEventHandler.leaveToCrucible(world,3,100,3),"Bucket must reach Thaumcraft");
+    require(WaterloggingEventHandler.leaveToBlock(world,3,100,3),"Bucket must reach Thaumcraft");
     require(!legacy.contains(3,100,3),"Legacy source survived crucible click");
     require(!WaterloggedBlockSupport.canWaterlog(world,3,100,3)
         && !legacy.set(world,3,100,3,true),"Crucible accepted a second water layer");
     world.metadata.put(crucible,1);
-    require(!WaterloggingEventHandler.leaveToCrucible(world,3,100,3),"Alembic classified as crucible");
+    require(!WaterloggingEventHandler.leaveToBlock(world,3,100,3),"Alembic classified as crucible");
+    world.cells.put(crucible,(Block)unsafe.allocateInstance(Class.forName("thaumcraft.common.blocks.BlockStoneDevice")));
+    require(WaterloggingEventHandler.leaveToBlock(world,3,100,3)
+        && !legacy.set(world,3,100,3,true),"Pedestal must accept the bucket as an item");
     world.metadata.remove(crucible);
+    require(!WaterloggingEventHandler.leaveToBlock(world,3,100,3),"Other stone device classified as pedestal");
+    for (String name : new String[]{"minefantasy.mf2.block.decor.BlockTrough", "minefantasy.mf2.block.crafting.BlockFirepit"}) {
+      world.cells.put(crucible,(Block)unsafe.allocateInstance(Class.forName(name)));
+      require(WaterloggingEventHandler.leaveToBlock(world,3,100,3)
+          && !WaterloggedBlockSupport.canWaterlog(world,3,100,3)
+          && !legacy.set(world,3,100,3,true),"Bucket intercepted for "+name);
+    }
     world.cells.remove(crucible);
     String[] supported={
       "net.minecraft.block.BlockHopper", "net.minecraft.block.BlockAnvil",

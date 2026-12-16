@@ -38,7 +38,15 @@ public final class WaterloggingEventHandler {
     ItemStack held = event.entityPlayer.getCurrentEquippedItem();
     if (held == null || (held.getItem() != Items.water_bucket && held.getItem() != Items.bucket))
       return;
-    if (leaveToCrucible(event.world, event.x, event.y, event.z)) return;
+    // These blocks still admit water from the environment and other faces.
+    Block target = event.world.getBlock(event.x, event.y, event.z);
+    if (!event.entityPlayer.isSneaking()) {
+      if (target instanceof ru.givler.mbo.block.BlockShelf
+          && event.face == (event.world.getBlockMetadata(event.x,event.y,event.z) & 7)) return;
+      if (target instanceof ru.givler.mbo.block.BlockCampfire && held.getItem() == Items.water_bucket
+          && (event.world.getBlockMetadata(event.x,event.y,event.z) & 1) != 0) return;
+    }
+    if (leaveToBlock(event.world, event.x, event.y, event.z)) return;
     if (!WaterloggedBlockSupport.canWaterlog(event.world, event.x, event.y, event.z)) return;
 
     event.setCanceled(true);
@@ -64,10 +72,10 @@ public final class WaterloggingEventHandler {
     }
   }
 
-  static boolean leaveToCrucible(World world, int x, int y, int z) {
-    if (!WaterloggedBlockSupport.isCrucible(world.getBlock(x,y,z), world.getBlockMetadata(x,y,z)))
+  static boolean leaveToBlock(World world, int x, int y, int z) {
+    if (!WaterloggedBlockSupport.handlesBucket(world.getBlock(x,y,z), world.getBlockMetadata(x,y,z)))
       return false;
-    // Remove only the legacy MBO layer. Never drain the actual Thaumcraft tank.
+    // Remove only the legacy MBO layer. Never drain the native own tank.
     if (!world.isRemote) {
       WaterloggedWorldData data = WaterloggedWorldData.get(world);
       if (data.contains(x,y,z)) data.set(world,x,y,z,false);
@@ -80,7 +88,7 @@ public final class WaterloggingEventHandler {
     if (event.current == null || event.target == null) return;
     int x = event.target.blockX, y = event.target.blockY, z = event.target.blockZ;
     // Return before the solid ray trace and neighbouring-face fallback.
-    if (leaveToCrucible(event.world,x,y,z)) return;
+    if (leaveToBlock(event.world,x,y,z)) return;
     if (event.current.getItem() == Items.bucket) {
       // Vanilla empty buckets trace liquids first, which can hide the pane
       // behind its own water. Trace the solid shape separately for draining.
