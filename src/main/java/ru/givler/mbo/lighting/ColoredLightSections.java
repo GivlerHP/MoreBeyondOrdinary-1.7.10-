@@ -34,7 +34,19 @@ public final class ColoredLightSections {
     for (int i = 0; i < 4096; i++) {
       s.opacity[i] = (byte) Math.max(1, Math.min(15, opacity[i] & 255));
       s.setEmission(i, emission[i] & 0xFFFFFF);
-      if (s.emission(i) != 0 || border(i)) enqueue(s, i);
+      if (s.emission(i) != 0) enqueue(s, i);
+    }
+    // New light will propagate normally. Only existing light across a shared
+    // face needs seeding when the section on this side has just appeared.
+    for (int d = 0; d < 6; d++) {
+      int face = (d & 1) == 0 ? 0 : 15;
+      int base = face << (8 - (d / 2) * 4);
+      Section source = neighbor(s, base, d);
+      if (source == null || source.light == null) continue;
+      for (int k = 0; k < 256; k++) {
+        int i = base | (d < 2 ? k : d < 4 ? ((k & 240) << 4) | (k & 15) : k << 4);
+        if (source.light(adjacent(i, d)) != 0) enqueue(s, i);
+      }
     }
     return true;
   }
@@ -105,8 +117,13 @@ public final class ColoredLightSections {
 
   /** Both increases and decreases converge: every non-source edge loses at least 17. */
   public boolean process(int budget) {
+    return process(budget, Long.MAX_VALUE);
+  }
+
+  public boolean process(int budget, long deadline) {
     int initialBudget=budget;
     while (budget-- > 0 && !work.isEmpty()) {
+      if (((initialBudget - budget) & 255) == 0 && System.nanoTime() >= deadline) break;
       Section s = work.removeFirst(); s.scheduled = false;
       if (!s.live || s.count == 0) continue;
       int i = s.queue[s.head]&0xffff; s.head = (s.head + 1) & 4095; s.count--; s.queued[i>>6] &= ~(1L<<(i&63));

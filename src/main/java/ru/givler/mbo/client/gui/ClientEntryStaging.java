@@ -24,6 +24,15 @@ import ru.givler.mbo.core.EntrySeasonSync;
 
 public final class ClientEntryStaging {
     private static volatile Screen current;
+    private static WorldClient awaitingFrame;
+
+    public static void tickLocalWorld(WorldClient world) {
+        if (!ru.givler.mbo.core.LocalEntryPause.paused(Minecraft.getMinecraft().getIntegratedServer())) world.tick();
+    }
+
+    public static void updateLocalEntities(WorldClient world) {
+        if (!ru.givler.mbo.core.LocalEntryPause.paused(Minecraft.getMinecraft().getIntegratedServer())) world.updateEntities();
+    }
 
     static boolean active() {
         return current != null;
@@ -55,12 +64,23 @@ public final class ClientEntryStaging {
             float yaw = location.getFloat(), pitch = location.getFloat();
             if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)
                     || !Float.isFinite(yaw) || !Float.isFinite(pitch)) return;
+            if (current != null) current.endLodEntry();
             current = new Screen(handler, mc.theWorld, x, y, z, yaw, pitch);
+            if (Boolean.getBoolean("mbo.entryTrace")) EntryRebuildTrace.begin(current.cx, current.cz);
             EntryChunkReuse.begin(handler, mc.theWorld);
             SingleplayerLoading.stopLoadingSounds(mc);
             ReflectionHelper.setPrivateValue(NetHandlerPlayClient.class, handler, true,
                     "doneLoadingTerrain", "field_147309_h");
             current.positionCamera(mc);
+            // DH interpolates from lastTickPos, which may still be the login origin.
+            mc.thePlayer.lastTickPosX = mc.thePlayer.prevPosX = mc.thePlayer.posX;
+            mc.thePlayer.lastTickPosY = mc.thePlayer.prevPosY = mc.thePlayer.posY;
+            mc.thePlayer.lastTickPosZ = mc.thePlayer.prevPosZ = mc.thePlayer.posZ;
+            EntryTiles.end();
+            if (mc.isIntegratedServerRunning()) {
+                EntryTiles.begin();
+                current.beginLodEntry(mc.gameSettings.renderDistanceChunks);
+            }
             mc.displayGuiScreen(current);
             org.apache.logging.log4j.LogManager.getLogger("MBO").info("Client is preparing the entry scene");
         } else if (bytes.length == 9 && bytes[0] == EntrySeasonSync.MESSAGE && current != null
@@ -75,10 +95,21 @@ public final class ClientEntryStaging {
                 EntryChunkReuse.transferred();
             } else if (bytes[0] == 5 || bytes[0] == 2) {
                 Screen finished = current;
+                long finishStart = System.nanoTime();
+                finished.endLodEntry();
+                EntryTiles.end();
+                EntryRebuildTrace.end();
                 current = null;
+                SingleplayerLoading.finish(true);
+                if (ru.givler.mbo.core.LocalEntryPause.paused(mc.getIntegratedServer())) awaitingFrame = mc.theWorld;
                 EntryChunkReuse.entered();
                 if (mc.currentScreen == finished) mc.displayGuiScreen(null);
                 mc.gameSettings.sendSettingsToServer();
+                org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                        "Entry final sync: ack to completion={} ms, close and settings={} ms",
+                        finished.ackTime == 0 ? -1 : (finishStart - finished.ackTime) / 1_000_000L,
+                        (System.nanoTime() - finishStart) / 1_000_000L);
+                ru.givler.mbo.core.EntryPacketTimer.joined();
             }
         }
     }
@@ -89,8 +120,32 @@ public final class ClientEntryStaging {
         EntryChunkReuse.tick();
         if (current == null) return;
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld != current.world || mc.thePlayer == null) current = null;
-        else current.positionCamera(mc);
+        if (mc.theWorld != current.world || mc.thePlayer == null) { current.endLodEntry(); EntryTiles.end(); EntryRebuildTrace.end(); current = null; SingleplayerLoading.finish(false); }
+        else {
+            current.positionCamera(mc);
+            if (current.lastCheck != 0 && (current.smoothFrames >= 2 || System.nanoTime() - current.opened > 5_000_000_000L)
+                    && !current.acknowledged && mc.isIntegratedServerRunning())
+                current.prepareItems();
+            if (current.preparedItems && !current.acknowledged && mc.isIntegratedServerRunning())
+                current.prepareSpawn();
+        }
+    }
+
+    @SubscribeEvent
+    public void frame(TickEvent.RenderTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) {
+            EntryTiles.frameStart();
+            if (current != null && !current.acknowledged && !current.skyReady)
+                current.skyReady = SingleplayerLoading.finishSkyFrame();
+            ru.givler.mbo.core.EntryPacketTimer.poll();
+        } else if (awaitingFrame != null) {
+            Minecraft mc = Minecraft.getMinecraft();
+            if (mc.theWorld == awaitingFrame && current == null) {
+                if (SingleplayerLoading.readyOverlayActive(System.nanoTime())) return;
+                ru.givler.mbo.core.LocalEntryPause.displayed(mc.getIntegratedServer());
+            }
+            awaitingFrame = null;
+        }
     }
 
     @SubscribeEvent
@@ -107,11 +162,142 @@ public final class ClientEntryStaging {
         private final int cx, cz;
         private int radius, total;
         private int loaded;
-        private long received, lastCheck;
-        private boolean acknowledged;
+        private final long opened = System.nanoTime();
+        private long received, lastCheck, firstStable, firstLodCheck;
+        private boolean acknowledged, skyReady;
+        private long ackTime;
         private int previousVisible = -1;
         private long stableSince;
+        private int recentStable, meshWaits, visibilityWaits;
+        private boolean preparedItems;
+
+        // NEI's bootNEI is guarded by mainNEIConfigLoaded. Leave loadWorld and
+        // per-save config selection to NEI's ordinary login handler.
+        private void prepareItems() {
+            if (preparedItems) return;
+            preparedItems = true;
+            if (!cpw.mods.fml.common.Loader.isModLoaded("NotEnoughItems")) return;
+            long start = System.nanoTime();
+            try {
+                Class.forName("codechicken.nei.NEIClientConfig").getMethod("bootNEI").invoke(null);
+                org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                        "Entry NEI bootstrap: {} ms", (System.nanoTime() - start) / 1_000_000L);
+            } catch (ReflectiveOperationException | LinkageError unavailable) {
+                org.apache.logging.log4j.LogManager.getLogger("MBO").warn("NEI preload unavailable", unavailable);
+            }
+        }
+        // Resolve one constructor per tick while terrain builds. Never construct a dummy entity.
+        private static final String[] SPAWN_TYPES = {
+                "noppes.npcs.entity.EntityCustomNpc",
+                "net.minecraft.entity.passive.EntityHorse",
+                "noppes.npcs.entity.EntityNPCInterface",
+                "noppes.npcs.entity.data.ModelData"
+        };
+        private int nextSpawn;
+        private void prepareSpawn() {
+            if (nextSpawn == SPAWN_TYPES.length) {
+                nextSpawn++;
+                try {
+                    AnimationWarmup.prepare();
+                } catch (RuntimeException | LinkageError unavailable) {
+                    org.apache.logging.log4j.LogManager.getLogger("MBO").debug("Animation warmup unavailable", unavailable);
+                }
+                return;
+            }
+            if (nextSpawn > SPAWN_TYPES.length) return;
+            String name = SPAWN_TYPES[nextSpawn++];
+            try {
+                Class<?> type = name.equals("net.minecraft.entity.passive.EntityHorse")
+                        ? net.minecraft.entity.passive.EntityHorse.class
+                        : Class.forName(name, false, ClientEntryStaging.class.getClassLoader());
+                if (net.minecraft.entity.Entity.class.isAssignableFrom(type))
+                    type.getConstructor(net.minecraft.world.World.class);
+            } catch (ReflectiveOperationException | LinkageError | SecurityException unavailable) {
+                org.apache.logging.log4j.LogManager.getLogger("MBO").debug("Skipped spawn preload {}", name);
+            }
+        }
+        private boolean waitingForLod;
         private Method celeritasInstance, terrainComplete, visibleSections;
+        private Method managerGetter, sectionVisible, sectionBuilt;
+        private final EntrySectionDiagnostics diagnostics = new EntrySectionDiagnostics();
+        private int nearVisible, nearMissing, backgroundChecks;
+        private final EntryIdleCheck idle = new EntryIdleCheck();
+        private int smoothFrames;
+        private long previousFrame;
+        private boolean deferred;
+
+        private void observeFrame(long now) {
+            if (previousFrame != 0 && now - previousFrame < 100_000_000L) smoothFrames++;
+            else smoothFrames = 0;
+            previousFrame = now;
+        }
+        private long firstLodReady;
+        private boolean lodUnavailable;
+        private Method endEntry, coverage;
+        private int lodPercent = -1;
+        private long terrainReadyAt;
+        private boolean lodGraceExpired;
+
+        private void beginLodEntry(int distance) {
+            try {
+                Class<?> bridge = Class.forName("com.seibel.distanthorizons.core.render.EntryLod");
+                Method end = bridge.getMethod("end");
+                bridge.getMethod("begin", int.class, int.class, int.class)
+                        .invoke(null, MathHelper.floor_double(x), MathHelper.floor_double(z), distance);
+                endEntry = end;
+            } catch (ClassNotFoundException absent) {
+                // Older DH versions use the buffer check below.
+            } catch (ReflectiveOperationException | LinkageError incompatible) {
+                org.apache.logging.log4j.LogManager.getLogger("MBO").warn("Entry LOD hints unavailable", incompatible);
+            }
+        }
+
+        private void endLodEntry() {
+            if (endEntry == null) return;
+            try {
+                endEntry.invoke(null);
+            } catch (ReflectiveOperationException | LinkageError error) {
+                org.apache.logging.log4j.LogManager.getLogger("MBO").warn("Ending LOD hints", error);
+            } finally {
+                endEntry = null;
+            }
+        }
+
+        private boolean nearbyReady(Object renderer, boolean queueEmpty) {
+            if (managerGetter == null) return queueEmpty;
+            try {
+                Object manager = managerGetter.invoke(renderer);
+                if (manager == null) return false;
+                nearVisible = nearMissing = 0;
+                boolean sample = Boolean.getBoolean("mbo.entryTrace") && diagnostics.sample(lastCheck, received);
+                idle.begin();
+                int distance = Math.min(3, radius);
+                int bottom = ru.givler.mbo.lighting.ColoredLightApi.minimumY(world) >> 4;
+                int top = (world.getHeight() - 1) >> 4;
+                for (int sx = cx - distance; sx <= cx + distance; sx++) {
+                    for (int sz = cz - distance; sz <= cz + distance; sz++) {
+                        for (int sy = bottom; sy <= top; sy++) {
+                            if (!(Boolean) sectionVisible.invoke(manager, sx, sy, sz)) continue;
+                            nearVisible++;
+                            if (!(Boolean) sectionBuilt.invoke(renderer, sx, sy, sz)) {
+                                nearMissing++;
+                                idle.observe(diagnostics.unsubmitted(manager, sx, sy, sz));
+                                if (sample) diagnostics.missing(manager, world, sx, sy, sz);
+                            }
+                        }
+                    }
+                }
+                if (sample) diagnostics.report(manager, lastCheck - received, queueEmpty, nearVisible, nearMissing);
+                // No visible sample is not evidence of completion inside opaque terrain.
+                deferred = idle.accept(lastCheck, nearVisible, nearMissing,
+                        queueEmpty && nearMissing > 0 && diagnostics.workersIdle(manager), smoothFrames >= 12);
+                return nearVisible == 0 ? queueEmpty : nearMissing == 0 || deferred;
+            } catch (ReflectiveOperationException | IllegalArgumentException unavailable) {
+                managerGetter = null;
+                org.apache.logging.log4j.LogManager.getLogger("MBO").warn("Using global terrain readiness", unavailable);
+                return queueEmpty;
+            }
+        }
 
         Screen(NetHandlerPlayClient handler, WorldClient world, double x, double y, double z, float yaw, float pitch) {
             this.handler = handler;
@@ -129,6 +315,14 @@ public final class ClientEntryStaging {
                 celeritasInstance = type.getMethod("getInstanceOrNull");
                 terrainComplete = type.getMethod("isTerrainRenderComplete");
                 visibleSections = type.getMethod("getVisibleChunkCount");
+                try {
+                    Method getter = type.getMethod("getRenderSectionManager");
+                    sectionVisible = getter.getReturnType().getMethod("isSectionVisible", int.class, int.class, int.class);
+                    sectionBuilt = type.getMethod("isSectionReady", int.class, int.class, int.class);
+                    managerGetter = getter;
+                } catch (NoSuchMethodException olderRenderer) {
+                    managerGetter = null;
+                }
             } catch (ReflectiveOperationException ignored) {
                 celeritasInstance = null;
             }
@@ -147,6 +341,7 @@ public final class ClientEntryStaging {
 
         void checkTerrain() {
             long now = System.nanoTime();
+            observeFrame(now);
             if (now - lastCheck < 250_000_000L) return;
             lastCheck = now;
             loaded = 0;
@@ -156,12 +351,19 @@ public final class ClientEntryStaging {
                 }
             }
             if (received == 0) return;
+            boolean local = Minecraft.getMinecraft().isIntegratedServerRunning();
             boolean meshesReady = true;
             int visible = -1;
             try {
                 Object renderer = celeritasInstance == null ? null : celeritasInstance.invoke(null);
                 meshesReady = celeritasInstance == null || renderer != null && (Boolean) terrainComplete.invoke(renderer);
-                if (renderer != null) visible = (Integer) visibleSections.invoke(renderer);
+                if (renderer != null) {
+                    visible = (Integer) visibleSections.invoke(renderer);
+                    if (local && loaded == total) {
+                        if (!meshesReady) backgroundChecks++;
+                        meshesReady = nearbyReady(renderer, meshesReady);
+                    }
+                }
             } catch (ReflectiveOperationException ignored) {
                 celeritasInstance = null;
             }
@@ -171,12 +373,52 @@ public final class ClientEntryStaging {
             previousVisible = visible;
             if (!stable) stableSince = 0;
             else if (stableSince == 0) stableSince = now;
-            boolean ready = stableSince != 0 && now - stableSince >= 1_750_000_000L && lodReady();
+            if (!meshesReady) meshWaits++;
+            else if (loaded == total && !stable) visibilityWaits++;
+            if (stable && firstStable == 0) firstStable = now;
+            // Require a complete, stable sample now and at least one more in
+            // the previous three checks. Never carry samples across missing chunks.
+            recentStable = loaded == total ? ((recentStable << 1) | (stable ? 1 : 0)) & 15 : 0;
+            waitingForLod = local
+                    ? stable && Integer.bitCount(recentStable) >= 2
+                    : stableSince != 0 && now - stableSince >= 1_750_000_000L;
+            // Probe DH independently, but require both checks on the frame that admits the player.
+            boolean horizon = false;
+            if (local || waitingForLod) {
+                if (firstLodCheck == 0) firstLodCheck = now;
+                horizon = lodReady();
+                if (horizon && firstLodReady == 0) firstLodReady = now;
+            }
+            // Keep a cold login behind the loading screen until several frames
+            // have rendered normally. Slow hardware must not add an unbounded wait.
+            boolean settled = !local || (EntryTiles.drained() && (smoothFrames >= 4 || now - received >= 8_000_000_000L));
+            if (waitingForLod && settled && terrainReadyAt == 0) terrainReadyAt = now;
+            // A partial or empty cache must not keep a local world behind the loading UI.
+            lodGraceExpired = !horizon && endEntry != null && terrainReadyAt != 0
+                    && now - terrainReadyAt >= 3_000_000_000L;
+            boolean ready = skyReady && waitingForLod && (horizon || lodGraceExpired) && settled;
+            if (ready && local) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                    "Entry idle decision: deferred={}, stable frames={}, missing={}", deferred, smoothFrames, nearMissing);
             if (!ready && now - received < 40_000_000_000L) return;
             // The integrated server can stream the remaining chunks after entry.
             boolean localFallback = !ready && Minecraft.getMinecraft().isIntegratedServerRunning()
                     && !(world.getChunkFromChunkCoords(cx, cz) instanceof EmptyChunk);
+            EntryRebuildTrace.end();
+            EntryTiles.end();
             acknowledged = true;
+            ackTime = System.nanoTime();
+            ru.givler.mbo.core.EntryPacketTimer.begin();
+            if (endEntry != null) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                    "Entry LOD band: coverage={}%, continuing in background={}, terrain ready at={} ms",
+                    lodPercent, lodGraceExpired, terrainReadyAt == 0 ? -1 : (terrainReadyAt - opened) / 1_000_000L);
+            org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                    "Entry nearby: API={}, visible={}, missing={}, busy queue checks={}, first LOD ready={} ms",
+                    managerGetter != null, nearVisible, nearMissing, backgroundChecks,
+                    firstLodReady == 0 ? -1 : (firstLodReady - opened) / 1_000_000L);
+            org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                    "Entry milestones (ms from open): transfer={}, stable={}, LOD check={}, finish={}, mesh waits={}, visibility waits={}",
+                    (received - opened) / 1_000_000L, firstStable == 0 ? -1 : (firstStable - opened) / 1_000_000L,
+                    firstLodCheck == 0 ? -1 : (firstLodCheck - opened) / 1_000_000L, (now - opened) / 1_000_000L, meshWaits, visibilityWaits);
             org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                     "Client entry scene {} ({}/{} chunks, {} visible sections)",
                     ready ? "ready" : localFallback ? "continuing after timeout" : "timed out",
@@ -186,6 +428,7 @@ public final class ClientEntryStaging {
         }
 
         private boolean lodReady() {
+            if (lodUnavailable) return true;
             try {
                 Class<?> debugging = Class.forName("com.seibel.distanthorizons.core.config.Config$Client$Advanced$Debugging");
                 Object mode = debugging.getField("rendererMode").get(null);
@@ -199,6 +442,11 @@ public final class ClientEntryStaging {
                 Object render = ((AtomicReference<?>) module.getClass().getField("ClientRenderStateRef").get(module)).get();
                 if (render == null) return false;
                 Object tree = render.getClass().getField("quadtree").get(render);
+                if (endEntry != null) {
+                    if (coverage == null) coverage = tree.getClass().getMethod("getEntryDetailPercent");
+                    lodPercent = (Integer) coverage.invoke(tree);
+                    return lodPercent >= 90;
+                }
                 ArrayList<Object> sections = new ArrayList<>();
                 tree.getClass().getMethod("populateListWithEnabledRenderSections", ArrayList.class).invoke(tree, sections);
                 for (Object section : sections) {
@@ -207,17 +455,26 @@ public final class ClientEntryStaging {
                 }
                 return false;
             } catch (ClassNotFoundException absent) {
+                lodUnavailable = true;
                 return true;
             } catch (ReflectiveOperationException unavailable) {
-                return false;
+                lodUnavailable = true;
+                org.apache.logging.log4j.LogManager.getLogger("MBO").warn("Cannot query optional DH readiness", unavailable);
+                return true;
             }
         }
 
         @Override public boolean doesGuiPauseGame() { return false; }
         @Override protected void keyTyped(char character, int key) {}
         @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-            float target = acknowledged ? .98f : received == 0 ? .66f + .22f * loaded / total : .93f;
-            SingleplayerLoading.draw(width, height, I18n.format("mbo.loading.world"), target);
+            if (acknowledged) SingleplayerLoading.draw(width, height, I18n.format("mbo.loading.enter"), .99f);
+            else if (received == 0 || loaded < total)
+                SingleplayerLoading.draw(width, height, I18n.format("mbo.loading.chunks", loaded, total),
+                        .57f + .31f * loaded / total);
+            else if (waitingForLod && lodPercent >= 0) SingleplayerLoading.draw(width, height,
+                    I18n.format("mbo.loading.horizon") + "  " + lodPercent + "%", .92f + .06f * lodPercent / 100f);
+            else if (waitingForLod) SingleplayerLoading.draw(width, height, I18n.format("mbo.loading.horizon"), .96f);
+            else SingleplayerLoading.draw(width, height, I18n.format("mbo.loading.mesh"), .92f);
         }
     }
 }

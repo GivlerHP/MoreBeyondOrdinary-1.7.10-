@@ -38,12 +38,28 @@ public final class ClientWaterloggedBlocks {
     return result;
   }
 
-  public static void replaceChunk(int newDimension,int chunkX,int chunkZ,Iterable<WaterloggedWorldData.Position> positions) {
-    if (dimension != newDimension) { clear(); dimension=newDimension; }
-    long key=((long)chunkX << 32) | (chunkZ & 0xffffffffL);
-    Set<Position> old=CHUNKS.remove(key);
-    if (old!=null) POSITIONS.removeAll(old);
-    for (WaterloggedWorldData.Position p:positions) set(newDimension,p.x,p.y,p.z,true);
+  public static void replaceChunk(int newDimension, int chunkX, int chunkZ,
+      Iterable<WaterloggedWorldData.Position> positions) {
+    replaceChunkAndGetChanges(newDimension, chunkX, chunkZ, positions);
+  }
+
+  public static Set<Position> replaceChunkAndGetChanges(int newDimension, int chunkX, int chunkZ,
+      Iterable<WaterloggedWorldData.Position> positions) {
+    if (dimension != newDimension) { clear(); dimension = newDimension; }
+    Set<Position> old = CHUNKS.get(((long) chunkX << 32) | (chunkZ & 0xffffffffL));
+    if (old == null && !positions.iterator().hasNext()) return java.util.Collections.emptySet();
+    Set<Position> removed = old == null ? new HashSet<Position>() : new HashSet<>(old);
+    Set<Position> changed = new HashSet<>();
+    for (WaterloggedWorldData.Position p : positions) {
+      Position pos = new Position(p.x, p.y, p.z);
+      if (!removed.remove(pos) && POSITIONS.add(pos)) {
+        index(pos, true);
+        changed.add(pos);
+      }
+    }
+    for (Position pos : removed) set(newDimension, pos.x, pos.y, pos.z, false);
+    changed.addAll(removed);
+    return changed;
   }
 
   private ClientWaterloggedBlocks() {}

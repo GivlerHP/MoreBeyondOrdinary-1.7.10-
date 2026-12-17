@@ -19,7 +19,7 @@ apply from: 'gradle/formatting.gradle'
 project.sourceCompatibility = '1.8'
 project.targetCompatibility = '1.8'
 
-version = "1.27.0"
+version = "1.27.14"
 group = "ru.givler.mbo"
 archivesBaseName = "MoreBeyondOrdinary"
 
@@ -39,6 +39,11 @@ repositories {
 apply from: 'gradle/angelica-dev.gradle'
 
 dependencies {
+    if (file("libs/CodeChickenCore-1.4.22-dev.jar").exists()) {
+        compileOnly name: "CodeChickenCore-1.4.22-dev"
+    } else {
+        compileOnly("com.github.GTNewHorizons:CodeChickenCore:1.4.22:dev") { transitive = false }
+    }
     implementation name: "geckolib-unofficial-1.7.10-1.0.4-dev"
     implementation name: "Baubles-1.7.10-1.0.1.10-dev"
     implementation name: "MF2-dev"

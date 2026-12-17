@@ -673,6 +673,24 @@ public final class ColoredLightSmoke {
   }
 
   private static void incrementalSections() {
+    ColoredLightSections dark = new ColoredLightSections();
+    dark.install(0,0,0,new byte[4096],new int[4096]);
+    if (!dark.process(1) || dark.processedCells()!=0) throw new AssertionError("Dark section scheduled work");
+    for (int axis=0; axis<3; axis++) for (int sign : new int[]{-1,1}) {
+      ColoredLightSections edge = new ColoredLightSections();
+      int[] emission = new int[4096];
+      int shift = axis * 4;
+      int index = (0x888 & ~(15 << shift)) | ((sign > 0 ? 15 : 0) << shift);
+      emission[index] = 0xff0000;
+      edge.install(0,0,0,new byte[4096],emission);
+      settle(edge);
+      edge.install(axis==0?sign:0,axis==2?sign:0,axis==1?sign:0,new byte[4096],new int[4096]);
+      settle(edge);
+      ColoredLightCache faceCache = new ColoredLightCache();
+      edge.publish(faceCache,(a,b,c)->{});
+      int x=axis==0?(sign>0?16:-1):8, y=axis==2?(sign>0?16:-1):8, z=axis==1?(sign>0?16:-1):8;
+      if (faceCache.sample(x,y,z)!=0xee0000) throw new AssertionError("Missing late face light " + axis + "/" + sign);
+    }
     ColoredLightSections sections = new ColoredLightSections();
     ColoredLightCache cache = new ColoredLightCache();
     Set<String> dirty = new HashSet<>();

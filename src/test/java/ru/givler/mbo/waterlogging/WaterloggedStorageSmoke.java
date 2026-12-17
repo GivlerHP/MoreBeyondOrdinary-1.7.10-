@@ -141,10 +141,15 @@ public final class WaterloggedStorageSmoke {
       ++count;
     }
     if (count!=1) throw new AssertionError("Negative chunk coordinates lost water");
-    ClientWaterloggedBlocks.replaceChunk(7,-1,-1,java.util.Collections.<WaterloggedWorldData.Position>emptyList());
+    if (ClientWaterloggedBlocks.replaceChunkAndGetChanges(7,-1,-1,java.util.Collections.<WaterloggedWorldData.Position>emptyList()).size()!=1)
+      throw new AssertionError("Must invalidate removed water");
+    if (!ClientWaterloggedBlocks.replaceChunkAndGetChanges(7,-1,-1,java.util.Collections.<WaterloggedWorldData.Position>emptyList()).isEmpty())
+      throw new AssertionError("Empty snapshot invalidated terrain");
     if (ClientWaterloggedBlocks.contains(7,-1,-32,-1) || !ClientWaterloggedBlocks.contains(7,1600,0,1600))
       throw new AssertionError("Unwatching a chunk must only clear that chunk");
-    ClientWaterloggedBlocks.replaceChunk(7,-1,-1,java.util.Arrays.asList(new WaterloggedWorldData.Position(-2,-1,-2)));
+    ClientWaterloggedBlocks.replaceChunkAndGetChanges(7,-1,-1,java.util.Arrays.asList(new WaterloggedWorldData.Position(-2,-1,-2)));
+    if (!ClientWaterloggedBlocks.replaceChunkAndGetChanges(7,-1,-1,java.util.Arrays.asList(new WaterloggedWorldData.Position(-2,-1,-2))).isEmpty())
+      throw new AssertionError("Repeated snapshot invalidated terrain");
     if (!ClientWaterloggedBlocks.contains(7,-2,-1,-2)) throw new AssertionError("Watching a chunk must restore water");
     ClientWaterloggedBlocks.set(8,0,0,0,true);
     count=0;

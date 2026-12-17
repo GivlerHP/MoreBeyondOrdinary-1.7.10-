@@ -116,7 +116,11 @@ public final class ColoredLightClient {
       long diagnosticPropagation=ColoredLightDiagnostics.start();
       long allocationPropagation=ColoredLightAllocationDiagnostics.start();
       long processedBefore=lighting.processedCells();
-      if (lighting.process(ColoredLightConfig.propagationWorkBudget(urgent))) {
+      // Budget bulk discovery only. Ordinary block edits must still publish
+      // the entire affected region together in the same tick.
+      boolean discovering = !scans.isEmpty() || scanning != null;
+      long deadline = discovering ? System.nanoTime() + 2_000_000L : Long.MAX_VALUE;
+      if (lighting.process(ColoredLightConfig.propagationWorkBudget(urgent), deadline)) {
         lighting.publish(CACHE, this::mark); cacheActive = true; urgent = false;
       }
       ColoredLightDiagnostics.propagation(diagnosticPropagation);
@@ -193,13 +197,15 @@ public final class ColoredLightClient {
     long deadline = System.nanoTime() + SCAN_TIME_LIMIT_NANOS;
     while (budget > 0) {
       if (System.nanoTime() > deadline) return;
-      if (scanning != null && loadedChunk(scanning.x, scanning.z) == null) {
+      Chunk chunk = scanning == null ? null : loadedChunk(scanning.x, scanning.z);
+      if (scanning != null && chunk == null) {
         waiting.remove(scanning); scanning = null;
       }
       if (scanning == null) {
         while (!scans.isEmpty()) {
           Section candidate = scans.removeFirst();
-          if (loadedChunk(candidate.x, candidate.z) != null) { scanning = candidate; break; }
+          chunk = loadedChunk(candidate.x, candidate.z);
+          if (chunk != null) { scanning = candidate; break; }
           waiting.remove(candidate);
         }
         if (scanning == null) return;
@@ -208,20 +214,28 @@ public final class ColoredLightClient {
         if(scanOpacity==null)scanOpacity=new byte[4096];
         if(scanEmission==null)scanEmission=new int[4096];
         // Absent vanilla storage is all air. Keep its propagation path without 4096 world reads.
-        if(scanning.y>=0 && scanning.y<16 && loadedChunk(scanning.x,scanning.z)
-            .getBlockStorageArray()[scanning.y]==null) {
+        if(scanning.y>=0 && scanning.y<16 && chunk.getBlockStorageArray()[scanning.y]==null) {
           Arrays.fill(scanOpacity,(byte)1);Arrays.fill(scanEmission,0);cursor=4096;
-          budget-=4096;
+          budget = Math.max(0, budget - 4096);
         }
       }
+      // Custom worlds may override block lookup independently of their chunk storage.
+      boolean direct = world.getClass() == net.minecraft.client.multiplayer.WorldClient.class
+          && scanning.y >= 0 && scanning.y < 16;
       int end = Math.min(4096, cursor + budget);
       ColoredLightAllocationDiagnostics.work(ColoredLightAllocationDiagnostics.SCAN,end-cursor);
       for (; cursor < end; cursor++, budget--) {
         if ((cursor & 255) == 0 && System.nanoTime() > deadline) break;
         int x = scanning.x * 16 + (cursor & 15), y = scanning.y * 16 + (cursor >> 8), z = scanning.z * 16 + (cursor >> 4 & 15);
         scanEmission[cursor]=0;
-        if (!world.blockExists(x, y, z)) { scanOpacity[cursor] = 15; continue; }
-        Block block = world.getBlock(x, y, z);
+        // The section belongs to the loaded chunk above. Deep worlds route negative Y through World.
+        Block block;
+        if (direct) {
+          block = chunk.getBlock(x & 15, y, z & 15);
+        } else {
+          if (!world.blockExists(x, y, z)) { scanOpacity[cursor] = 15; continue; }
+          block = world.getBlock(x, y, z);
+        }
         // Vanilla air: fully transparent, emits nothing. Skips the opacity call and emission
         // lookups. Not Material.air in general: mods use it for invisible light sources.
         if (block == Blocks.air) { scanOpacity[cursor] = 1; continue; }

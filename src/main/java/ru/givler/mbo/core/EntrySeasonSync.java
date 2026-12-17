@@ -35,6 +35,23 @@ public final class EntrySeasonSync {
             Map<Integer, Integer> seasons = (Map<Integer, Integer>) Class.forName(HANDLER)
                     .getField("clientSeasonCycleTicks").get(null);
             seasons.put(dimension, ticks);
+            if (Loader.isModLoaded("particlerain")) {
+                // Use the authenticated entry snapshot, before the ordinary post-login sync.
+                try {
+                    Object message = Class.forName("sereneseasons.network.message.MessageSyncSeasonCycle")
+                            .getConstructor(int.class, int.class).newInstance(dimension, ticks);
+                    Class.forName("com.garden.weather.client.events.WeatherHooks")
+                            .getMethod("onSeasonSync", Object.class).invoke(null, message);
+                } catch (ReflectiveOperationException | LinkageError incompatible) {
+                    LogManager.getLogger("MBO").debug("Weather will wait for normal season sync", incompatible);
+                }
+            }
+            // Newer SereneSeasons can seed its renderer baseline before the first bulk chunk.
+            try {
+                Class.forName(HANDLER).getMethod("beginEntrySeason", int.class).invoke(null, ticks);
+            } catch (NoSuchMethodException olderVersion) {
+                // The tick map above is sufficient for older clients.
+            }
         } catch (ReflectiveOperationException | LinkageError error) {
             LogManager.getLogger("MBO").warn("Could not apply season for world entry", error);
         }

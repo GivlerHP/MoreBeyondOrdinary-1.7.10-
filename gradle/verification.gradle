@@ -51,7 +51,12 @@ task verifyBoatRiderRender(type: JavaExec, dependsOn: testClasses) {
     main = 'ru.givler.mbo.core.BoatRiderRenderSmoke'
 }
 
-task verifyFauna(type: JavaExec, dependsOn: testClasses) {
+task verifyRabbitEscape(type: JavaExec, dependsOn: testClasses) {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'ru.givler.mbo.entity.fauna.RabbitEscapeSmoke'
+}
+
+task verifyFauna(type: JavaExec, dependsOn: verifyRabbitEscape) {
     classpath = sourceSets.test.runtimeClasspath
     main = 'ru.givler.mbo.fauna.FaunaSmoke'
     if (project.hasProperty('faunaCaveJar')) classpath += files(project.property('faunaCaveJar'))
@@ -273,7 +278,7 @@ task verifyAuditRefactor(type: JavaExec, dependsOn: testClasses) {
 }
 
 task verifyOpeningLayer(type: JavaExec, dependsOn: testClasses) {
-    classpath = sourceSets.test.runtimeClasspath
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath
     main = 'ru.givler.mbo.lighting.OpeningLayerSmoke'
     args project.findProperty('angelicaJar') ?: angelicaDevJar.absolutePath
     onlyIf { angelicaDevEnabled || project.hasProperty('angelicaJar') }

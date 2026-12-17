@@ -12,9 +12,117 @@ public final class WorldEntryTransformer implements IClassTransformer, Opcodes {
     private static final String CLIENT_HANDLER = "net.minecraft.client.network.NetHandlerPlayClient";
     private static final String CLIENT_WORLD = "net.minecraft.client.multiplayer.WorldClient";
 
+    private static byte[] timePackets(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        String timer = "ru/givler/mbo/core/EntryPacketTimer";
+        for (MethodNode method : node.methods) {
+            if (!"()V".equals(method.desc) || !named(method, "processReceivedPackets", "func_74428_b", "a")) continue;
+            for (AbstractInsnNode insn : method.instructions.toArray()) {
+                if (!(insn instanceof MethodInsnNode)) continue;
+                MethodInsnNode call = (MethodInsnNode)insn;
+                if (timer.equals(call.owner)) return bytes;
+                if (call.getOpcode() != INVOKEVIRTUAL || !("net/minecraft/network/Packet".equals(call.owner)
+                        || "ft".equals(call.owner)) || !("(Lnet/minecraft/network/INetHandler;)V".equals(call.desc)
+                        || "(Lfb;)V".equals(call.desc))) continue;
+                // Leave packet and handler on the operand stack for the original call.
+                InsnList before = new InsnList();
+                before.add(new InsnNode(DUP2));
+                before.add(new InsnNode(POP));
+                before.add(new MethodInsnNode(INVOKESTATIC, timer, "start", "(Ljava/lang/Object;)V", false));
+                method.instructions.insertBefore(insn, before);
+                method.instructions.insert(insn, new MethodInsnNode(INVOKESTATIC, timer, "stop", "()V", false));
+                for (AbstractInsnNode exit : method.instructions.toArray()) {
+                    if (exit.getOpcode() == RETURN) method.instructions.insertBefore(exit,
+                            new MethodInsnNode(INVOKESTATIC, timer, "drain", "()V", false));
+                }
+                method.maxStack += 2;
+                ClassWriter out = new ClassWriter(0);
+                node.accept(out);
+                System.out.println("[MBO] Entry packet timer installed");
+                return out.toByteArray();
+            }
+        }
+        return bytes;
+    }
+
+    private static final String TIMER = "ru/givler/mbo/core/EntryPacketTimer";
+
+    private static byte[] timeEntryWork(byte[] bytes, boolean sound) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        for (MethodNode method : node.methods) {
+            if ((method.access & (ACC_BRIDGE | ACC_ABSTRACT | ACC_NATIVE)) != 0) continue;
+            if (sound) {
+                if (!"flushSound".equals(method.name) || !"()V".equals(method.desc)
+                        || (method.access & ACC_STATIC) == 0) continue;
+            } else if (!"setLivingAnimations".equals(method.name) || !method.desc.endsWith(")V")) continue;
+            for (AbstractInsnNode i : method.instructions.toArray()) {
+                if (i instanceof MethodInsnNode && TIMER.equals(((MethodInsnNode)i).owner)) return bytes;
+            }
+            for (AbstractInsnNode i : method.instructions.toArray()) {
+                if (i.getOpcode() == RETURN) method.instructions.insertBefore(i,
+                        new MethodInsnNode(INVOKESTATIC, TIMER, sound ? "soundEnd" : "npcEnd", "()V", false));
+            }
+            InsnList head = new InsnList();
+            if (sound) {
+                LabelNode run = new LabelNode();
+                head.add(new LdcInsnNode(Type.getObjectType(node.name)));
+                head.add(new MethodInsnNode(INVOKESTATIC, TIMER, "defer", "(Ljava/lang/Class;)Z", false));
+                head.add(new JumpInsnNode(IFEQ, run));
+                head.add(new InsnNode(RETURN));
+                head.add(run);
+                head.add(new FrameNode(F_SAME, 0, null, 0, null));
+            } else head.add(new MethodInsnNode(INVOKESTATIC, TIMER, "npcStart", "()V", false));
+            method.instructions.insert(head);
+            ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            node.accept(writer);
+            System.out.println("[MBO] Entry timer installed for " + node.name);
+            return writer.toByteArray();
+        }
+        return bytes;
+    }
+
+    // CodeChickenCore can load ConfigFile before this transformer is registered.
+    // Instrument the NEI allocation sites instead of modifying the shared library.
+    private static byte[] timeConfigWrites(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        String original = "codechicken/lib/config/ConfigFile";
+        String timed = "ru/givler/mbo/integration/nei/TimedConfigFile";
+        int sites = 0;
+        for (MethodNode method : node.methods) {
+            TypeInsnNode allocation = null;
+            for (AbstractInsnNode insn : method.instructions.toArray()) {
+                if (insn.getOpcode() == NEW && original.equals(((TypeInsnNode)insn).desc)) {
+                    if (allocation != null) return bytes;
+                    allocation = (TypeInsnNode)insn;
+                }
+                if (allocation == null || insn.getOpcode() != INVOKESPECIAL) continue;
+                MethodInsnNode call = (MethodInsnNode)insn;
+                if (!original.equals(call.owner) || !"<init>".equals(call.name)) continue;
+                if (!"(Ljava/io/File;)V".equals(call.desc)) return bytes;
+                allocation.desc = call.owner = timed;
+                allocation = null;
+                sites++;
+            }
+        }
+        if (sites == 0) return bytes;
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        System.out.println("[MBO] NEI config timer installed, sites=" + sites);
+        return writer.toByteArray();
+    }
+
     @Override
     public byte[] transform(String name, String target, byte[] bytes) {
         if (bytes == null) return null;
+        if ("codechicken.nei.NEIClientConfig".equals(target)) return timeConfigWrites(bytes);
+        if ("net.minecraft.network.NetworkManager".equals(target)) return timePackets(bytes);
+        if ("org.blockartistry.mod.DynSurround.client.sound.SoundManager".equals(target))
+            return timeEntryWork(bytes, true);
+        if ("com.goodbird.npcgecko.client.model.ModelCustom".equals(target))
+            return timeEntryWork(bytes, false);
         if (MANAGER.equals(target)) {
             byte[] staged = splitLogin(bytes);
             org.apache.logging.log4j.LogManager.getLogger("MBO").info(

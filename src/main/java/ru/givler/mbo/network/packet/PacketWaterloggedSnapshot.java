@@ -78,14 +78,17 @@ public final class PacketWaterloggedSnapshot implements IMessage {
             public void run() {
               World world = MoreBeyondOrdinary.proxy.getClientWorld();
               if (world != null && world.provider.dimensionId == message.dimension) {
+                java.util.Set<ClientWaterloggedBlocks.Position> changed;
                 if (message.chunkScoped) {
-                  ClientWaterloggedBlocks.replaceChunk(message.dimension,message.chunkX,message.chunkZ,message.positions);
-                  world.markBlockRangeForRenderUpdate((message.chunkX << 4)-1,-64,(message.chunkZ << 4)-1,
-                      (message.chunkX << 4)+16,world.getHeight()-1,(message.chunkZ << 4)+16);
-                  return;
+                  changed = ClientWaterloggedBlocks.replaceChunkAndGetChanges(
+                      message.dimension, message.chunkX, message.chunkZ, message.positions);
+                } else {
+                  changed = ClientWaterloggedBlocks.all(message.dimension);
+                  ClientWaterloggedBlocks.replace(message.dimension, message.positions);
+                  for (ClientWaterloggedBlocks.Position pos : ClientWaterloggedBlocks.all(message.dimension))
+                    if (!changed.add(pos)) changed.remove(pos);
                 }
-                ClientWaterloggedBlocks.replace(message.dimension, message.positions);
-                for (WaterloggedWorldData.Position position : message.positions) {
+                for (ClientWaterloggedBlocks.Position position : changed) {
                   if (world.blockExists(position.x, position.y, position.z))
                     world.markBlockRangeForRenderUpdate(
                         position.x - 1,

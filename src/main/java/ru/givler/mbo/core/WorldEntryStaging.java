@@ -109,9 +109,18 @@ public final class WorldEntryStaging {
         return true;
     }
 
+    private long tickStart;
+
     @SubscribeEvent
     public void tick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+        if (event.phase == TickEvent.Phase.START) {
+            tickStart = System.nanoTime();
+            return;
+        }
+        serviceEntries(tickStart);
+    }
+
+    static void serviceEntries(long tickStart) {
         for (Map.Entry<NetworkManager, Entry> value : pending.entrySet()) {
             NetworkManager network = value.getKey();
             Entry entry = value.getValue();
@@ -119,7 +128,7 @@ public final class WorldEntryStaging {
                 pending.remove(network, entry);
             } else {
                 try {
-                    if (!entry.sent) entry.sendScene(network);
+                    if (!entry.sent) entry.sendScene(network, tickStart);
                     else if (entry.result == 1 || entry.result == LOCAL_FALLBACK) {
                         entry.joined = true;
                         entry.continuation.mboFinishEntry(network, entry.player, entry.handler, entry.saved, entry.world);
@@ -172,6 +181,7 @@ public final class WorldEntryStaging {
         long started;
         int nextChunk;
         int chunksSent;
+        int contiguous;
 
         Entry(Continuation continuation, EntityPlayerMP player, NetHandlerPlayServer handler,
                 NBTTagCompound saved, WorldServer world, boolean local) {
@@ -185,7 +195,9 @@ public final class WorldEntryStaging {
             offsets = radius == RADIUS ? OFFSETS : buildOffsets(radius);
         }
 
-        void sendScene(NetworkManager network) {
+        private int batches, coldChunks;
+
+        void sendScene(NetworkManager network, long tickStart) {
             int cx = MathHelper.floor_double(player.posX) >> 4;
             int cz = MathHelper.floor_double(player.posZ) >> 4;
             if (nextChunk == 0) {
@@ -198,6 +210,10 @@ public final class WorldEntryStaging {
                 if (season != null) network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, season));
             }
             int batch = local ? 16 : 1;
+            long now = System.nanoTime();
+            // Reserve headroom for packet encoding and other end-of-tick handlers.
+            long budget = Math.max(1_000_000L, Math.min(10_000_000L, 40_000_000L - (now - tickStart)));
+            batches++;
             List<Chunk> prepared = new ArrayList<>(batch);
             for (int i = 0; i < batch && nextChunk < offsets.size(); i++) {
                 int[] offset = offsets.get(nextChunk++);
@@ -207,11 +223,21 @@ public final class WorldEntryStaging {
                 if (chunk != null && !(chunk instanceof EmptyChunk)) {
                     prepared.add(chunk);
                     chunksSent++;
+                    if (nextChunk == contiguous + 1) contiguous++;
                 }
-                if (!loaded || System.nanoTime() - started >= CHUNK_LIMIT) break;
+                if (!loaded) coldChunks++;
+                long elapsed = System.nanoTime();
+                if (elapsed - now >= budget || elapsed - started >= CHUNK_LIMIT) break;
             }
             if (!prepared.isEmpty()) network.scheduleOutboundPacket(new S26PacketMapChunkBulk(prepared));
             if (nextChunk < offsets.size() && System.nanoTime() - started < CHUNK_LIMIT) return;
+            // Only wait for complete rings. The integrated server streams the rest after login.
+            if (local && contiguous < offsets.size() && contiguous >= 9) {
+                int completeRadius = ((int) Math.sqrt(contiguous) - 1) / 2;
+                network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, new byte[]{4, (byte) completeRadius}));
+            }
+            LogManager.getLogger("MBO").info("Entry transfer: {}/{} chunks, {} cold, {} ticks, {} ms",
+                    chunksSent, offsets.size(), coldChunks, batches, (System.nanoTime() - started) / 1_000_000L);
             started = System.nanoTime();
             sent = true;
             network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, new byte[]{1}));

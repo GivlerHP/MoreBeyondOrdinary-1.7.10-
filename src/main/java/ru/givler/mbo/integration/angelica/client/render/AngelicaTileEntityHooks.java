@@ -25,6 +25,7 @@ public final class AngelicaTileEntityHooks {
     double x=TileEntityRendererDispatcher.staticPlayerX,y=TileEntityRendererDispatcher.staticPlayerY,z=TileEntityRendererDispatcher.staticPlayerZ;
     Frustrum camera=new Frustrum();camera.setPosition(x,y,z);
     collect(mc.theWorld,camera,x,y,z,mc.gameSettings.renderDistanceChunks,frame,dispatcher::hasSpecialRenderer);
+    ru.givler.mbo.client.gui.EntryTiles.filter(frame);
     if(!reported){reported=true;System.out.println("[MBO] Angelica live TESR collection: loaded chunk maps, independent of terrain rebuilds");}
   }
   /** No section-cache or history access; never request a missing chunk. Includes non-ticking TESRs. */

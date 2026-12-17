@@ -47,9 +47,10 @@ public class EntityRabbit extends EntityAnimal {
         && !worldObj.isAnyLiquid(boundingBox);
   }
 
+  private static final double ESCAPE_SPEED = 2.2D;
   private int jumpTicks = 0;
   private int jumpDuration = 0;
-  boolean field_175536_bo = false;
+  boolean hopInProgress = false;
   private boolean wasOnGround = false;
   private int currentMoveTypeDuration = 0;
   private EntityRabbit.EnumMoveType moveType;
@@ -66,17 +67,16 @@ public class EntityRabbit extends EntityAnimal {
     rabbitMoveHelper = new RabbitMoveHelper();
     installMovementHelpers();
     getNavigator().setAvoidsWater(true);
-    //        navigator.func_179678_a(2.5F);
     tasks.addTask(0, new EntityAISwimming(this));
-    tasks.addTask(1, new EntityRabbit.AIPanic(1.33D));
+    tasks.addTask(1, new AIPanic());
     tasks.addTask(2, new EntityAIMate(this, 0.8D));
     tasks.addTask(3, new EntityAITempt(this, 1.0D, Items.carrot, false));
     tasks.addTask(5, new EntityRabbit.AIRaidFarm());
     tasks.addTask(5, new EntityAIWander(this, 0.6D));
     tasks.addTask(11, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
-    tasks.addTask(4, new EntityAIAvoidEntity(this, EntityWolf.class, 16.0F, 1.33D, 1.33D));
-    tasks.addTask(4, new EntityAIAvoidEntity(this, EntityPlayer.class, 16.0F, 0.8D, 1.33D));
-    setMovementSpeed(0.0D);
+    tasks.addTask(4, new EntityAIAvoidEntity(this, EntityWolf.class, 10.0F, ESCAPE_SPEED, ESCAPE_SPEED));
+    tasks.addTask(4, new EntityAIAvoidEntity(this, EntityPlayer.class, 8.0F, ESCAPE_SPEED, ESCAPE_SPEED));
+    tasks.addTask(4, new EntityAIAvoidEntity(this, EntityMBOFox.class, 10.0F, ESCAPE_SPEED, ESCAPE_SPEED));
   }
 
   private void installMovementHelpers() {
@@ -127,14 +127,14 @@ public class EntityRabbit extends EntityAnimal {
     if (!jump) {
       if (moveType == EntityRabbit.EnumMoveType.ATTACK) moveType = EntityRabbit.EnumMoveType.HOP;
     } else {
-      setMovementSpeed(1.5D * moveTypeIn.getSpeed());
+      // Keep the speed selected by the active navigation task throughout the hop.
       playSound(
           getJumpingSound(),
           getSoundVolume(),
           ((rand.nextFloat() - rand.nextFloat()) * 0.2F + 1.0F) * 0.8F);
     }
 
-    field_175536_bo = jump;
+    hopInProgress = jump;
   }
 
   public void doMovementAction(EntityRabbit.EnumMoveType movetype) {
@@ -185,11 +185,14 @@ public class EntityRabbit extends EntityAnimal {
   }
 
   @Override
-  public void updateAITasks() {
-    super.updateAITasks();
+  protected void updateAITick() {
+    // In 1.7.10 this hook runs after navigation, before move and jump helpers.
+    super.updateAITick();
 
-    if (getMoveHelper().getSpeed() > 0.8D) setMoveType(EntityRabbit.EnumMoveType.SPRINT);
-    else if (moveType != EntityRabbit.EnumMoveType.ATTACK)
+    if (rabbitMoveHelper.isUpdating() && rabbitMoveHelper.getSpeed() >= ESCAPE_SPEED) {
+      setMoveType(EnumMoveType.SPRINT);
+      currentMoveTypeDuration = Math.min(currentMoveTypeDuration, moveType.getDuration());
+    } else if (moveType != EntityRabbit.EnumMoveType.ATTACK)
       setMoveType(EntityRabbit.EnumMoveType.HOP);
 
     if (currentMoveTypeDuration > 0) currentMoveTypeDuration--;
@@ -403,24 +406,47 @@ public class EntityRabbit extends EntityAnimal {
 
   class AIPanic extends EntityAIPanic {
 
-    private final double speed;
-    private final EntityRabbit theEntity = EntityRabbit.this;
+    private PathEntity escape;
 
-    public AIPanic(double speed) {
-      super(EntityRabbit.this, speed);
-      this.speed = speed;
+    AIPanic() {
+      super(EntityRabbit.this, ESCAPE_SPEED);
+    }
+
+    @Override
+    public boolean shouldExecute() {
+      escape = null;
+      EntityLivingBase threat = getAITarget();
+      if (threat != null && !isBurning()) {
+        Vec3 from = Vec3.createVectorHelper(threat.posX, threat.posY, threat.posZ);
+        Vec3 to = RandomPositionGenerator.findRandomTargetBlockAwayFrom(EntityRabbit.this, 12, 5, from);
+        if (to != null) {
+          escape = getNavigator().getPathToXYZ(to.xCoord, to.yCoord, to.zCoord);
+          if (escape != null && escape.getFinalPathPoint() != null
+              && threat.getDistanceSq(escape.getFinalPathPoint().xCoord + .5,
+                  escape.getFinalPathPoint().yCoord, escape.getFinalPathPoint().zCoord + .5)
+                  > getDistanceSqToEntity(threat)) return true;
+          escape = null;
+        }
+      }
+      return super.shouldExecute();
+    }
+
+    @Override
+    public void startExecuting() {
+      currentMoveTypeDuration = 0;
+      if (escape != null) getNavigator().setPath(escape, ESCAPE_SPEED);
+      else super.startExecuting();
     }
 
     @Override
     public void updateTask() {
-      super.updateTask();
-      theEntity.setMovementSpeed(speed);
+      getNavigator().setSpeed(ESCAPE_SPEED);
     }
   }
 
   enum EnumMoveType {
     NONE(0.0F, 0.0F, 30, 1),
-    HOP(0.8F, 0.2F, 20, 10),
+    HOP(0.8F, 0.2F, 10, 10),
     STEP(1.0F, 0.45F, 14, 14),
     SPRINT(1.75F, 0.4F, 1, 8),
     ATTACK(2.0F, 0.7F, 7, 8);
@@ -486,7 +512,6 @@ public class EntityRabbit extends EntityAnimal {
 
   class RabbitMoveHelper extends EntityMoveHelper {
 
-    private final EntityRabbit theEntity = EntityRabbit.this;
     private double posX;
     private double posY;
     private double posZ;
@@ -518,7 +543,9 @@ public class EntityRabbit extends EntityAnimal {
 
     @Override
     public void onUpdateMoveHelper() {
-      if (theEntity.onGround && !field_175536_bo) theEntity.setMovementSpeed(0.0D);
+      // Pause only this tick's input. Clearing navigator speed stalls the entire path.
+      if (isUpdating() && onGround && !hopInProgress && !rabbitJumpHelper.getIsJumping())
+        super.setMoveTo(posX, posY, posZ, 0.0D);
 
       super.onUpdateMoveHelper();
     }

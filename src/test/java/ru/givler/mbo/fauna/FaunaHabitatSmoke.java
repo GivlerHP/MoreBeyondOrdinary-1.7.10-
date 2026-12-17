@@ -27,8 +27,9 @@ public final class FaunaHabitatSmoke {
     for (String biome : new String[] {"Bayou", "Rainforest", "Sacred Springs"})
       if (Arrays.asList(MobBiomeConfig.all("axolotl")).contains(biome))
         throw new AssertionError("Excluded axolotl biome returned");
-    if (Arrays.asList(MobBiomeConfig.all("frog")).contains("Bog"))
-      throw new AssertionError("Bog frogs returned");
+    if (Arrays.asList(MobBiomeConfig.surface("frog")).contains("Bog")
+        || !Arrays.asList(MobBiomeConfig.caves("frog")).contains("Bog"))
+      throw new AssertionError("Bog frogs must be restricted to caves");
 
     File freshDirectory = new File("build/fauna-fresh-config-" + UUID.randomUUID());
     MobSpawnConfig.load(freshDirectory);

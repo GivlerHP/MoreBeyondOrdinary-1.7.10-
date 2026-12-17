@@ -16,6 +16,9 @@ public final class WorldEntryPreparation {
     private static volatile int viewRadius;
     private static volatile int loaded;
     private static volatile int total;
+    private static volatile int dimension;
+
+    public static int dimension() { return dimension; }
 
     private WorldEntryPreparation() {}
 
@@ -31,6 +34,7 @@ public final class WorldEntryPreparation {
 
     public static boolean prepare(boolean started, IntegratedServer server) {
         if (!started || !server.isServerRunning()) return started;
+        LocalEntryPause.begin(server);
         WorldServer overworld = server.worldServerForDimension(0);
         NBTTagCompound saved = overworld.getWorldInfo().getPlayerNBTTagCompound();
         WorldServer world = overworld;
@@ -50,6 +54,7 @@ public final class WorldEntryPreparation {
         }
 
         int radius = viewRadius;
+        dimension = world.provider.dimensionId;
         total = (2 * radius + 1) * (2 * radius + 1);
         org.apache.logging.log4j.LogManager.getLogger("MBO").info("Preparing {} server chunks before local login", total);
         long startedAt = System.nanoTime();
@@ -70,7 +75,8 @@ public final class WorldEntryPreparation {
     }
 
     private static boolean load(ChunkProviderServer chunks, int x, int z) {
-        if (chunks.loadChunk(x, z) instanceof EmptyChunk) return false;
+        net.minecraft.world.chunk.Chunk chunk = chunks.loadChunk(x, z);
+        if (chunk == null || chunk instanceof EmptyChunk) return false;
         loaded++;
         return true;
     }

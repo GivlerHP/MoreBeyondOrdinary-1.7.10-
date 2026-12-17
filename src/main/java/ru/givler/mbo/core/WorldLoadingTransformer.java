@@ -12,6 +12,8 @@ public final class WorldLoadingTransformer implements IClassTransformer, Opcodes
         if (bytes == null || (!minecraft && !integrated && !"net.minecraft.client.LoadingScreenRenderer".equals(transformed))) return bytes;
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
+        if (integrated && !pauseServer(node)) return bytes;
+        if (minecraft) pauseClient(node);
         for (MethodNode method : node.methods) {
             for (AbstractInsnNode insn : method.instructions.toArray()) {
                 if (!(insn instanceof MethodInsnNode)) continue;
@@ -46,6 +48,50 @@ public final class WorldLoadingTransformer implements IClassTransformer, Opcodes
             }
         }
         return bytes;
+    }
+
+    private static boolean pauseServer(ClassNode node) {
+        for (MethodNode method : node.methods) {
+            if (!"()V".equals(method.desc) || !("tick".equals(method.name)
+                    || "func_71217_p".equals(method.name) || "u".equals(method.name))) continue;
+            for (AbstractInsnNode i : method.instructions.toArray()) {
+                if (i instanceof MethodInsnNode && "ru/givler/mbo/core/LocalEntryPause".equals(((MethodInsnNode)i).owner))
+                    return false;
+            }
+            LabelNode normal = new LabelNode();
+            InsnList code = new InsnList();
+            code.add(new VarInsnNode(ALOAD, 0));
+            code.add(new MethodInsnNode(INVOKESTATIC, "ru/givler/mbo/core/LocalEntryPause",
+                    "service", "(L" + node.name + ";)Z", false));
+            code.add(new JumpInsnNode(IFEQ, normal));
+            code.add(new InsnNode(RETURN));
+            code.add(normal);
+            code.add(new FrameNode(F_SAME, 0, null, 0, null));
+            method.instructions.insert(code);
+            return true;
+        }
+        return false;
+    }
+
+    private static void pauseClient(ClassNode node) {
+        for (MethodNode method : node.methods) {
+            if (!"()V".equals(method.desc) || !("runTick".equals(method.name)
+                    || "func_71407_l".equals(method.name) || "p".equals(method.name))) continue;
+            for (AbstractInsnNode i : method.instructions.toArray()) {
+                if (i.getOpcode() != INVOKEVIRTUAL) continue;
+                MethodInsnNode call = (MethodInsnNode)i;
+                if (!"()V".equals(call.desc) || !("net/minecraft/client/multiplayer/WorldClient".equals(call.owner)
+                        || "bjf".equals(call.owner))) continue;
+                String hook;
+                if ("tick".equals(call.name) || "func_72835_b".equals(call.name) || "b".equals(call.name))
+                    hook = "tickLocalWorld";
+                else if ("updateEntities".equals(call.name) || "func_72939_s".equals(call.name) || "h".equals(call.name))
+                    hook = "updateLocalEntities";
+                else continue;
+                method.instructions.set(call, new MethodInsnNode(INVOKESTATIC,
+                        "ru/givler/mbo/client/gui/ClientEntryStaging", hook, "(L" + call.owner + ";)V", false));
+            }
+        }
     }
 
     private static MethodInsnNode hook(String name) {

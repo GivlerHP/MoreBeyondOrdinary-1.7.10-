@@ -3082,6 +3082,12 @@ mbo.biome.Eldritch=Древние земли
 mbo.biome.BambooForest=Бамбуковый лес (Growthcraft)
 
 mbo.loading.world=Подготовка мира
+mbo.loading.enter=Вход в мир
+mbo.loading.ready=Мир готов
+mbo.loading.tip0=В тумане держитесь троп и берегов рек.
+mbo.loading.tip1=Перед дальней дорогой запаситесь едой и факелами.
+mbo.loading.tip2=Оставляйте метки на развилках пещер.
+mbo.loading.horizon=Подготовка горизонта
 mbo.loading.terrain=Получение ландшафта
 mbo.loading.chunks=Загрузка чанков: %s / %s
 mbo.loading.lods=Стыковка дальнего ландшафта: %s / %s

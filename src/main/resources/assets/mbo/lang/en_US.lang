@@ -2305,6 +2305,12 @@ mbo.debug.memory=Memory: %s / %s MiB
 mbo.debug.memoryPeak=Peak: %s MiB | Largest jump: +%s MiB
 
 mbo.loading.world=Preparing world
+mbo.loading.enter=Entering world
+mbo.loading.ready=World ready
+mbo.loading.tip0=Follow paths and riverbanks in the mist.
+mbo.loading.tip1=Pack food and torches before a long journey.
+mbo.loading.tip2=Leave markers at forks in caves.
+mbo.loading.horizon=Preparing the horizon
 mbo.loading.terrain=Receiving terrain
 mbo.loading.chunks=Loading chunks: %s / %s
 mbo.loading.lods=Connecting LOD terrain: %s / %s

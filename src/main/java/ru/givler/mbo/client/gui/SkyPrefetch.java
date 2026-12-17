@@ -1,0 +1,93 @@
+package ru.givler.mbo.client.gui;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayDeque;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import javax.imageio.ImageIO;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.SimpleTexture;
+import net.minecraft.client.renderer.texture.TextureUtil;
+import net.minecraft.client.resources.IResource;
+import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.util.ResourceLocation;
+
+/** A bounded pipeline. Normal texture loading takes over if a frame arrives before decoding finishes. */
+final class SkyPrefetch {
+    private final ArrayDeque<Job> jobs = new ArrayDeque<>();
+    private ExecutorService worker;
+
+    private static final class Job {
+        final ResourceLocation key;
+        final Future<BufferedImage> image;
+        Job(ResourceLocation key, Future<BufferedImage> image) { this.key = key; this.image = image; }
+    }
+
+    boolean hasRoom() { return jobs.size() < 2; }
+    boolean pending() { return !jobs.isEmpty(); }
+
+    void submit(Minecraft mc, ResourceLocation key) throws IOException {
+        IResource resource = mc.getResourceManager().getResource(key);
+        ByteArrayOutputStream data = new ByteArrayOutputStream();
+        try (InputStream in = resource.getInputStream()) {
+            // Leave texture metadata, custom filtering and very large assets to the normal loader.
+            if (resource.hasMetadata()) return;
+            byte[] part = new byte[16384];
+            for (int n; (n = in.read(part)) != -1;) {
+                if (data.size() + n > 4 * 1024 * 1024) return;
+                data.write(part, 0, n);
+            }
+        }
+        byte[] png = data.toByteArray();
+        if (png.length < 24) return;
+        java.nio.ByteBuffer header = java.nio.ByteBuffer.wrap(png);
+        int width = header.getInt(16), height = header.getInt(20);
+        if (header.getInt(0) != 0x89504e47 || width <= 0 || height <= 0 || (long)width * height > 4194304L) return;
+        if (worker == null) worker = Executors.newSingleThreadExecutor(task -> {
+            Thread thread = new Thread(task, "MBO sky PNG");
+            thread.setDaemon(true);
+            return thread;
+        });
+        jobs.add(new Job(key, worker.submit(() -> ImageIO.read(new ByteArrayInputStream(png)))));
+    }
+
+    boolean uploadReady(Minecraft mc) {
+        Job job = jobs.peek();
+        if (job == null || !job.image.isDone()) return false;
+        jobs.remove();
+        if (mc.getTextureManager().getTexture(job.key) != null) return false;
+        try {
+            BufferedImage image = job.image.get();
+            return image != null && mc.getTextureManager().loadTexture(job.key, new PreparedTexture(job.key, image));
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (java.util.concurrent.ExecutionException invalid) {
+            org.apache.logging.log4j.LogManager.getLogger("MBO").debug("Sky decode skipped", invalid);
+        }
+        return false;
+    }
+
+    void reset() {
+        for (Job job : jobs) job.image.cancel(true);
+        jobs.clear();
+        if (worker != null) worker.shutdownNow();
+        worker = null;
+    }
+
+    private static final class PreparedTexture extends SimpleTexture {
+        private BufferedImage first;
+        PreparedTexture(ResourceLocation key, BufferedImage image) { super(key); first = image; }
+
+        @Override public void loadTexture(IResourceManager resources) throws IOException {
+            BufferedImage image = first;
+            first = null;
+            if (image == null) super.loadTexture(resources);
+            else TextureUtil.uploadTextureImage(getGlTextureId(), image);
+        }
+    }
+}
