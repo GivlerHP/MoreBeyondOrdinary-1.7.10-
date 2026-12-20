@@ -5,8 +5,8 @@ import ru.givler.mbo.mirror.MirrorActors;
 
 /**
  * MBO mirrors (regular ones reflect the surroundings, silver ones show the scene at the exit).
- * By default they reflect players, animals, water and ambient creatures, CustomNPCs NPCs and
- * moving platforms.
+ * By default they reflect players and mobs. Local mirrors also support CustomNPCs
+ * and moving platforms.
  */
 public final class Mirrors {
     private Mirrors() {}

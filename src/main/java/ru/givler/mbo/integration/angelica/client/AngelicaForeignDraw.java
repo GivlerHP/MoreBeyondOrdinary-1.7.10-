@@ -18,15 +18,19 @@ public final class AngelicaForeignDraw implements AutoCloseable {
         return available() && Boolean.TRUE.equals(invoke(ACCESS.shadow, null));
     }
 
-    public static AngelicaForeignDraw begin() {
+    public static AngelicaForeignDraw begin(boolean irisPass) {
         if (!available()) return null;
-        Object manager = invoke(ACCESS.pipelineManager, null);
-        Object pipeline = invoke(ACCESS.pipeline, manager);
-        if (!ACCESS.deferredPipeline.isInstance(pipeline)
-                || !Boolean.TRUE.equals(invoke(ACCESS.overridesShaders, pipeline))) return null;
-
+        Object pipeline = null;
+        if (irisPass) {
+            Object manager = invoke(ACCESS.pipelineManager, null);
+            Object current = invoke(ACCESS.pipeline, manager);
+            if (ACCESS.deferredPipeline.isInstance(current)
+                    && Boolean.TRUE.equals(invoke(ACCESS.overridesShaders, current))) pipeline = current;
+        }
+        // Entity batching can remain enabled without a shader pack. Keep
+        // reflected models out of the main camera's deferred batch in both cases.
         invoke(ACCESS.flush, null);
-        invoke(ACCESS.mainBound, pipeline, false);
+        if (pipeline != null) invoke(ACCESS.mainBound, pipeline, false);
         invoke(ACCESS.beginForeign, null);
         invoke(ACCESS.beginIsolated, null, ACCESS.denied, drawCalls());
         return new AngelicaForeignDraw(pipeline);
@@ -40,8 +44,10 @@ public final class AngelicaForeignDraw implements AutoCloseable {
             try {
                 invoke(ACCESS.endForeign, null);
             } finally {
-                invoke(ACCESS.mainBound, pipeline, true);
-                invoke(ACCESS.rebind, pipeline);
+                if (pipeline != null) {
+                    invoke(ACCESS.mainBound, pipeline, true);
+                    invoke(ACCESS.rebind, pipeline);
+                }
             }
         }
     }

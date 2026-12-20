@@ -306,7 +306,7 @@ public final class MirrorRenderer {
                               int facing, double mx, double mz, float tick) {
         MirrorRenderTarget.FramebufferBindings framebuffer = new MirrorRenderTarget.FramebufferBindings();
         int matrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
-        try (AngelicaForeignDraw foreign = usesIrisPass() ? AngelicaForeignDraw.begin() : null) {
+        try (AngelicaForeignDraw foreign = AngelicaForeignDraw.begin(usesIrisPass())) {
             int program = pauseShader();
             GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
             GL11.glMatrixMode(GL11.GL_PROJECTION);

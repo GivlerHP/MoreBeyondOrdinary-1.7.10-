@@ -77,6 +77,12 @@ public final class PossessionSmoke {
     players().put(OWNER,s);animals().put(animal,s);return s;
   }
   public static void main(String[] args)throws Exception {
+    java.lang.reflect.Method bubbles=ru.givler.mbo.client.handler.PossessionClient.class.getDeclaredMethod("airBubbles",int.class);
+    bubbles.setAccessible(true);
+    for(int air=-20;air<=300;air++) {
+      int expected=Math.max(0,(int)Math.ceil(air/30.0));
+      require((Integer)bubbles.invoke(null,air)==expected,"Wrong air bubble count at "+air);
+    }
     Field home=cpw.mods.fml.relauncher.FMLInjectionData.class.getDeclaredField("minecraftHome");home.setAccessible(true);home.set(null,new File("build/possession-smoke"));
     Field side=cpw.mods.fml.relauncher.FMLRelaunchLog.class.getDeclaredField("side");side.setAccessible(true);side.set(null,cpw.mods.fml.relauncher.Side.SERVER);
     ru.givler.mbo.config.MobSpawnConfig.load(new File("build/possession-smoke"));

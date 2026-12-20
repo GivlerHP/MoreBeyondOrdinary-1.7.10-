@@ -128,6 +128,16 @@ public final class PossessionClient extends Gui {
       ru.givler.mbo.client.render.BatVisionRenderer.render();
     switch(e.type){case HOTBAR:case HEALTH:case ARMOR:case FOOD:case AIR:case EXPERIENCE:case HEALTHMOUNT:case JUMPBAR:e.setCanceled(true);break;default:break;}
   }
+  // Match GuiIngameForge.renderAir, including the two ticks of a bursting bubble.
+  static int airBubbles(int ticks) { return (MathHelper.clamp_int(ticks,0,300)+29)/30; }
+
+  private void drawAir(int center,int y) {
+    if(air>=300 || air<=0)return;
+    int full=airBubbles(air-2), visible=airBubbles(air);
+    for(int i=0;i<visible;i++)
+      drawTexturedModalRect(center+31-i*8,y,i<full?16:25,18,9,9);
+  }
+
   @SubscribeEvent public void hud(RenderGameOverlayEvent.Post e) {
     if(e.type!=RenderGameOverlayEvent.ElementType.ALL)return;Minecraft mc=Minecraft.getMinecraft();int w=e.resolution.getScaledWidth(),h=e.resolution.getScaledHeight();
     if(active) {
@@ -138,7 +148,7 @@ public final class PossessionClient extends Gui {
         int fill=(int)(MathHelper.clamp_float(horseCharge,0,1)*183);
         if(fill>0)drawTexturedModalRect(w/2-91,h-15,0,89,fill,5);
       }
-      if(air<300)drawCenteredString(mc.fontRenderer,StatCollector.translateToLocal("mbo.possession.air")+": "+Math.max(0,air/20),w/2,h-45-rows*10,0x80D8FF);
+      drawAir(w/2,h-30-rows*10);
     }
     float intensity=attempt>0?(float)Math.sin((1-attempt/(float)PossessionManager.ATTEMPT_TICKS)*Math.PI):exit/(float)PossessionManager.EXIT_TICKS;
     if(flash>0)intensity=Math.max(intensity,flash/12F);if(intensity>0)drawRect(0,0,w,h,((int)(Math.min(1,intensity)*210)<<24)|0x241237);

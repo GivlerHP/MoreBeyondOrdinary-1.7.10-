@@ -81,6 +81,11 @@ public final class MirrorPixelsSmoke {
         ByteBuffer b=BufferUtils.createByteBuffer(96*224*4);GL11.glReadPixels(0,0,96,224,GL11.GL_RGBA,GL11.GL_UNSIGNED_BYTE,b);
         byte[] bytes=new byte[b.remaining()];b.get(bytes);return bytes;
     }
+    static final class Zombie extends net.minecraft.entity.monster.EntityZombie {
+        Zombie(){super(null);}
+        @Override public boolean isInvisible(){return false;}
+        @Override public int getBrightnessForRender(float tick){return 0xf000f0;}
+    }
     static final class Cow extends net.minecraft.entity.passive.EntityCow {
         Cow(){super(null);}
         @Override public boolean isInvisible(){return false;}
@@ -268,10 +273,17 @@ public final class MirrorPixelsSmoke {
         EntityPicture picture=new EntityPicture();picture.setRenderManager(manager);
         manager.entityRenderMap.put(Cow.class,picture);manager.entityRenderMap.put(Player.class,picture);
         Cow cow=entity(Cow.class,scene,2);Player player=entity(Player.class,scene,2);
-        for(net.minecraft.entity.EntityLivingBase e:new net.minecraft.entity.EntityLivingBase[]{cow,player}){
+        Zombie zombie=entity(Zombie.class,scene,2);
+        manager.entityRenderMap.put(Zombie.class,picture);
+        check(ru.givler.mbo.mirror.MirrorActors.reflectsInScene(zombie),"Silver mirror rejected zombie");
+        ru.givler.mbo.api.render.Mirrors.deny(net.minecraft.entity.monster.EntityMob.class);
+        check(!ru.givler.mbo.api.render.Mirrors.reflects(zombie)
+            && !ru.givler.mbo.mirror.MirrorActors.reflectsInScene(zombie),"Mob deny override ignored");
+        ru.givler.mbo.api.render.Mirrors.reset(net.minecraft.entity.monster.EntityMob.class);
+        for(net.minecraft.entity.EntityLivingBase e:new net.minecraft.entity.EntityLivingBase[]{cow,player,zombie}){
             scene.loadedEntityList=java.util.Collections.singletonList(e);int calls=picture.calls;
             capture.invoke(renderer,mc,tile,.5,64.5,2.5,0F);
-            check(picture.calls==calls+1,"Animal/player renderer was not called");
+            check(picture.calls==calls+1,"Mirror actor renderer was not called");
             OpenGlHelper.func_153171_g(36160,target.framebuffer);GL11.glReadBuffer(36064);
             int[] animal=pixel(48,48);check(animal[1]>100 && animal[0]<20,"Entity image absent from reflection");
         }
@@ -524,7 +536,7 @@ public final class MirrorPixelsSmoke {
         for (int meta : new int[]{0,3}) {
             ru.givler.mbo.recipes.stonecutter.StonecutterRecipes.add(stone,new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.stonebrick,1,meta));
         }
-        Method cutShapes=ru.givler.mbo.registry.StonecutterRegistry.class.getDeclaredMethod("registerCutShapes");
+        Method cutShapes=ru.givler.mbo.recipes.registry.StonecutterRecipeRegistry.class.getDeclaredMethod("registerCutShapes");
         cutShapes.setAccessible(true);cutShapes.invoke(null);
         java.util.Set<String> stoneShapes=new java.util.HashSet<>();
         for (ru.givler.mbo.recipes.stonecutter.StonecutterRecipe recipe : ru.givler.mbo.recipes.stonecutter.StonecutterRecipes.getRecipes(stone)) {
@@ -553,6 +565,6 @@ public final class MirrorPixelsSmoke {
         low.delete();
         check(scene.calls>0,"No world blocks rendered");
         GL20.glUseProgram(0);OpenGlHelper.func_153171_g(36160,0);target.delete();output.delete();context.destroy();
-        System.out.println("PASS mirror capture/surface, four facings, original frame, shader/FBO state, no rear support, distant low resolution, animals/players, entity visibility and cap, fire, real MBO Geo model, non-ticking decor/mirrors from chunk maps with empty ticking list, offscreen/occlusion culling, back atlas UVs, Forge inventory/held model, both-half collisions, isolated chunk and block delta, remote actor interpolation, equipment and pose");
+        System.out.println("PASS mirror capture/surface, four facings, original frame, shader/FBO state, no rear support, distant low resolution, animals/players/zombies, entity visibility and cap, fire, real MBO Geo model, non-ticking decor/mirrors from chunk maps with empty ticking list, offscreen/occlusion culling, back atlas UVs, Forge inventory/held model, both-half collisions, isolated chunk and block delta, remote actor interpolation, equipment and pose");
     }
 }

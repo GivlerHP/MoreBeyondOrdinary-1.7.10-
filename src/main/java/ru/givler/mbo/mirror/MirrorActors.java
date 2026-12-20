@@ -3,9 +3,7 @@ package ru.givler.mbo.mirror;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import ru.givler.mbo.movingplatform.EntityMovingPlatform;
-import net.minecraft.entity.passive.EntityAmbientCreature;
-import net.minecraft.entity.passive.EntityAnimal;
-import net.minecraft.entity.passive.EntityWaterMob;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.player.EntityPlayer;
 
 public final class MirrorActors {
@@ -66,7 +64,8 @@ public final class MirrorActors {
     }
 
     public static boolean isVisibleKind(EntityLivingBase entity) {
-        return entity instanceof EntityPlayer || entity instanceof EntityAnimal
-            || entity instanceof EntityWaterMob || entity instanceof EntityAmbientCreature;
+        // EntityLiving covers hostile and passive mobs, villagers and golems.
+        // Do not include arbitrary EntityLivingBase proxies used by render effects.
+        return entity instanceof EntityPlayer || entity instanceof EntityLiving;
     }
 }
