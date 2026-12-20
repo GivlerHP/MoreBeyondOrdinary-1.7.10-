@@ -24,7 +24,31 @@ import ru.givler.mbo.core.EntrySeasonSync;
 
 public final class ClientEntryStaging {
     private static volatile Screen current;
+    private static Screen finishing;
     private static WorldClient awaitingFrame;
+
+    public static boolean localPause() {
+        Minecraft mc = Minecraft.getMinecraft();
+        return mc != null && mc.theWorld != null
+                && ru.givler.mbo.core.LocalEntryPause.paused(mc.getIntegratedServer());
+    }
+
+    public static long weatherTickStep() {
+        return localPause() ? 0L : 1L;
+    }
+
+    public static boolean pauseWaves(boolean vanilla, Object proxy) {
+        if (vanilla) return true;
+        if (!localPause()) return false;
+        Screen screen = current;
+        if (screen != null && screen.received != 0 && !screen.acknowledged)
+            screen.resources.waves(proxy, screen.x, screen.z);
+        return true;
+    }
+
+    public static boolean includeLocalPause(boolean vanilla) {
+        return vanilla || localPause();
+    }
 
     public static void tickLocalWorld(WorldClient world) {
         if (!ru.givler.mbo.core.LocalEntryPause.paused(Minecraft.getMinecraft().getIntegratedServer())) world.tick();
@@ -32,6 +56,19 @@ public final class ClientEntryStaging {
 
     public static void updateLocalEntities(WorldClient world) {
         if (!ru.givler.mbo.core.LocalEntryPause.paused(Minecraft.getMinecraft().getIntegratedServer())) world.updateEntities();
+    }
+
+    public static boolean hasEntryWork(boolean normal, Object manager) {
+        Screen screen = current != null ? current : finishing;
+        return screen == null ? normal : screen.warm.beginPass(normal, manager, screen.acknowledged);
+    }
+
+    // Called on the render thread immediately before Angelica consumes its normal build budget.
+    public static void warmEntry(java.util.ArrayDeque<Object> jobs, Object manager, Object type, boolean budget) {
+        Screen screen = current != null ? current : finishing;
+        if (screen != null && type instanceof Enum
+                && "INITIAL_BUILD".equals(((Enum<?>) type).name()))
+            screen.warm.pump(jobs, manager, screen.diagnostics, budget, screen.acknowledged);
     }
 
     static boolean active() {
@@ -59,6 +96,7 @@ public final class ClientEntryStaging {
         Minecraft mc = Minecraft.getMinecraft();
         if (handler != mc.getNetHandler() || mc.theWorld == null || mc.thePlayer == null) return;
         if (bytes.length == 33 && bytes[0] == 0) {
+            finishing = null;
             ByteBuffer location = ByteBuffer.wrap(bytes, 1, 32);
             double x = location.getDouble(), y = location.getDouble(), z = location.getDouble();
             float yaw = location.getFloat(), pitch = location.getFloat();
@@ -66,7 +104,7 @@ public final class ClientEntryStaging {
                     || !Float.isFinite(yaw) || !Float.isFinite(pitch)) return;
             if (current != null) current.endLodEntry();
             current = new Screen(handler, mc.theWorld, x, y, z, yaw, pitch);
-            if (Boolean.getBoolean("mbo.entryTrace")) EntryRebuildTrace.begin(current.cx, current.cz);
+            EntryRebuildTrace.begin(current.cx, current.cz);
             EntryChunkReuse.begin(handler, mc.theWorld);
             SingleplayerLoading.stopLoadingSounds(mc);
             ReflectionHelper.setPrivateValue(NetHandlerPlayClient.class, handler, true,
@@ -96,6 +134,11 @@ public final class ClientEntryStaging {
             } else if (bytes[0] == 5 || bytes[0] == 2) {
                 Screen finished = current;
                 long finishStart = System.nanoTime();
+                if (finished.acknowledged && finished.warm.remaining() > 0) {
+                    // The first few seconds may contain only a handful of world frames.
+                    finished.finishDeadline = finishStart + 20_000_000_000L;
+                    finishing = finished;
+                }
                 finished.endLodEntry();
                 EntryTiles.end();
                 EntryRebuildTrace.end();
@@ -118,16 +161,41 @@ public final class ClientEntryStaging {
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         EntryChunkReuse.tick();
-        if (current == null) return;
         Minecraft mc = Minecraft.getMinecraft();
+        if (finishing != null && (mc.theWorld != finishing.world || mc.thePlayer == null
+                || mc.getNetHandler() != finishing.handler || System.nanoTime() >= finishing.finishDeadline
+                || Math.abs(mc.thePlayer.posX - finishing.x) > 32 || Math.abs(mc.thePlayer.posZ - finishing.z) > 32)) {
+            finishing.warm.reportTail("stopped");
+            finishing = null;
+        }
+        if (ru.givler.mbo.core.LocalEntryPause.expired(mc.getIntegratedServer(), System.nanoTime())
+                && mc.getNetHandler() != null && mc.getNetHandler().getNetworkManager().isChannelOpen()) {
+            mc.getNetHandler().getNetworkManager().closeChannel(new net.minecraft.util.ChatComponentText(
+                    "Local world entry timed out. Reopen the world to retry."));
+            return;
+        }
+        if (current == null) return;
         if (mc.theWorld != current.world || mc.thePlayer == null) { current.endLodEntry(); EntryTiles.end(); EntryRebuildTrace.end(); current = null; SingleplayerLoading.finish(false); }
         else {
             current.positionCamera(mc);
+            // Catch-up ticks can run several times without a render in between.
+            if (current.warmupThisFrame) return;
+            if (!current.acknowledged && current.lastCheck != 0 && localPause()
+                    && current.resources.prepareFootsteps()) {
+                current.warmupThisFrame = true;
+                return;
+            }
             if (current.lastCheck != 0 && (current.smoothFrames >= 2 || System.nanoTime() - current.opened > 5_000_000_000L)
-                    && !current.acknowledged && mc.isIntegratedServerRunning())
+                    && !current.preparedItems && !current.acknowledged && mc.isIntegratedServerRunning()) {
+                current.warmupThisFrame = true;
                 current.prepareItems();
-            if (current.preparedItems && !current.acknowledged && mc.isIntegratedServerRunning())
+                return;
+            }
+            if (current.preparedItems && !current.acknowledged && mc.isIntegratedServerRunning()
+                    && current.nextSpawn <= Screen.SPAWN_TYPES.length) {
+                current.warmupThisFrame = true;
                 current.prepareSpawn();
+            }
         }
     }
 
@@ -135,9 +203,12 @@ public final class ClientEntryStaging {
     public void frame(TickEvent.RenderTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
             EntryTiles.frameStart();
-            if (current != null && !current.acknowledged && !current.skyReady)
+            if (current != null && !current.warmupThisFrame && !current.acknowledged && !current.skyReady)
                 current.skyReady = SingleplayerLoading.finishSkyFrame();
+            if (current != null) current.warmupThisFrame = false;
             ru.givler.mbo.core.EntryPacketTimer.poll();
+        } else if (current != null && current.received == 0 && localPause()) {
+            ru.givler.mbo.core.LocalEntryPause.rendered(Minecraft.getMinecraft().getIntegratedServer());
         } else if (awaitingFrame != null) {
             Minecraft mc = Minecraft.getMinecraft();
             if (mc.theWorld == awaitingFrame && current == null) {
@@ -152,9 +223,11 @@ public final class ClientEntryStaging {
     public void rendered(RenderWorldLastEvent event) {
         Screen screen = current;
         if (screen != null && !screen.acknowledged) screen.checkTerrain();
+        else if (finishing != null && !finishing.finishNearby()) finishing = null;
     }
 
     private static final class Screen extends GuiScreen {
+        private final EntryClientWarmup resources = new EntryClientWarmup();
         private final NetHandlerPlayClient handler;
         private final WorldClient world;
         private final double x, y, z;
@@ -166,6 +239,24 @@ public final class ClientEntryStaging {
         private long received, lastCheck, firstStable, firstLodCheck;
         private boolean acknowledged, skyReady;
         private long ackTime;
+        private long finishDeadline;
+
+        private boolean finishNearby() {
+            long now = System.nanoTime();
+            if (now - lastCheck < 250_000_000L) return true;
+            lastCheck = now;
+            try {
+                if (celeritasInstance == null || managerGetter == null) return false;
+                Object renderer = celeritasInstance.invoke(null);
+                if (renderer == null || !warm.refresh(managerGetter.invoke(renderer), renderer, sectionBuilt))
+                    return false;
+                if (warm.remaining() > 0) return true;
+                warm.reportTail("complete");
+            } catch (ReflectiveOperationException | RuntimeException unavailable) {
+                warm.reportTail("renderer unavailable");
+            }
+            return false;
+        }
         private int previousVisible = -1;
         private long stableSince;
         private int recentStable, meshWaits, visibilityWaits;
@@ -194,6 +285,7 @@ public final class ClientEntryStaging {
                 "noppes.npcs.entity.data.ModelData"
         };
         private int nextSpawn;
+        private boolean warmupThisFrame;
         private void prepareSpawn() {
             if (nextSpawn == SPAWN_TYPES.length) {
                 nextSpawn++;
@@ -220,6 +312,7 @@ public final class ClientEntryStaging {
         private Method celeritasInstance, terrainComplete, visibleSections;
         private Method managerGetter, sectionVisible, sectionBuilt;
         private final EntrySectionDiagnostics diagnostics = new EntrySectionDiagnostics();
+        private final EntryChunkWarmup warm = new EntryChunkWarmup();
         private int nearVisible, nearMissing, backgroundChecks;
         private final EntryIdleCheck idle = new EntryIdleCheck();
         private int smoothFrames;
@@ -269,17 +362,28 @@ public final class ClientEntryStaging {
                 Object manager = managerGetter.invoke(renderer);
                 if (manager == null) return false;
                 nearVisible = nearMissing = 0;
-                boolean sample = Boolean.getBoolean("mbo.entryTrace") && diagnostics.sample(lastCheck, received);
+                boolean sample = received != 0 && Boolean.getBoolean("mbo.entryTrace") && diagnostics.sample(lastCheck, received);
                 idle.begin();
                 int distance = Math.min(3, radius);
                 int bottom = ru.givler.mbo.lighting.ColoredLightApi.minimumY(world) >> 4;
                 int top = (world.getHeight() - 1) >> 4;
+                int cy = MathHelper.floor_double(y) >> 4;
+                warm.begin(manager);
                 for (int sx = cx - distance; sx <= cx + distance; sx++) {
                     for (int sz = cz - distance; sz <= cz + distance; sz++) {
+                        int ring = Math.max(Math.abs(sx - cx), Math.abs(sz - cz));
+                        net.minecraft.world.chunk.storage.ExtendedBlockStorage[] storage =
+                                world.getChunkFromChunkCoords(sx, sz).getBlockStorageArray();
                         for (int sy = bottom; sy <= top; sy++) {
-                            if (!(Boolean) sectionVisible.invoke(manager, sx, sy, sz)) continue;
+                            boolean visible = (Boolean) sectionVisible.invoke(manager, sx, sy, sz);
+                            boolean nearby = ring < radius && Math.abs(cy - sy) <= 2
+                                    && sy >= 0 && sy < storage.length && storage[sy] != null && !storage[sy].isEmpty();
+                            if (!visible && !nearby) continue;
+                            boolean built = (Boolean) sectionBuilt.invoke(renderer, sx, sy, sz);
+                            if (nearby) warm.observe(sx, sy, sz, visible, built, ring, Math.abs(cy - sy));
+                            if (!visible) continue;
                             nearVisible++;
-                            if (!(Boolean) sectionBuilt.invoke(renderer, sx, sy, sz)) {
+                            if (!built) {
                                 nearMissing++;
                                 idle.observe(diagnostics.unsubmitted(manager, sx, sy, sz));
                                 if (sample) diagnostics.missing(manager, world, sx, sy, sz);
@@ -345,12 +449,13 @@ public final class ClientEntryStaging {
             if (now - lastCheck < 250_000_000L) return;
             lastCheck = now;
             loaded = 0;
+            boolean haloLoaded = true;
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     if (!(world.getChunkFromChunkCoords(cx + dx, cz + dz) instanceof EmptyChunk)) loaded++;
+                    else if (Math.abs(dx) <= 4 && Math.abs(dz) <= 4) haloLoaded = false;
                 }
             }
-            if (received == 0) return;
             boolean local = Minecraft.getMinecraft().isIntegratedServerRunning();
             boolean meshesReady = true;
             int visible = -1;
@@ -359,14 +464,18 @@ public final class ClientEntryStaging {
                 meshesReady = celeritasInstance == null || renderer != null && (Boolean) terrainComplete.invoke(renderer);
                 if (renderer != null) {
                     visible = (Integer) visibleSections.invoke(renderer);
-                    if (local && loaded == total) {
+                    // Inner rings arrive first. A one-chunk border supplies neighbours for meshing.
+                    if (haloLoaded && managerGetter != null) {
                         if (!meshesReady) backgroundChecks++;
-                        meshesReady = nearbyReady(renderer, meshesReady);
+                        boolean nearby = nearbyReady(renderer, meshesReady);
+                        if (local) meshesReady = nearby;
                     }
                 }
             } catch (ReflectiveOperationException ignored) {
                 celeritasInstance = null;
             }
+            warm.snapshot(now, opened, loaded, total, nearVisible, nearMissing, meshesReady, false);
+            if (received == 0) return;
             // A camera inside opaque terrain can legitimately see zero sections.
             boolean stable = loaded == total && meshesReady && (celeritasInstance == null
                     || visible >= 0 && previousVisible >= 0 && Math.abs(visible - previousVisible) <= Math.max(2, visible / 50));
@@ -397,14 +506,17 @@ public final class ClientEntryStaging {
             lodGraceExpired = !horizon && endEntry != null && terrainReadyAt != 0
                     && now - terrainReadyAt >= 3_000_000_000L;
             boolean ready = skyReady && waitingForLod && (horizon || lodGraceExpired) && settled;
+            if (ready && warm.waitForNearby(now)) ready = false;
             if (ready && local) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                     "Entry idle decision: deferred={}, stable frames={}, missing={}", deferred, smoothFrames, nearMissing);
             if (!ready && now - received < 40_000_000_000L) return;
             // The integrated server can stream the remaining chunks after entry.
             boolean localFallback = !ready && Minecraft.getMinecraft().isIntegratedServerRunning()
                     && !(world.getChunkFromChunkCoords(cx, cz) instanceof EmptyChunk);
+            warm.snapshot(now, opened, loaded, total, nearVisible, nearMissing, meshesReady, true);
             EntryRebuildTrace.end();
             EntryTiles.end();
+            resources.report();
             acknowledged = true;
             ackTime = System.nanoTime();
             ru.givler.mbo.core.EntryPacketTimer.begin();

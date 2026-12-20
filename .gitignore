@@ -41,7 +41,8 @@ local.properties
 /.vscode
 /logs
 /.ref
-/docs
+/docs/*
+!/docs/cutscenes.md
 /tools/*
 !/tools/build_torture_hitboxes.py
 !/tools/import_lastdawn_models.py

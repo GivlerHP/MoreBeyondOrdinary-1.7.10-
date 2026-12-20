@@ -66,14 +66,16 @@ public final class ColoredLightMenu {
     Options(GuiScreen parent) { this.parent = parent; }
     @Override public void initGui() {
       buttonList.clear();
-      int top=height/2-88;
+      int top=height/2-94;
       buttonList.add(new GuiButton(0,width/2-100,top,200,20,toggleLabel()));
       buttonList.add(new LightSlider(1,width/2-100,top+24,1F,ColoredLightConfig.strength));
       buttonList.add(new LightSlider(2,width/2-100,top+48,2F,ColoredLightConfig.brightnessGain));
       buttonList.add(new GuiButton(4,width/2-100,top+72,200,20,I18n.format("mbo.light.entities")+": "+I18n.format(ColoredLightConfig.entityLighting?"options.on":"options.off")));
       buttonList.add(new GuiButton(5,width/2-100,top+96,200,20,I18n.format("mbo.light.dynamic")+": "+I18n.format(ColoredLightConfig.dynamicLights?"options.on":"options.off")));
       buttonList.add(new GuiButton(6,width/2-100,top+120,200,20,I18n.format("mbo.light.speed")+": "+I18n.format("mbo.light.speed."+ColoredLightConfig.updateSpeed)));
-      buttonList.add(new GuiButton(3,width/2-100,top+172,200,20,I18n.format("gui.done")));
+      buttonList.add(new GuiButton(7,width/2-100,top+144,200,20,I18n.format("mbo.light.mode")+": "+
+          I18n.format(ColoredLightConfig.threadedPropagation?"mbo.light.mode.threaded":"mbo.light.mode.adaptive")));
+      buttonList.add(new GuiButton(3,width/2-100,top+188,200,20,I18n.format("gui.done")));
     }
     private static String toggleLabel() { return I18n.format("mbo.light.enabled") + ": " + I18n.format(ColoredLightConfig.enabled ? "options.on" : "options.off"); }
     private static String valueLabel(String key,float value) { return I18n.format(key) + ": " + Math.round(value*100) + "%"; }
@@ -83,6 +85,10 @@ public final class ColoredLightMenu {
       if(button.id==5) {
         ColoredLightConfig.dynamicLights=!ColoredLightConfig.dynamicLights;
         ColoredLightConfig.saveUserOptions();ColoredLightClient.INSTANCE.applyDynamicOptions();initGui();return;
+      }
+      if(button.id==7) {
+        ColoredLightConfig.threadedPropagation=!ColoredLightConfig.threadedPropagation;
+        ColoredLightConfig.saveUserOptions();initGui();return;
       }
       if(button.id==6) {
         ColoredLightConfig.updateSpeed=(ColoredLightConfig.updateSpeed+1)%3;
@@ -107,10 +113,11 @@ public final class ColoredLightMenu {
         GuiButton button=(GuiButton)value;
         if(mouseX>=button.xPosition && mouseX<button.xPosition+button.width && mouseY>=button.yPosition && mouseY<button.yPosition+button.height) {
           if(button.id==5)hint="mbo.light.dynamicHint";
+          if(button.id==7)hint="mbo.light.modeHint";
           if(button.id==6)hint="mbo.light.speedHint";
         }
       }
-      drawCenteredString(fontRendererObj,I18n.format(hint),width/2,height/2+62,0xAAAAAA);
+      drawCenteredString(fontRendererObj,I18n.format(hint),width/2,height/2+78,0xAAAAAA);
       super.drawScreen(mouseX,mouseY,partial);
     }
   }

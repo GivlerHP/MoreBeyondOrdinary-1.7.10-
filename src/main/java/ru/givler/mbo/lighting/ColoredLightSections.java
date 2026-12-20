@@ -182,9 +182,14 @@ public final class ColoredLightSections {
   }
   /** Drop queued references after a batch of chunk removals, even while propagation is busy. */
   public void discardRemovedWork() { work.removeIf(s -> !s.live); }
+  public boolean hasWork() { return !work.isEmpty(); }
   public int sectionCount() { return sections.size(); }
+  // During propagation the client may still read immutable inputs. Never share
+  // the solver's mutable neighbour lookup key with the shader bridge.
+  private final Key opacityProbe = new Key(0, 0, 0);
   public int opacity(int x, int y, int z) {
-    Section s = section(x >> 4, y >> 4, z >> 4);
+    opacityProbe.x = x >> 4; opacityProbe.y = y >> 4; opacityProbe.z = z >> 4;
+    Section s = sections.get(opacityProbe);
     return s == null ? 15 : s.opacity[((y & 15) * 16 + (z & 15)) * 16 + (x & 15)] & 255;
   }
 

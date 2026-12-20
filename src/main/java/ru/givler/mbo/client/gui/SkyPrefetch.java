@@ -24,8 +24,18 @@ final class SkyPrefetch {
 
     private static final class Job {
         final ResourceLocation key;
-        final Future<BufferedImage> image;
-        Job(ResourceLocation key, Future<BufferedImage> image) { this.key = key; this.image = image; }
+        final Future<Pixels> image;
+        Job(ResourceLocation key, Future<Pixels> image) { this.key = key; this.image = image; }
+    }
+
+    private static final class Pixels {
+        final int width, height;
+        final int[] argb;
+        Pixels(BufferedImage image) {
+            width = image.getWidth();
+            height = image.getHeight();
+            argb = image.getRGB(0, 0, width, height, null, 0, width);
+        }
     }
 
     boolean hasRoom() { return jobs.size() < 2; }
@@ -53,7 +63,10 @@ final class SkyPrefetch {
             thread.setDaemon(true);
             return thread;
         });
-        jobs.add(new Job(key, worker.submit(() -> ImageIO.read(new ByteArrayInputStream(png)))));
+        jobs.add(new Job(key, worker.submit(() -> {
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
+            return image == null ? null : new Pixels(image);
+        })));
     }
 
     boolean uploadReady(Minecraft mc) {
@@ -62,7 +75,7 @@ final class SkyPrefetch {
         jobs.remove();
         if (mc.getTextureManager().getTexture(job.key) != null) return false;
         try {
-            BufferedImage image = job.image.get();
+            Pixels image = job.image.get();
             return image != null && mc.getTextureManager().loadTexture(job.key, new PreparedTexture(job.key, image));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
@@ -80,14 +93,18 @@ final class SkyPrefetch {
     }
 
     private static final class PreparedTexture extends SimpleTexture {
-        private BufferedImage first;
-        PreparedTexture(ResourceLocation key, BufferedImage image) { super(key); first = image; }
+        private Pixels first;
+        PreparedTexture(ResourceLocation key, Pixels image) { super(key); first = image; }
 
         @Override public void loadTexture(IResourceManager resources) throws IOException {
-            BufferedImage image = first;
+            Pixels image = first;
             first = null;
             if (image == null) super.loadTexture(resources);
-            else TextureUtil.uploadTextureImage(getGlTextureId(), image);
+            else {
+                int id = getGlTextureId();
+                TextureUtil.allocateTexture(id, image.width, image.height);
+                TextureUtil.uploadTexture(id, image.argb, image.width, image.height);
+            }
         }
     }
 }

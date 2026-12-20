@@ -20,7 +20,12 @@ import ru.givler.mbo.core.WorldEntryPreparation;
 
 public final class SingleplayerLoading {
     private static final ResourceLocation BACKGROUND = new ResourceLocation("mbo", "textures/gui/world_loading/mistlands.png");
-    private static long opened, lastFrame, gapSince, completed;
+    private static long lastFrame, gapSince, completed;
+    private static long startupFrame, animationNanos, worstFrame;
+    private static int frameCount, longFrames;
+    private static String previousPhase, worstTransition;
+    private static long readyFirstDraw;
+    private static LoadingStalls stalls;
     private static boolean warmSky;
     private static final java.util.ArrayDeque<ResourceLocation> skyTextures = new java.util.ArrayDeque<>();
     private static final java.util.ArrayDeque<ResourceLocation> skyVerify = new java.util.ArrayDeque<>();
@@ -69,14 +74,27 @@ public final class SingleplayerLoading {
         skyUploads = 0;
         entering = true;
         resetProgress();
+        stopDiagnostics();
+        stalls = new LoadingStalls();
+        stalls.start();
         WorldEntryPreparation.begin(mc.gameSettings.renderDistanceChunks);
         stopLoadingSounds(mc);
+    }
+
+    private static void stopDiagnostics() {
+        if (stalls != null) stalls.stop();
+        stalls = null;
     }
 
     private static void resetProgress() {
         progress = .03f;
         gapSince = completed = 0;
-        opened = lastFrame = System.nanoTime();
+        lastFrame = System.nanoTime();
+        animationNanos = startupFrame = worstFrame = 0;
+        frameCount = longFrames = 0;
+        previousPhase = "start";
+        worstTransition = "none";
+        readyFirstDraw = 0;
     }
 
     static void stopLoadingSounds(Minecraft mc) {
@@ -85,6 +103,13 @@ public final class SingleplayerLoading {
 
     public static void endStartup() {
         starting = false;
+        startupFrame = 0;
+    }
+
+    public static long startupDelay(long vanilla) {
+        if (!starting || startupFrame == 0) return vanilla;
+        long remaining = 16_666_667L - (System.nanoTime() - startupFrame);
+        return Math.max(1L, (remaining + 500_000L) / 1_000_000L);
     }
 
     static void endPreparation() {
@@ -118,6 +143,7 @@ public final class SingleplayerLoading {
             entering = true;
             stopLoadingSounds(Minecraft.getMinecraft());
         } else if (!(screen instanceof GuiScreenWorking)) {
+            stopDiagnostics();
             endPreparation();
             entering = starting = false;
             completed = 0;
@@ -125,12 +151,22 @@ public final class SingleplayerLoading {
     }
 
     static boolean readyOverlayActive(long now) {
-        return completed != 0 && now - completed < 250_000_000L;
+        if (completed == 0) return false;
+        // Start fading only after the first world frame actually reaches the overlay.
+        // Keep a bounded fallback for a hidden HUD or another mod cancelling the overlay.
+        return readyFirstDraw == 0 ? now - completed < 500_000_000L
+                : now - readyFirstDraw < 250_000_000L;
     }
 
     static void finish(boolean success) {
+        stopDiagnostics();
+        if (frameCount > 0)
+            org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                    "Loading animation: frames={}, over 50 ms={}, max gap={} ms at {}, completed={}",
+                    frameCount, longFrames, worstFrame / 1_000_000L, worstTransition, success);
         endPreparation();
         starting = entering = false;
+        readyFirstDraw = 0;
         completed = success ? System.nanoTime() : 0;
     }
 
@@ -141,10 +177,12 @@ public final class SingleplayerLoading {
         int w = event.resolution.getScaledWidth(), h = event.resolution.getScaledHeight();
         long now = System.nanoTime();
         if (readyOverlayActive(now)) {
+            if (readyFirstDraw == 0) readyFirstDraw = now;
             draw(w, h, I18n.format("mbo.loading.ready"), 1f);
         } else if (entering) {
             if (gapSince == 0) gapSince = now;
-            if (!starting && !ClientEntryStaging.active() && now - gapSince > 350_000_000L) finish(false);
+            if (!starting && !ClientEntryStaging.active() && !ClientEntryStaging.localPause()
+                    && now - gapSince > 350_000_000L) finish(false);
             else draw(w, h, I18n.format("mbo.loading.terrain"), progress);
         }
     }
@@ -172,6 +210,7 @@ public final class SingleplayerLoading {
 
     public static boolean drawStartup(boolean handled) {
         if (!starting && !entering) return handled;
+        startupFrame = System.nanoTime();
         Minecraft mc = Minecraft.getMinecraft();
         ScaledResolution resolution = new ScaledResolution(mc, mc.displayWidth, mc.displayHeight);
         int total = starting ? WorldEntryPreparation.total() : 0;
@@ -223,7 +262,7 @@ public final class SingleplayerLoading {
         } else if (!skyTextures.isEmpty() || sky.pending()) {
             try {
                 if (sky.uploadReady(mc)) skyUploads++;
-                if (sky.hasRoom() && !skyTextures.isEmpty()) {
+                if (System.nanoTime() - start < 4_000_000L && sky.hasRoom() && !skyTextures.isEmpty()) {
                     ResourceLocation texture = skyTextures.removeFirst();
                     if (mc.getTextureManager().getTexture(texture) == null) sky.submit(mc, texture);
                     else alreadyLoaded++;
@@ -285,7 +324,24 @@ public final class SingleplayerLoading {
     private static void draw(int width, int height, String label, float target, int y) {
         Minecraft mc = Minecraft.getMinecraft();
         long now = System.nanoTime();
-        float weight = (float) (1 - Math.exp(-(now - lastFrame) / 160_000_000.0));
+        long gap = Math.max(0L, now - lastFrame);
+        String phase = starting ? "server" : target >= 1 ? "ready" : target >= .99f ? "sync"
+                : target >= .96f ? "lod" : target >= .92f ? "mesh" : target >= .57f ? "chunks" : "connection";
+        if (frameCount++ > 0) {
+            if (gap > worstFrame) {
+                worstFrame = gap;
+                worstTransition = previousPhase + " -> " + phase;
+            }
+            if (gap > 50_000_000L) longFrames++;
+            if (gap > 200_000_000L)
+                org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                        "Loading gap {} ms: {} -> {}", gap / 1_000_000L, previousPhase, phase);
+        }
+        previousPhase = phase;
+        if (stalls != null) stalls.draw(phase);
+        // A blocking world load must not fling the ash and mist across the next frame.
+        animationNanos += Math.min(gap, 50_000_000L);
+        float weight = (float) (1 - Math.exp(-Math.min(gap, 80_000_000L) / 160_000_000.0));
         lastFrame = now;
         progress = target >= 1 ? 1 : progress + Math.max(0, target - progress) * weight;
         int span = Math.min(width - 36, Math.min(310, Math.max(190, width * 3 / 5)));
@@ -300,8 +356,9 @@ public final class SingleplayerLoading {
             GL11.glColor4f(1, 1, 1, 1);
             GL11.glEnable(GL11.GL_TEXTURE_2D);
             mc.getTextureManager().bindTexture(BACKGROUND);
-            double time = (now - opened) / 1.0e9;
-            float alpha = completed == 0 ? 1f : Math.min(1f, Math.max(0f, (250_000_000L - (now-completed)) / 190_000_000f));
+            double time = animationNanos / 1.0e9;
+            float alpha = completed == 0 || readyFirstDraw == 0 ? 1f
+                    : Math.min(1f, Math.max(0f, (250_000_000L - (now-readyFirstDraw)) / 190_000_000f));
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glDisable(GL11.GL_ALPHA_TEST);
@@ -319,7 +376,7 @@ public final class SingleplayerLoading {
             Gui.drawRect(x, y, x+span, y+4, 0xff14232c);
             Gui.drawRect(x, y, end, y+4, 0xffbc8946);
             Gui.drawRect(x, y, end, y+1, 0xffffdf9b);
-            int glint = x + (int)((now / 8_000_000L) % (end-x+16));
+            int glint = x + (int)((animationNanos / 8_000_000L) % (end-x+16));
             if (glint > x && glint < end) Gui.drawRect(Math.max(x, glint-6), y, glint, y+3, 0x70ffe1aa);
             for (int point : new int[]{x, end, x+span}) {
                 int color = point <= end ? 0xffffdb9d : 0xffac8966;

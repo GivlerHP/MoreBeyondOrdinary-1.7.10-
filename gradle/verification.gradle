@@ -1,4 +1,25 @@
 // Feature checks and optional renderer audits. Existing task names and check dependencies are retained.
+task verifyZombieMovement(type: JavaExec, dependsOn: testClasses) {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'ru.givler.mbo.entity.ai.ZombieMovementSmoke'
+}
+check.dependsOn verifyZombieMovement
+
+task verifyCutscenes(type: JavaExec, dependsOn: testClasses) {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'ru.givler.mbo.cutscene.CutsceneSmoke'
+    if (project.hasProperty('rpgJar')) {
+        classpath += files(project.property('rpgJar'))
+        systemProperty 'test.rpg', 'true'
+    }
+    if (project.hasProperty('cmdCamJar')) systemProperty 'test.cmdcam', project.property('cmdCamJar')
+    if (project.hasProperty('sceneFfmpeg')) {
+        systemProperty 'mbo.ffmpeg', project.property('sceneFfmpeg')
+        args file('build/cutscene-red-test.mp4').absolutePath
+    }
+}
+check.dependsOn verifyCutscenes
+
 task verifySpeedLifecycle(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
     main = 'ru.givler.mbo.command.SpeedLifecycleSmoke'
@@ -80,6 +101,10 @@ task verifyTessellatorEmptyBuffer(type: JavaExec, dependsOn: testClasses) {
 task verifyColoredLight(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
     main = 'ru.givler.mbo.lighting.ColoredLightSmoke'
+    if (project.hasProperty('rgbCaveJar')) {
+        classpath += files(project.property('rgbCaveJar'))
+        systemProperty 'rgb.testCave', 'true'
+    }
     if (project.hasProperty('coloredLightOptifineJar')) {
         classpath += files(project.property('coloredLightOptifineJar'))
         args project.property('coloredLightOptifineJar'), project.property('coloredLightMinecraftJar'), project.property('coloredLightMappings')

@@ -15,6 +15,7 @@ public final class ColoredLightConfig {
   public static int urgentScanBudget = 32768, urgentPropagationBudget = 32768;
   /** 0=low (existing budgets), 1=medium, 2=high; always bounded per tick. */
   public static int updateSpeed = 0;
+  public static boolean threadedPropagation;
   public static int scanWorkBudget(boolean discovery) { return scaledBudget(discovery ? urgentScanBudget : scanBudget); }
   public static int propagationWorkBudget(boolean urgent) { return scaledBudget(urgent ? urgentPropagationBudget : propagationBudget); }
   private static int scaledBudget(int base) { return (int)Math.min(262144L, (long)base << Math.max(0,Math.min(2,updateSpeed))); }
@@ -44,6 +45,7 @@ public final class ColoredLightConfig {
       light.addProperty("entityLighting",entityLighting);
       light.addProperty("entityRenderPass",entityRenderPass);
       light.addProperty("updateSpeed",updateSpeed);
+      light.addProperty("threadedPropagation",threadedPropagation);
       JsonObject dynamic = category(root,"dynamic");dynamic.addProperty("enabled",dynamicLights);
       if (includePresetLimits) {
         light.addProperty("radius", radius);
@@ -65,6 +67,7 @@ public final class ColoredLightConfig {
     light.addProperty("propagationBudget",4096); light.addProperty("refreshTicks",2);
     light.addProperty("urgentScanBudget",32768); light.addProperty("urgentPropagationBudget",32768);
     light.addProperty("updateSpeed",0);
+    light.addProperty("threadedPropagation",false);
     light.addProperty("strength",1F); light.addProperty("colorFalloff",0.7F); light.addProperty("brightnessGain",1F);
     dynamic.addProperty("enabled",true); dynamic.addProperty("maxSources",4); dynamic.addProperty("updateTicks",4);
     root.add("lighting",light); root.add("dynamic",dynamic); write(root);
@@ -103,13 +106,14 @@ public final class ColoredLightConfig {
     JsonObject l=category(root,"lighting"), d=category(root,"dynamic");
     final boolean on=l.has("enabled") ? l.get("enabled").getAsBoolean() : true, dyn=d.has("enabled") ? d.get("enabled").getAsBoolean() : true;
     final boolean entities=l.has("entityLighting") ? l.get("entityLighting").getAsBoolean() : true;
+    final boolean threaded=l.has("threadedPropagation") && l.get("threadedPropagation").getAsBoolean();
     final boolean sharedPass=l.has("entityRenderPass") ? l.get("entityRenderPass").getAsBoolean() : true;
     final int r=(int)n(l,"radius",16,8,24), s=(int)n(l,"scanBudget",2048,256,8192), p=(int)n(l,"propagationBudget",4096,256,16384),
       t=(int)n(l,"refreshTicks",2,1,200), us=(int)n(l,"urgentScanBudget",32768,2048,65536), up=(int)n(l,"urgentPropagationBudget",32768,4096,65536),
       lim=(int)n(d,"maxSources",4,0,8), interval=(int)n(d,"updateTicks",4,1,20), speed=(int)n(l,"updateSpeed",0,0,2);
     final float sat=(float)n(l,"strength",1,0,1), fall=(float)n(l,"colorFalloff",0.7,0.25,2), gain=(float)n(l,"brightnessGain",1,0,2);
     return () -> { enabled=on; entityLighting=entities; entityRenderPass=sharedPass; dynamicLights=dyn; radius=r; scanBudget=s; propagationBudget=p; refreshTicks=t;
-      urgentScanBudget=us; urgentPropagationBudget=up; updateSpeed=speed; dynamicLimit=lim; dynamicInterval=interval; strength=sat; colorFalloff=fall; brightnessGain=gain; };
+      urgentScanBudget=us; urgentPropagationBudget=up; updateSpeed=speed; threadedPropagation=threaded; dynamicLimit=lim; dynamicInterval=interval; strength=sat; colorFalloff=fall; brightnessGain=gain; };
   }
   public static JsonObject createDefaults(boolean thaumcraft) {
     JsonObject root = new JsonObject(), blocks = new JsonObject(), items = new JsonObject();

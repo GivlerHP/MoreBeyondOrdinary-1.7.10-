@@ -61,13 +61,13 @@ public final class ColoredLightSmoke {
     Field lightingField=ColoredLightClient.class.getDeclaredField("lighting");lightingField.setAccessible(true);
     Method reset=ColoredLightClient.class.getDeclaredMethod("reset");reset.setAccessible(true);
     Method queue=ColoredLightClient.class.getDeclaredMethod("queueSection",int.class,int.class,int.class);queue.setAccessible(true);
-    Method scan=ColoredLightClient.class.getDeclaredMethod("scanInputs");scan.setAccessible(true);
+    Method scan=ColoredLightClient.class.getDeclaredMethod("scanInputs",long.class);scan.setAccessible(true);
     Method cleanup=ColoredLightClient.class.getDeclaredMethod("removeUnloadedSections");cleanup.setAccessible(true);
     Method request=ColoredLightClient.class.getDeclaredMethod("requestArea");request.setAccessible(true);
     try {
       worldField.set(client,world);reset.invoke(client);
       check(world.getChunkProvider().chunkExists(100,0) && world.blockExists(1600,64,0),"Test must reproduce client chunkExists placeholder behaviour");
-      queue.invoke(client,100,4,0);scan.invoke(client);
+      queue.invoke(client,100,4,0);scan.invoke(client,850_000L);
       ColoredLightSections sections=(ColoredLightSections)lightingField.get(client);
       equal(0,sections.sectionCount());
       for(String fieldName:new String[]{"cx","discoveryDistance"}) {
@@ -77,7 +77,7 @@ public final class ColoredLightSmoke {
       Field pending=ColoredLightClient.class.getDeclaredField("scans");pending.setAccessible(true);
       check(((Deque<?>)pending.get(client)).isEmpty(),"Discovery queued absent client chunks");
       queue.invoke(client,0,-4,0);
-      for(int i=0;i<64;i++)scan.invoke(client);
+      for(int i=0;i<64;i++)scan.invoke(client,850_000L);
       check(sections.contains(0,-4,0),"Loaded deep section was discarded");
       settle(sections);sections.publish(ColoredLightClient.CACHE,(x,y,z)->{});
       equal(0xFF0000,ColoredLightClient.CACHE.sample(0,-64,0));
@@ -92,13 +92,92 @@ public final class ColoredLightSmoke {
       }
       Field work=ColoredLightSections.class.getDeclaredField("work");work.setAccessible(true);
       check(((Deque<?>)work.get(sections)).isEmpty(),"Removed section retained in propagation work");
-      scan.invoke(client);equal(0,sections.sectionCount());
+      scan.invoke(client,850_000L);equal(0,sections.sectionCount());
       world.noChunks=false;queue.invoke(client,0,-4,0);
-      for(int i=0;i<64;i++)scan.invoke(client);
+      for(int i=0;i<64;i++)scan.invoke(client,850_000L);
       check(sections.contains(0,-4,0),"Reloaded chunk cannot acquire RGB inputs");
+      comparePropagationModes(client,reset,lightingField);
+      reset.invoke(client);
+      Field x=ColoredLightClient.class.getDeclaredField("cx");x.setAccessible(true);x.setInt(client,0);
+      Field y=ColoredLightClient.class.getDeclaredField("cy");y.setAccessible(true);y.setInt(client,4);
+      Field z=ColoredLightClient.class.getDeclaredField("cz");z.setAccessible(true);z.setInt(client,0);
+      queue.invoke(client,10,4,0);
+      for(int i=0;i<8;i++)queue.invoke(client,(i%3)-1,4,(i/3)-1);
+      equal(8,(Integer)ColoredLightClient.rgbTelemetry().get("nearPending"));
+      Method next=ColoredLightClient.class.getDeclaredMethod("nextScan");next.setAccessible(true);
+      for(int i=0;i<8;i++) {
+        Object section=next.invoke(client);
+        Field sx=section.getClass().getDeclaredField("x");sx.setAccessible(true);
+        check((sx.getInt(section)==10)==(i==7),"Near RGB priority or distant reserve lost");
+      }
+      if(Boolean.getBoolean("rgb.testCave")) {
+        Class<?> reader=Class.forName(ColoredLightClient.class.getName()+"$DeepReader");
+        Method open=reader.getDeclaredMethod("open",net.minecraft.world.chunk.Chunk.class,int.class);
+        open.setAccessible(true);
+        net.minecraft.world.chunk.Chunk chunk=world.getChunkProvider().provideChunk(0,0);
+        int[] terrain=new int[16384]; terrain[3*4096+123]=1;
+        Class.forName("ru.givler.caveabyss.data.MinusOneLayer")
+            .getMethod("fillGeneratedChunk",net.minecraft.world.chunk.Chunk.class,int[].class).invoke(null,chunk,terrain);
+        java.util.function.IntFunction<?> view=(java.util.function.IntFunction<?>)open.invoke(null,chunk,-1);
+        check(view!=null && view.apply(123)==net.minecraft.init.Blocks.stone && view.apply(124)==net.minecraft.init.Blocks.air,
+            "CaveAbyss direct RGB read failed");
+        System.out.println("RGB CaveAbyss section reader passed");
+      }
     } finally {reset.invoke(client);worldField.set(client,previous);}
     System.out.println("RGB client lifecycle: EmptyChunk rejection, loaded deep sections, missed-unload cleanup and reload passed");
   }
+  private static void comparePropagationModes(ColoredLightClient client, Method reset, Field field) throws Exception {
+    Method run=ColoredLightClient.class.getDeclaredMethod("propagate",boolean.class);
+    Method finish=ColoredLightClient.class.getDeclaredMethod("finishPropagation");
+    Method unload=ColoredLightClient.class.getDeclaredMethod("invalidateColumn",int.class,int.class,boolean.class);
+    run.setAccessible(true); finish.setAccessible(true); unload.setAccessible(true);
+    boolean previous=ru.givler.mbo.config.ColoredLightConfig.threadedPropagation;
+    int[] reference=new int[8192];
+    try {
+      for(boolean threaded:new boolean[]{false,true}) {
+        reset.invoke(client);
+        ru.givler.mbo.config.ColoredLightConfig.threadedPropagation=threaded;
+        ColoredLightSections solver=(ColoredLightSections)field.get(client);
+        int[] sources=new int[4096];sources[0x88f]=0xff8844;
+        solver.install(0,4,0,new byte[4096],sources);
+        solver.install(1,4,0,new byte[4096],new int[4096]);
+        long deadline=System.nanoTime()+5_000_000_000L;
+        do {
+          run.invoke(client,true);
+          equal(1,client.opacity(16,72,8));
+          while(!(Boolean)finish.invoke(client)) {
+            if(System.nanoTime()>deadline) throw new AssertionError("RGB job timeout");
+            Thread.sleep(1);
+          }
+          if(System.nanoTime()>deadline) throw new AssertionError("RGB did not converge");
+        } while(solver.hasWork());
+        run.invoke(client,true);
+        equal(0xee7733,ColoredLightClient.CACHE.sample(16,72,8));
+        for(int i=0;i<8192;i++) {
+          int value=ColoredLightClient.CACHE.sample(i&31,64+(i>>9),(i>>5)&15);
+          if(threaded) equal(reference[i],value); else reference[i]=value;
+        }
+        if(threaded) {
+          solver.update(15,72,8,1,0x00ffff);
+          run.invoke(client,true);
+          unload.invoke(client,0,0,false);
+          equal(15,client.opacity(15,72,8));
+          while(!(Boolean)finish.invoke(client)) {
+            if(System.nanoTime()>deadline) throw new AssertionError("RGB unload timeout");
+            Thread.sleep(1);
+          }
+          check(!solver.contains(0,4,0),"Unloaded RGB section survived worker completion");
+          settle(solver);run.invoke(client,true);
+          equal(0,ColoredLightClient.CACHE.sample(16,72,8));
+          solver.update(16,72,8,1,0xffffff);
+          run.invoke(client,true);reset.invoke(client);
+          check((Boolean)finish.invoke(client),"Detached job still owns client");
+          equal(0,ColoredLightClient.CACHE.sample(16,72,8));
+        }
+      }
+    } finally { ru.givler.mbo.config.ColoredLightConfig.threadedPropagation=previous; }
+  }
+
   private static void negativeHeight() throws Exception {
     Field unsafeField=Unsafe.class.getDeclaredField("theUnsafe");unsafeField.setAccessible(true);
     Unsafe unsafe=(Unsafe)unsafeField.get(null);
@@ -118,12 +197,12 @@ public final class ColoredLightSmoke {
     Object previous=worldField.get(client);
     Method reset=ColoredLightClient.class.getDeclaredMethod("reset");reset.setAccessible(true);
     Method queue=ColoredLightClient.class.getDeclaredMethod("queueSection",int.class,int.class,int.class);queue.setAccessible(true);
-    Method scan=ColoredLightClient.class.getDeclaredMethod("scanInputs");scan.setAccessible(true);
+    Method scan=ColoredLightClient.class.getDeclaredMethod("scanInputs",long.class);scan.setAccessible(true);
     Field field=ColoredLightClient.class.getDeclaredField("lighting");field.setAccessible(true);
     try {
       worldField.set(client,world);reset.invoke(client);
       queue.invoke(client,0,-4,0);
-      for(int i=0;i<64;i++)scan.invoke(client);
+      for(int i=0;i<64;i++)scan.invoke(client,850_000L);
       ColoredLightSections sections=(ColoredLightSections)field.get(client);
       check(sections.contains(0,-4,0),"CaveAbyss bottom section was not scanned");
       settle(sections);ColoredLightCache cache=new ColoredLightCache();sections.publish(cache,(x,y,z)->{});
@@ -166,10 +245,20 @@ public final class ColoredLightSmoke {
   private static void cacheLookupTransitions() throws Exception {
     ColoredLightCache cache=new ColoredLightCache();equal(0,cache.sample(8,8,8));
     int[] data=new int[4096];Arrays.fill(data,0xFF0000);
-    ColoredLightCache.Editor editor=cache.edit();editor.put(0,0,0,data,(x,y,z)->{});editor.commit();
+    ColoredLightCache.Editor editor=cache.edit();
+    int[] notifications={0};
+    editor.put(0,0,0,data,(x,y,z)->notifications[0]++);
+    equal(27,notifications[0]);
+    editor.put(64,0,0,data,(x,y,z)->{});
+    equal(0,cache.sample(8,8,8));
+    editor.commit();
+    long version=cache.version();
+    editor=cache.edit();editor.remove(65,0,0,(x,y,z)->{});editor.commit();
+    check(cache.version()==version,"Empty edit invalidated the RGB cache");
     equal(0xFF0000,cache.sample(8,8,8));equal(0xFF0000,cache.sample(9,8,8));equal(0,cache.sample(16,8,8));
     Arrays.fill(data,0x0000FF);editor=cache.edit();editor.put(0,0,0,data,(x,y,z)->{});editor.commit();
     equal(0x0000FF,cache.sample(8,8,8));
+    equal(0xFF0000,cache.sample(64*16,0,0));
     int local=cache.regionSignature(-2,0,-2,18,20,18);
     editor=cache.edit();editor.put(100,0,100,data,(x,y,z)->{});editor.commit();
     equal(local,cache.regionSignature(-2,0,-2,18,20,18));
@@ -1320,7 +1409,7 @@ public final class ColoredLightSmoke {
     for(int expected:new int[]{0,1,2}) {
       options.initGui();
       List<?> controls=(List<?>)screenButtons.get(options);
-      equal(7,controls.size());
+      equal(8,controls.size());
       net.minecraft.client.gui.GuiButton speedButton=null;
       for(Object control:controls) {
         net.minecraft.client.gui.GuiButton button=(net.minecraft.client.gui.GuiButton)control;
@@ -1331,6 +1420,14 @@ public final class ColoredLightSmoke {
       equal(expected,ru.givler.mbo.config.ColoredLightConfig.updateSpeed);
     }
     options.initGui();
+    boolean threaded=ru.givler.mbo.config.ColoredLightConfig.threadedPropagation;
+    for(int i=0;i<2;i++) {
+      net.minecraft.client.gui.GuiButton mode=null;
+      for(Object entry:(List<?>)screenButtons.get(options))if(((net.minecraft.client.gui.GuiButton)entry).id==7)mode=(net.minecraft.client.gui.GuiButton)entry;
+      optionClick.invoke(options,mode);
+      check(ru.givler.mbo.config.ColoredLightConfig.threadedPropagation==(i==0?!threaded:threaded),"RGB mode toggle");
+      equal(2,ru.givler.mbo.config.ColoredLightConfig.updateSpeed);
+    }
     net.minecraft.client.gui.GuiButton dynamicButton=null;
     for(Object control:(List<?>)screenButtons.get(options))if(((net.minecraft.client.gui.GuiButton)control).id==5)dynamicButton=(net.minecraft.client.gui.GuiButton)control;
     optionClick.invoke(options,dynamicButton);

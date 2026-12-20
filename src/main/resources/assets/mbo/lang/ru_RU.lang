@@ -1913,6 +1913,10 @@ mbo.light.offHint=При отключении данные света очища
 
 mbo.light.entities=RGB на сущностях
 mbo.light.dynamic=Динамический RGB
+mbo.light.mode=Расчёт RGB
+mbo.light.mode.adaptive=Адаптивный
+mbo.light.mode.threaded=Многопоточный
+mbo.light.modeHint=Многопоточный режим считает свет в отдельном потоке.
 mbo.light.speed=Обновление RGB
 mbo.light.speed.0=Низкое
 mbo.light.speed.1=Среднее
@@ -3083,6 +3087,8 @@ mbo.biome.BambooForest=Бамбуковый лес (Growthcraft)
 
 mbo.loading.world=Подготовка мира
 mbo.loading.enter=Вход в мир
+mbo.scene.space=Пробел
+mbo.scene.skip=Удерживайте для пропуска
 mbo.loading.ready=Мир готов
 mbo.loading.tip0=В тумане держитесь троп и берегов рек.
 mbo.loading.tip1=Перед дальней дорогой запаситесь едой и факелами.

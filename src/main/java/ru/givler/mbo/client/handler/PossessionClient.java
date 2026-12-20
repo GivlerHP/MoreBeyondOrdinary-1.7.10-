@@ -81,6 +81,7 @@ public final class PossessionClient extends Gui {
   @SubscribeEvent public void tick(TickEvent.ClientTickEvent e) {
     if(e.phase!=TickEvent.Phase.END)return;Minecraft mc=Minecraft.getMinecraft();
     if(mc.theWorld!=world){clearControl();revealed.clear();ghosts.clear();world=mc.theWorld;}
+    if (ru.givler.mbo.client.gui.ClientEntryStaging.localPause()) return;
     for(PacketPossessionState reveal:revealed.values())markControlled(reveal.id,!reveal.observing);
     if(flash>0)flash--;if(token==0)return;
     if(mc.thePlayer==null||mc.theWorld==null||!mc.thePlayer.isEntityAlive()){clearControl();return;}

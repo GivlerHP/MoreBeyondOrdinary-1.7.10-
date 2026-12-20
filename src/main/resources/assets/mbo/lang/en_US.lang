@@ -1624,6 +1624,10 @@ mbo.light.offHint=Disabling clears the lighting data.
 
 mbo.light.entities=Entity RGB lighting
 mbo.light.dynamic=Dynamic RGB
+mbo.light.mode=RGB calculation
+mbo.light.mode.adaptive=Adaptive
+mbo.light.mode.threaded=Multithreaded
+mbo.light.modeHint=Multithreaded mode computes light on a worker thread.
 mbo.light.speed=RGB updates
 mbo.light.speed.0=Low
 mbo.light.speed.1=Medium
@@ -2306,6 +2310,8 @@ mbo.debug.memoryPeak=Peak: %s MiB | Largest jump: +%s MiB
 
 mbo.loading.world=Preparing world
 mbo.loading.enter=Entering world
+mbo.scene.space=Space
+mbo.scene.skip=Hold to skip
 mbo.loading.ready=World ready
 mbo.loading.tip0=Follow paths and riverbanks in the mist.
 mbo.loading.tip1=Pack food and torches before a long journey.

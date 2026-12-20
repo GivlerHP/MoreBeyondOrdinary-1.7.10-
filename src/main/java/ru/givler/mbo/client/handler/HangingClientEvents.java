@@ -70,6 +70,7 @@ public final class HangingClientEvents {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null) { previousAnchor = null; previousSneak = false; return; }
+        if (ru.givler.mbo.client.gui.ClientEntryStaging.localPause()) return;
         if (!(mc.thePlayer.ridingEntity instanceof EntityHangingAnchor)) {
             previousAnchor = null;
             previousSneak = false;

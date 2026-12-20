@@ -130,7 +130,7 @@ import ru.givler.mbo.client.render.magic.RenderSpectralItem;
 import ru.givler.mbo.client.render.magic.RenderSpiritHorse;
 import ru.givler.mbo.client.sound.MovingSoundEntity;
 import ru.givler.mbo.config.GameplayConfig;
-import ru.givler.mbo.config.PlayerPingConfig;
+import ru.givler.mbo.config.ClientSettingsConfig;
 import ru.givler.mbo.core.CauldronHooks;
 import ru.givler.mbo.core.LadderHooks;
 import ru.givler.mbo.core.RailHooks;
@@ -261,7 +261,8 @@ public class ClientProxy extends CommonProxy {
     ru.givler.mbo.client.settings.ItemSpriteSettings.load(event.getModConfigurationDirectory());
     ru.givler.mbo.client.settings.MirrorSettings.load(event.getModConfigurationDirectory());
     super.preInit(event);
-    PlayerPingConfig.load(event.getModConfigurationDirectory());
+    ru.givler.mbo.client.gui.GuiCutscene.Controller.register();
+    ClientSettingsConfig.load(event.getModConfigurationDirectory());
     ru.givler.mbo.config.ColoredLightConfig.load(event.getModConfigurationDirectory());
     ru.givler.mbo.config.ColoredLightSources.configure(event.getModConfigurationDirectory());
   }

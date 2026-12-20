@@ -9,7 +9,7 @@ public final class AngelicaRenderTransformer implements IClassTransformer, Opcod
   @Override public byte[] transform(String name, String transformedName, byte[] bytes) {
     if (bytes == null) return bytes;
     if ("org.embeddedt.embeddium.impl.render.chunk.RenderSectionManager".equals(transformedName))
-      return timeEntry(traceEntryRebuilds(bytes));
+      return timeEntry(warmEntry(traceEntryRebuilds(bytes)));
     if ("org.embeddedt.embeddium.impl.render.chunk.compile.executor.ChunkBuilder".equals(transformedName))
       return timeEntry(bytes);
     if ("me.jellysquid.mods.sodium.client.gui.SodiumGameOptions".equals(transformedName))
@@ -59,6 +59,60 @@ public final class AngelicaRenderTransformer implements IClassTransformer, Opcod
     ClassWriter out = new ClassWriter(0);
     node.accept(out);
     return out.toByteArray();
+  }
+
+  private static byte[] warmEntry(byte[] bytes) {
+    ClassNode node = new ClassNode();
+    new ClassReader(bytes).accept(node, 0);
+    String owner = "ru/givler/mbo/client/gui/ClientEntryStaging";
+    MethodNode update = null;
+    MethodInsnNode gate = null;
+    for (MethodNode method : node.methods) {
+      if (!"updateChunks".equals(method.name) || !"(Z)V".equals(method.desc)) continue;
+      for (AbstractInsnNode n : method.instructions.toArray()) {
+        if (!(n instanceof MethodInsnNode)) continue;
+        MethodInsnNode call = (MethodInsnNode)n;
+        if (node.name.equals(call.owner) && "rebuildListHasUpdates".equals(call.name) && "()Z".equals(call.desc)) {
+          update = method;
+          gate = call;
+        }
+      }
+    }
+    if (gate == null) return bytes;
+    for (MethodNode method : node.methods) {
+      if (!method.name.equals("submitRebuildTasks") || (method.access & ACC_STATIC) != 0
+          || !method.desc.endsWith("/ChunkJobCollector;Lorg/embeddedt/embeddium/impl/render/chunk/ChunkUpdateType;)V"))
+        continue;
+      for (AbstractInsnNode n : method.instructions.toArray())
+        if (n instanceof MethodInsnNode && owner.equals(((MethodInsnNode)n).owner)) return bytes;
+      for (AbstractInsnNode n : method.instructions.toArray()) {
+        // Revisit the queue after each job, including when normal work just drained.
+        if (!(n instanceof MethodInsnNode)) continue;
+        MethodInsnNode queueTest = (MethodInsnNode)n;
+        if (!"java/util/ArrayDeque".equals(queueTest.owner) || !"isEmpty".equals(queueTest.name)
+            || !"()Z".equals(queueTest.desc)) continue;
+        InsnList probe = new InsnList();
+        probe.add(new InsnNode(DUP));
+        probe.add(new VarInsnNode(ALOAD, 0));
+        probe.add(new VarInsnNode(ALOAD, 2));
+        probe.add(new VarInsnNode(ALOAD, 1));
+        probe.add(new MethodInsnNode(INVOKEVIRTUAL, Type.getArgumentTypes(method.desc)[0].getInternalName(),
+            "canOffer", "()Z", false));
+        probe.add(new MethodInsnNode(INVOKESTATIC, owner, "warmEntry",
+            "(Ljava/util/ArrayDeque;Ljava/lang/Object;Ljava/lang/Object;Z)V", false));
+        method.instructions.insertBefore(n, probe);
+        method.maxStack = Math.max(method.maxStack, 5);
+        InsnList check = new InsnList();
+        check.add(new VarInsnNode(ALOAD, 0));
+        check.add(new MethodInsnNode(INVOKESTATIC, owner, "hasEntryWork", "(ZLjava/lang/Object;)Z", false));
+        update.instructions.insert(gate, check);
+        update.maxStack = Math.max(update.maxStack, 2);
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        return writer.toByteArray();
+      }
+    }
+    return bytes;
   }
 
   private static byte[] traceEntryRebuilds(byte[] bytes) {
@@ -140,7 +194,9 @@ public final class AngelicaRenderTransformer implements IClassTransformer, Opcod
       guard.add(new VarInsnNode(ALOAD, 0));
       guard.add(new FieldInsnNode(GETFIELD, node.name, field, "J"));
       guard.add(new InsnNode(LSUB));
-      guard.add(new LdcInsnNode(500_000L));
+      // Only collapse a second dispatch shortly after a successful poll. The
+      // outer present fence, exception propagation and input poll still run.
+      guard.add(new LdcInsnNode(1_500_000L));
       guard.add(new InsnNode(LCMP));
       guard.add(new JumpInsnNode(IFGE, proceed));
       // Never suppress two requests in a row, even in a busy event loop.

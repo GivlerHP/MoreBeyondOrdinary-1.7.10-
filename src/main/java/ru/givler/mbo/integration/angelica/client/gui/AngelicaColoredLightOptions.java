@@ -90,11 +90,14 @@ public final class AngelicaColoredLightOptions {
     pages.set(0, general.getClass().getConstructor(String.class, ImmutableList.class)
         .newInstance(general.getClass().getMethod("getName").invoke(general), ImmutableList.copyOf(groups)));
   }
+  private enum LightMode { ADAPTIVE, THREADED }
+
   public static Object createPage() throws ReflectiveOperationException {
     final Map<String,Object> values=new HashMap<String,Object>();
     values.put("enabled",ColoredLightConfig.enabled);values.put("entities",ColoredLightConfig.entityLighting);
     values.put("dynamic",ColoredLightConfig.dynamicLights);values.put("saturation",Math.round(ColoredLightConfig.strength*100));
     values.put("brightness",Math.round(ColoredLightConfig.brightnessGain*100));values.put("speed",ColoredLightConfig.updateSpeed);
+    values.put("mode",ColoredLightConfig.threadedPropagation ? LightMode.THREADED : LightMode.ADAPTIVE);
     values.put("particles",ParticleConfig.rgbLighting);
     Class<?> storageType=Class.forName(ROOT+"storage.OptionStorage");
     Object storage=Proxy.newProxyInstance(storageType.getClassLoader(),new Class<?>[]{storageType},(proxy,method,args)->{
@@ -112,6 +115,7 @@ public final class AngelicaColoredLightOptions {
     add(group,storage,storageType,"particles",Boolean.class,1,"particlesHint");
     add(group,storage,storageType,"dynamic",Boolean.class,1,"dynamicHint");
     add(group,storage,storageType,"speed",Integer.class,2,"speedHint");
+    add(group,storage,storageType,"mode",LightMode.class,1,"modeHint");
     Object built=group.getClass().getMethod("build").invoke(group);
     return Class.forName(ROOT+"OptionPage").getConstructor(String.class,ImmutableList.class)
         .newInstance("RGB-MBO",ImmutableList.of(built));
@@ -126,6 +130,11 @@ public final class AngelicaColoredLightOptions {
     Function<Object,Object> control=option->{try {
       Class<?> optionType=Class.forName(ROOT+"Option");
       if(valueType==Boolean.class)return Class.forName(ROOT+"control.TickBoxControl").getConstructor(optionType).newInstance(option);
+      if(valueType==LightMode.class) {
+        String[] labels={I18n.format("mbo.light.mode.adaptive"), I18n.format("mbo.light.mode.threaded")};
+        return Class.forName(ROOT+"control.CyclingControl")
+            .getConstructor(optionType,Class.class,String[].class).newInstance(option,valueType,labels);
+      }
       if(valueType==ItemSpriteSettings.Mode.class) {
         String[] labels={
             I18n.format("mbo.light.itemOutline.firstPerson"),
@@ -163,6 +172,7 @@ public final class AngelicaColoredLightOptions {
     boolean dynamicChanged=dynamic!=ColoredLightConfig.dynamicLights;
     ColoredLightConfig.enabled=enabled;ColoredLightConfig.entityLighting=entities;ColoredLightConfig.dynamicLights=dynamic;
     ColoredLightConfig.strength=saturation;ColoredLightConfig.brightnessGain=brightness;ColoredLightConfig.updateSpeed=(Integer)values.get("speed");
+    ColoredLightConfig.threadedPropagation=values.get("mode")==LightMode.THREADED;
     ParticleConfig.rgbLighting=(Boolean)values.get("particles");ParticleConfig.save();
     if(!entities)ColoredEntityLightHooks.release();
     ColoredLightConfig.saveUserOptions();

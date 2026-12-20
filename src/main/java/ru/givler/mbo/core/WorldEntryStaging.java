@@ -118,6 +118,19 @@ public final class WorldEntryStaging {
             return;
         }
         serviceEntries(tickStart);
+        if (WorldEntryTransformer.pacedSaves && pending.isEmpty())
+            ru.givler.mbo.server.AutosavePacer.tick(tickStart);
+    }
+
+    static void cancelLocal(net.minecraft.server.MinecraftServer server) {
+        for (Map.Entry<NetworkManager, Entry> item : pending.entrySet()) {
+            Entry entry = item.getValue();
+            if (entry.local && entry.world.func_73046_m() == server) pending.remove(item.getKey(), entry);
+        }
+    }
+
+    static void sendCompletion(NetworkManager network) {
+        network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, new byte[]{5}));
     }
 
     static void serviceEntries(long tickStart) {
@@ -135,7 +148,8 @@ public final class WorldEntryStaging {
                         pending.remove(network, entry);
                         ChannelPipeline pipeline = network.channel().pipeline();
                         if (pipeline.get(INPUT_GATE) != null) pipeline.remove(INPUT_GATE);
-                        network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, new byte[]{5}));
+                        sendCompletion(network);
+                        if (entry.local) LocalEntryPause.completionSent(network);
                         LogManager.getLogger("MBO").info("Entry scene ended for {} ({}, {} chunks sent)",
                                 entry.player.getCommandSenderName(),
                                 entry.result == LOCAL_FALLBACK ? "local timeout" : "ready", entry.chunksSent);
@@ -209,19 +223,25 @@ public final class WorldEntryStaging {
                 byte[] season = EntrySeasonSync.snapshot(world);
                 if (season != null) network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, season));
             }
-            int batch = local ? 16 : 1;
             long now = System.nanoTime();
+            if (local && now - started < CHUNK_LIMIT && !LocalEntryPause.allowTransfer(now)) return;
+            int batch = local ? LocalEntryPause.transferBatch(nextChunk) : 1;
+            int coldLimit = local ? LocalEntryPause.batchSize(nextChunk, false) : 1;
             // Reserve headroom for packet encoding and other end-of-tick handlers.
             long budget = Math.max(1_000_000L, Math.min(10_000_000L, 40_000_000L - (now - tickStart)));
             batches++;
             List<Chunk> prepared = new ArrayList<>(batch);
             for (int i = 0; i < batch && nextChunk < offsets.size(); i++) {
-                int[] offset = offsets.get(nextChunk++);
+                int[] offset = offsets.get(nextChunk);
                 int x = cx + offset[0], z = cz + offset[1];
                 boolean loaded = world.theChunkProviderServer.chunkExists(x, z);
+                // Extra slots are for resident terrain only. Keep cold loads in the regular budget.
+                if (!loaded && i >= coldLimit) break;
+                nextChunk++;
                 Chunk chunk = world.theChunkProviderServer.loadChunk(x, z);
                 if (chunk != null && !(chunk instanceof EmptyChunk)) {
                     prepared.add(chunk);
+                    if (local) LocalEntryPause.stageChunk(chunk);
                     chunksSent++;
                     if (nextChunk == contiguous + 1) contiguous++;
                 }

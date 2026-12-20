@@ -28,7 +28,7 @@ public final class AngelicaOptionsSmoke { public static final class ScaleValue {
     Object page=AngelicaColoredLightOptions.createPage();
     if(!"RGB-MBO".equals(page.getClass().getMethod("getName").invoke(page)))throw new AssertionError("Page title");
     List<?> options=(List<?>)page.getClass().getMethod("getOptions").invoke(page);
-    if(options.size()!=7)throw new AssertionError("Missing RGB options");
+    if(options.size()!=8)throw new AssertionError("Missing RGB options");
     Object particleLight=options.get(4);
     if(!"mbo.light.particles".equals(particleLight.getClass().getMethod("getName").invoke(particleLight)))throw new AssertionError("Particle light is not in RGB tab");
     String root="me.jellysquid.mods.sodium.client.gui.options.";
@@ -73,10 +73,19 @@ public final class AngelicaOptionsSmoke { public static final class ScaleValue {
     type.getMethod("reset").invoke(enabled);
     if(!Boolean.FALSE.equals(type.getMethod("hasChanged").invoke(enabled)))throw new AssertionError("Undo failed");
     for(Object option:options)if(option.getClass().getMethod("getControl").invoke(option)==null)throw new AssertionError("Native control missing");
+    Object mode=options.get(7);
+    Object original=type.getMethod("getValue").invoke(mode);
+    Object[] choices=original.getClass().getEnumConstants();
+    boolean threaded=ColoredLightConfig.threadedPropagation;
+    type.getMethod("setValue",Object.class).invoke(mode,choices[threaded?0:1]);
+    if(!Boolean.TRUE.equals(type.getMethod("hasChanged").invoke(mode)) || threaded!=ColoredLightConfig.threadedPropagation)
+      throw new AssertionError("RGB mode must wait for Apply");
+    type.getMethod("reset").invoke(mode);
+    if(original!=type.getMethod("getValue").invoke(mode))throw new AssertionError("RGB mode undo failed");
     Object speed=options.get(6),control=speed.getClass().getMethod("getControl").invoke(speed);
     Field formatter=control.getClass().getDeclaredField("mode");formatter.setAccessible(true);
     Class<?> formatterType=Class.forName("me.jellysquid.mods.sodium.client.gui.options.control.ControlValueFormatter");
     for(int i=0;i<3;i++)if(formatterType.getMethod("format",int.class).invoke(formatter.get(control),i)==null)throw new AssertionError("Speed label missing");
-    System.out.println("Actual Angelica API: RGB-MBO native page, seven controls, pending Apply/Undo semantics and speed labels passed");
+    System.out.println("Actual Angelica API: RGB-MBO native page, eight controls, pending Apply/Undo semantics and speed labels passed");
   }
 }

@@ -114,9 +114,54 @@ public final class WorldEntryTransformer implements IClassTransformer, Opcodes {
         return writer.toByteArray();
     }
 
+    static volatile boolean pacedSaves;
+
+    // Filter only MBO's extra save passes. Keep Forge's serialization, session
+    // checks, save events, exception handling and dirty flag updates intact.
+    private static byte[] paceSaves(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        String hook = "ru/givler/mbo/server/AutosavePacer";
+        for (MethodNode method : node.methods) {
+            if (!named(method, "saveChunks", "func_73151_a", "a") || (method.access & ACC_STATIC) != 0
+                    || !("(ZLnet/minecraft/util/IProgressUpdate;)Z".equals(method.desc)
+                    || "(ZLqk;)Z".equals(method.desc))) continue;
+            MethodInsnNode site = null;
+            for (AbstractInsnNode n : method.instructions.toArray()) {
+                if (!(n instanceof MethodInsnNode)) continue;
+                MethodInsnNode call = (MethodInsnNode)n;
+                if (hook.equals(call.owner)) return bytes;
+                if (!"net/minecraft/world/chunk/Chunk".equals(call.owner) && !"apx".equals(call.owner)) continue;
+                if (!"(Z)Z".equals(call.desc) || !("needsSaving".equals(call.name)
+                        || "func_76601_a".equals(call.name) || "a".equals(call.name))) continue;
+                if (site != null) return bytes;
+                site = call;
+            }
+            if (site == null || !(site.getPrevious() instanceof VarInsnNode)
+                    || site.getPrevious().getOpcode() != ILOAD || ((VarInsnNode)site.getPrevious()).var != 1)
+                return bytes;
+            AbstractInsnNode load = site.getPrevious().getPrevious();
+            if (!(load instanceof VarInsnNode) || load.getOpcode() != ALOAD) return bytes;
+            InsnList filter = new InsnList();
+            filter.add(new VarInsnNode(ALOAD, 2));
+            filter.add(new VarInsnNode(ALOAD, ((VarInsnNode)load).var));
+            filter.add(new MethodInsnNode(INVOKESTATIC, hook, "allow", "(ZLjava/lang/Object;Ljava/lang/Object;)Z", false));
+            method.instructions.insert(site, filter);
+            method.maxStack = Math.max(method.maxStack, 3);
+            ClassWriter writer = new ClassWriter(0);
+            node.accept(writer);
+            byte[] result = writer.toByteArray();
+            pacedSaves = true;
+            return result;
+        }
+        return bytes;
+    }
+
     @Override
     public byte[] transform(String name, String target, byte[] bytes) {
         if (bytes == null) return null;
+        if ("net.minecraft.world.gen.ChunkProviderServer".equals(target)) return paceSaves(bytes);
+        if (EntryPauseCompat.targets(target)) return EntryPauseCompat.apply(target, bytes);
         if ("codechicken.nei.NEIClientConfig".equals(target)) return timeConfigWrites(bytes);
         if ("net.minecraft.network.NetworkManager".equals(target)) return timePackets(bytes);
         if ("org.blockartistry.mod.DynSurround.client.sound.SoundManager".equals(target))

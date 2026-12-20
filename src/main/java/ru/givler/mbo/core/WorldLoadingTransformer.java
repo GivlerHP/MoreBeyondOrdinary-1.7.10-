@@ -31,6 +31,22 @@ public final class WorldLoadingTransformer implements IClassTransformer, Opcodes
                 }
                 if (!"cpw/mods/fml/client/FMLClientHandler".equals(call.owner)) continue;
                 if (minecraft && "startIntegratedServer".equals(call.name)) {
+                    // Only the wait loop in launchIntegratedServer. Do not touch other sleeps
+                    // or the simulation tick rate. Forge resets the loading timer each pass.
+                    for (AbstractInsnNode step = call.getNext(); step != null; step = step.getNext()) {
+                        if (!(step instanceof MethodInsnNode)) continue;
+                        MethodInsnNode wait = (MethodInsnNode) step;
+                        if (wait.owner.equals("ru/givler/mbo/client/gui/SingleplayerLoading")
+                                && wait.name.equals("beginStartup")) return bytes;
+                        if (!"java/lang/Thread".equals(wait.owner) || !"sleep".equals(wait.name)
+                                || !"(J)V".equals(wait.desc)) continue;
+                        AbstractInsnNode delay = wait.getPrevious();
+                        if (delay instanceof LdcInsnNode && Long.valueOf(200L).equals(((LdcInsnNode)delay).cst)) {
+                            method.instructions.insertBefore(wait, new MethodInsnNode(INVOKESTATIC,
+                                    "ru/givler/mbo/client/gui/SingleplayerLoading", "startupDelay", "(J)J", false));
+                            break;
+                        }
+                    }
                     method.instructions.insert(call, hook("beginStartup"));
                     for (AbstractInsnNode end : method.instructions.toArray())
                         if (end.getOpcode() == RETURN) method.instructions.insertBefore(end, hook("endStartup"));
@@ -68,6 +84,15 @@ public final class WorldLoadingTransformer implements IClassTransformer, Opcodes
             code.add(normal);
             code.add(new FrameNode(F_SAME, 0, null, 0, null));
             method.instructions.insert(code);
+            for (MethodNode stop : node.methods) {
+                if (!"()V".equals(stop.desc) || !("stopServer".equals(stop.name)
+                        || "func_71260_j".equals(stop.name) || "o".equals(stop.name))) continue;
+                InsnList cleanup = new InsnList();
+                cleanup.add(new VarInsnNode(ALOAD, 0));
+                cleanup.add(new MethodInsnNode(INVOKESTATIC, "ru/givler/mbo/core/LocalEntryPause",
+                        "stopped", "(L" + node.name + ";)V", false));
+                stop.instructions.insert(cleanup);
+            }
             return true;
         }
         return false;

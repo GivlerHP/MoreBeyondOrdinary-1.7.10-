@@ -31,6 +31,7 @@ import ru.givler.mbo.core.TickRateHooks;
 import ru.givler.mbo.gui.MboGuiHandler;
 import ru.givler.mbo.handler.FaunaEvents;
 import ru.givler.mbo.handler.SkeletonCombatEvents;
+import ru.givler.mbo.entity.ai.ZombieMoveHelper;
 import ru.givler.mbo.handler.FaunaAquaticSpawner;
 import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
 import ru.givler.mbo.integration.biomesoplenty.FaunaBiomesOPlenty;
@@ -75,6 +76,7 @@ public class MoreBeyondOrdinary {
     VanillaBlockReplacer.replaceTrapdoor();
     proxy.preInit(event);
     proxy.initPackets();
+    ru.givler.mbo.cutscene.Cutscenes.init(event.getModConfigurationDirectory());
     ru.givler.mbo.core.WorldEntryStaging.install();
     EntityMobRegistry.registerEntities();
     MinecraftForge.EVENT_BUS.register(new FaunaEvents());
@@ -83,6 +85,7 @@ public class MoreBeyondOrdinary {
     FMLCommonHandler.instance().bus().register(wardrobeEvents);
     MinecraftForge.EVENT_BUS.register(new ru.givler.mbo.data.world.QuarterCubeData.Events());
     MinecraftForge.EVENT_BUS.register(new SkeletonCombatEvents());
+    MinecraftForge.EVENT_BUS.register(new ZombieMoveHelper.Events());
     MinecraftForge.EVENT_BUS.register(new UndeadEvents());
     MinecraftForge.EVENT_BUS.register(new EffectArrowEvents());
     MagicEntityRegistry.registerEntities();
@@ -121,6 +124,7 @@ public class MoreBeyondOrdinary {
   public void serverStarting(FMLServerStartingEvent event) {
     TickRateHooks.setServerRate(20);
     event.registerServerCommand(new CommandTick());
+    event.registerServerCommand(new ru.givler.mbo.cutscene.Cutscenes());
     // Registering commands with vanilla names replaces their command-map entries.
     // Both implementations delegate all unchanged syntax to the vanilla commands.
     event.registerServerCommand(new CommandEffectExtended());
@@ -137,6 +141,7 @@ public class MoreBeyondOrdinary {
 
   @Mod.EventHandler
   public void serverStopped(FMLServerStoppedEvent event) {
+    ru.givler.mbo.cutscene.Cutscenes.reset();
     TickRateHooks.setServerRate(20);
   }
 
