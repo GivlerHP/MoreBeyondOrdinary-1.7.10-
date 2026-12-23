@@ -44,6 +44,7 @@ public final class ModelMBOAxolotl extends ModelMBOFrog {
       setupPlayDeadAnimation(dead);
       applyMirrorLegRotations(1 - Math.min(ground, moving));
     }
+    caughtLimbs(entity, age, false);
     for (Node node : roots) draw(node, scale);
   }
 

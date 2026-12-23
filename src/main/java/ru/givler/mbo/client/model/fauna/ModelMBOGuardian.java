@@ -1,12 +1,15 @@
 package ru.givler.mbo.client.model.fauna;
 
+import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
+
 import net.minecraft.client.model.ModelBase;
+import ru.givler.mbo.client.model.TrapPoseModel;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import ru.givler.mbo.entity.fauna.EntityMBOGuardian;
 
-public final class ModelMBOGuardian extends ModelBase {
+public final class ModelMBOGuardian extends ModelBase implements TrapPoseModel {
   private static final float[] XR = {1.75F, .25F, 0, 0, .5F, .5F, .5F, .5F, 1.25F, .75F, 0, 0},
       YR = {0, 0, 0, 0, .25F, 1.75F, 1.25F, .75F, 0, 0, 0, 0},
       ZR = {0, 0, .25F, 1.75F, 0, 0, 0, 0, 0, 0, .75F, 1.25F};
@@ -66,6 +69,7 @@ public final class ModelMBOGuardian extends ModelBase {
       spikes[i].setRotationPoint(X[i] * offset, 16 + Y[i] * offset, Z[i] * offset);
     }
     float wave = MathHelper.sin(age * (guardian.swimming() ? .6F : .15F));
+    wave += FaunaMineFantasy.struggle(entity, age - entity.ticksExisted) * MathHelper.sin(age) * 1.4F;
     tail[0].rotateAngleY = wave * (float) Math.PI * .05F;
     tail[1].rotateAngleY = wave * (float) Math.PI * .1F;
     tail[2].rotateAngleY = wave * (float) Math.PI * .15F;

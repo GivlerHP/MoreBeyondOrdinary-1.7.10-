@@ -47,6 +47,7 @@ public final class ModelMBOCamel extends ModelMBOFrog {
       node.geometry.isHidden = saddlePass ? !equipment : equipment;
       if (name.equals("reins") && camel.riddenByEntity == null) node.geometry.isHidden = true;
     }
+    caughtLimbs(entity, age, false);
     for (Node root : roots) draw(root, scale);
   }
 }

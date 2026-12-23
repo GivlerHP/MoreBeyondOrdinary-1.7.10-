@@ -2,6 +2,7 @@ package ru.givler.mbo.client.render.monster;
 
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
+import ru.givler.mbo.client.model.monster.ModelTrapBiped;
 import net.minecraft.client.renderer.entity.RenderSkeleton;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.monster.EntitySkeleton;
@@ -22,6 +23,8 @@ public final class RenderMBOVariantSkeleton extends RenderSkeleton {
             : new ResourceLocation("mbo:textures/entity/skeleton/" + variant + "_overlay.png");
     modelBipedMain = new ModelMBOVariantSkeleton(variant);
     mainModel = modelBipedMain;
+    field_82423_g = new ModelTrapBiped(1F, modelBipedMain);
+    field_82425_h = new ModelTrapBiped(.5F, modelBipedMain);
   }
 
   @Override
@@ -48,6 +51,8 @@ public final class RenderMBOVariantSkeleton extends RenderSkeleton {
   }
 
   private static void draw(ModelRenderer layer, ModelRenderer original) {
+    layer.offsetY = original.offsetY;
+    layer.offsetZ = original.offsetZ;
     layer.rotateAngleX = original.rotateAngleX;
     layer.rotateAngleY = original.rotateAngleY;
     layer.rotateAngleZ = original.rotateAngleZ;

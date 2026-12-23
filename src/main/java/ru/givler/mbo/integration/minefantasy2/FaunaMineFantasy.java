@@ -25,6 +25,27 @@ public final class FaunaMineFantasy {
     juicyBerries = GameRegistry.findItem("minefantasy2", "MF2_food_berriesJuicy");
   }
 
+  /** Client pose supplied by the trap. Zero means ordinary locomotion. */
+  public static int trappedPaw(net.minecraft.entity.Entity animal) {
+    return animal.getEntityData().getInteger("MF2JawPaw");
+  }
+
+  /** The trap sends the age of each captive, including fish without a pinned foot. */
+  public static float struggle(net.minecraft.entity.Entity animal, float partial) {
+    net.minecraft.nbt.NBTTagCompound data = animal.getEntityData();
+    if (!data.hasKey("MF2JawAge")) return 0F;
+    float age = data.getInteger("MF2JawAge") + partial;
+    int duration = data.getInteger("MF2JawDuration");
+    if (duration > 0) {
+      float t = Math.max(0F, Math.min(1F, age / duration));
+      return (float) Math.sin(Math.PI * t * t);
+    }
+    float phase = age % 76F;
+    if (phase < 12F) return (float) Math.sin(phase * Math.PI / 12);
+    if (phase >= 18F && phase < 26F) return .7F * (float) Math.sin((phase - 18F) * Math.PI / 8);
+    return 0F;
+  }
+
   public static boolean isBerry(ItemStack stack) {
     return stack != null
         && (berries != null && stack.getItem() == berries

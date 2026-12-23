@@ -1,13 +1,16 @@
 package ru.givler.mbo.client.model.fauna;
 
+import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
+
 import java.util.*;
 import net.minecraft.client.model.ModelBase;
+import ru.givler.mbo.client.model.TrapPoseModel;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import ru.givler.mbo.entity.fauna.EntityMBOFish;
 
-public abstract class ModelMBOFish extends ModelBase {
+public abstract class ModelMBOFish extends ModelBase implements TrapPoseModel {
   private final String kind;
   private final Map<String, ModelRenderer> parts = new HashMap<String, ModelRenderer>();
   private final List<ModelRenderer> roots = new ArrayList<ModelRenderer>();
@@ -50,6 +53,7 @@ public abstract class ModelMBOFish extends ModelBase {
   public void render(
       Entity entity, float swing, float amount, float age, float yaw, float pitch, float scale) {
     EntityMBOFish fish = (EntityMBOFish) entity;
+    age += FaunaMineFantasy.struggle(entity, age - entity.ticksExisted) * 9F;
     if (kind.startsWith("Pufferfish")) {
       String suffix = kind.equals("PufferfishSmall") ? "_fin" : "_blue_fin";
       parts.get("right" + suffix).rotateAngleZ = -.2F + .4F * MathHelper.sin(age * .2F);

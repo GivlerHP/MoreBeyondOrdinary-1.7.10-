@@ -1,15 +1,18 @@
 package ru.givler.mbo.client.model.fauna;
 
+import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.model.ModelBase;
+import ru.givler.mbo.client.model.TrapPoseModel;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import org.lwjgl.opengl.GL11;
 import ru.givler.mbo.entity.fauna.EntityMBOTurtle;
 
-public abstract class ModelMBOTurtle extends ModelBase {
+public abstract class ModelMBOTurtle extends ModelBase implements TrapPoseModel {
   protected final Map<String, ModelRenderer> parts = new LinkedHashMap<String, ModelRenderer>();
 
   protected ModelMBOTurtle(int width, int height) {
@@ -44,7 +47,16 @@ public abstract class ModelMBOTurtle extends ModelBase {
       ModelRenderer leg = parts.get(name);
       leg.rotateAngleX = leg.rotateAngleY = leg.rotateAngleZ = 0;
     }
-    if (!turtle.isInWater() && turtle.onGround) {
+    int paw = FaunaMineFantasy.trappedPaw(entity);
+    if (paw != 0) {
+      float pull = FaunaMineFantasy.struggle(entity, age - entity.ticksExisted);
+      for (int i = 0; i < 4; i++) {
+        if ((i + 2) % 4 + 1 == paw) continue;
+        ModelRenderer leg = parts.get(names[i]);
+        leg.rotateAngleY = (i % 2 == 0 ? -1 : 1) * pull * .65F;
+        leg.rotateAngleZ = (i % 2 == 0 ? 1 : -1) * pull * .25F;
+      }
+    } else if (!turtle.isInWater() && turtle.onGround) {
       float lay = turtle.isLayingEgg() ? 4 : 1, amplitude = turtle.isLayingEgg() ? 2 : 1;
       float front = MathHelper.cos(lay * phase * 5) * 8 * amount * amplitude,
           hind = MathHelper.cos(phase * 5) * 3 * amount;

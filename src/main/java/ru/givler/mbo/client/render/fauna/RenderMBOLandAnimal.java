@@ -25,6 +25,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import ru.givler.mbo.client.model.fauna.ModelMBOLandAnimal;
 import ru.givler.mbo.entity.fauna.EntityMBOFox;
+import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
 import ru.givler.mbo.entity.fauna.EntityMBOPanda;
 import ru.givler.mbo.integration.minefantasy2.FaunaItemRendering;
 
@@ -57,7 +58,7 @@ public final class RenderMBOLandAnimal extends RenderLiving {
     }
     if (entity instanceof EntityMBOFox) {
       EntityMBOFox fox = (EntityMBOFox) entity;
-      texture = (fox.snowy() ? "fox_snow" : "fox") + (fox.state() == 1 ? "_sleep" : "");
+      texture = (fox.snowy() ? "fox_snow" : "fox") + (fox.state() == 1 && FaunaMineFantasy.trappedPaw(fox) == 0 ? "_sleep" : "");
     }
     return new ResourceLocation(
         "mbo", "textures/entity/" + species + "/" + texture + (baby ? "_baby" : "") + ".png");
@@ -66,6 +67,7 @@ public final class RenderMBOLandAnimal extends RenderLiving {
   @Override
   protected void rotateCorpse(EntityLivingBase entity, float age, float yaw, float partial) {
     super.rotateCorpse(entity, age, yaw, partial);
+    if (FaunaMineFantasy.trappedPaw(entity) != 0) return;
     if (entity instanceof EntityMBOFox && ((EntityMBOFox) entity).state() == 3)
       GL11.glRotatef(
           entity.prevRotationPitch + (entity.rotationPitch - entity.prevRotationPitch) * partial,

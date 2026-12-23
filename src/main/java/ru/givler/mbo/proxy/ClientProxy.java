@@ -101,6 +101,9 @@ import ru.givler.mbo.client.render.fauna.RenderMBOGlowSquid;
 import ru.givler.mbo.client.render.fauna.RenderMBOGuardian;
 import ru.givler.mbo.client.render.fauna.RenderMBOCamel;
 import ru.givler.mbo.entity.fauna.EntityMBOCamel;
+import ru.givler.mbo.entity.fauna.EntityMBOUndeadHorse;
+import ru.givler.mbo.client.model.fauna.ModelMBOHorse;
+import net.minecraft.client.renderer.entity.RenderHorse;
 import ru.givler.mbo.entity.fauna.EntityMBOCamelHusk;
 import ru.givler.mbo.entity.fauna.EntityMBOCamelSeat;
 import ru.givler.mbo.entity.fauna.EntityMBOFrog;
@@ -558,6 +561,8 @@ public class ClientProxy extends CommonProxy {
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOGlowSquid.class,new RenderMBOGlowSquid());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOGuardian.class,new RenderMBOGuardian());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOElderGuardian.class,new RenderMBOGuardian());
+    RenderingRegistry.registerEntityRenderingHandler(EntityMBOUndeadHorse.class,
+        new RenderHorse(new ModelMBOHorse(), .75F));
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOCamel.class,new RenderMBOCamel());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOCamelHusk.class,new RenderMBOCamel());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOCamelSeat.class,new RenderMBOBoatSeat());

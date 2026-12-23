@@ -7,16 +7,18 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.model.ModelBase;
+import ru.givler.mbo.client.model.TrapPoseModel;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import org.lwjgl.opengl.GL11;
 import ru.givler.mbo.entity.fauna.EntityMBOFox;
+import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
 import ru.givler.mbo.entity.fauna.EntityMBOGoat;
 import ru.givler.mbo.entity.fauna.EntityMBOPanda;
 
 /** Original adult/cub meshes and modern procedural quadruped animation. */
-public final class ModelMBOLandAnimal extends ModelBase {
+public final class ModelMBOLandAnimal extends ModelBase implements TrapPoseModel {
   private final boolean baby;
   private final Map<String, ModelRenderer> parts = new LinkedHashMap<String, ModelRenderer>();
   private final Map<String, float[]> scales = new LinkedHashMap<String, float[]>();
@@ -73,16 +75,20 @@ public final class ModelMBOLandAnimal extends ModelBase {
     parts.get("left_front_leg").rotateAngleX = step;
     parts.get("left_hind_leg").rotateAngleX = opposite;
     parts.get("right_front_leg").rotateAngleX = opposite;
+    int paw = FaunaMineFantasy.trappedPaw(entity);
     if (entity instanceof EntityMBOGoat) {
       EntityMBOGoat goat = (EntityMBOGoat) entity;
       parts.get("left_horn").showModel = goat.leftHorn();
       parts.get("right_horn").showModel = goat.rightHorn();
       float ram = goat.ramHead(age - goat.ticksExisted);
-      if (ram > 0) head.rotateAngleX = ram;
+      if (paw == 0 && ram > 0) head.rotateAngleX = ram;
+    }
+    if (paw != 0) {
+      animateCaught(paw, age, FaunaMineFantasy.struggle(entity, age - entity.ticksExisted));
     } else if (entity instanceof EntityMBOFox) {
       if (baby) babyWalk(phase, amount);
       animateFox((EntityMBOFox) entity, age);
-    } else animatePanda((EntityMBOPanda) entity, age);
+    } else if (entity instanceof EntityMBOPanda) animatePanda((EntityMBOPanda) entity, age);
     for (Part part : definition.parts)
       if (part.parent == null) {
         ModelRenderer model = parts.get(part.name);
@@ -160,6 +166,43 @@ public final class ModelMBOLandAnimal extends ModelBase {
       lh.rotateAngleX = .5F * MathHelper.sin(age * .5F);
       rf.rotateAngleX = .5F * MathHelper.sin(age * .5F);
       lf.rotateAngleX = -.5F * MathHelper.sin(age * .5F);
+    }
+  }
+
+  private static final String[] FEET = {
+    "right_front_leg", "left_front_leg", "right_hind_leg", "left_hind_leg"
+  };
+
+  private void animateCaught(int paw, float time, float pull) {
+    float side = (paw & 1) == 1 ? -1F : 1F;
+    float direction = paw <= 2 ? 1F : -1F;
+    float breath = MathHelper.sin(time * .22F);
+    float size = baby ? .46F : 1F;
+    ModelRenderer body = parts.get("body"), head = parts.get("head");
+    body.rotationPointY += size * (.32F + .16F * breath - .74F * pull);
+    body.rotationPointZ += size * direction * .58F * pull;
+    body.rotateAngleX += direction * .09F * pull;
+    head.rotationPointY += size * (.65F + .18F * breath - 1.25F * pull);
+    head.rotateAngleX = .42F + .05F * breath - .66F * pull;
+    head.rotateAngleY = side * (.43F + .12F * breath - .29F * pull);
+    head.rotateAngleZ = side * (.09F + .12F * pull);
+    for (int i = 0; i < FEET.length; i++) {
+      ModelRenderer leg = parts.get(FEET[i]);
+      if (i == paw - 1) {
+        // Keep the toes seated on the pressure plate throughout the pull.
+        leg.rotateAngleX = 0;
+        leg.rotationPointY -= 1.25F;
+      } else {
+        float lift = (i == ((paw - 1) ^ 1) ? 1F : .38F) * pull;
+        leg.rotateAngleX = direction * (.08F + .48F * lift);
+        leg.rotationPointY -= size * .85F * lift;
+        leg.rotateAngleZ = (i % 2 == 0 ? .1F : -.1F) * pull;
+      }
+    }
+    ModelRenderer tail = parts.get("tail");
+    if (tail != null) {
+      tail.rotateAngleY += MathHelper.sin(time * .45F) * (.13F + .43F * pull);
+      tail.rotateAngleX += .25F * pull;
     }
   }
 

@@ -2,7 +2,7 @@ package ru.givler.mbo.client.render.magic;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.model.ModelHorse;
+import ru.givler.mbo.client.model.fauna.ModelMBOHorse;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
@@ -14,7 +14,7 @@ public final class RenderSpiritHorse extends RenderLiving {
       new ResourceLocation("mbo", "textures/entity/magic/spirit_horse.png");
 
   public RenderSpiritHorse() {
-    super(new ModelHorse(), 0.75F);
+    super(new ModelMBOHorse(), 0.75F);
   }
 
   @Override

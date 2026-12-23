@@ -1,7 +1,7 @@
 package ru.givler.mbo.client.render.monster;
 
 import cpw.mods.fml.client.registry.RenderingRegistry;
-import net.minecraft.client.model.ModelIronGolem;
+import ru.givler.mbo.client.model.monster.ModelStoneGolem;
 import net.minecraft.client.renderer.entity.RenderIronGolem;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
@@ -14,7 +14,7 @@ public class RenderStoneGolem extends RenderIronGolem {
 
   public RenderStoneGolem() {
     super();
-    this.mainModel = new ModelIronGolem();
+    this.mainModel = new ModelStoneGolem();
   }
 
   @Override

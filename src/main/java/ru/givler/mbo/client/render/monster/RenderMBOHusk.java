@@ -1,5 +1,6 @@
 package ru.givler.mbo.client.render.monster;
 
+import ru.givler.mbo.client.model.monster.ModelTrapBiped;
 import net.minecraft.client.renderer.entity.RenderBiped;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
@@ -11,6 +12,8 @@ public final class RenderMBOHusk extends RenderBiped {
 
   public RenderMBOHusk() {
     super(new ModelMBOHusk(), .5F);
+    field_82423_g = new ModelTrapBiped(1F, modelBipedMain);
+    field_82425_h = new ModelTrapBiped(.5F, modelBipedMain);
   }
 
   @Override

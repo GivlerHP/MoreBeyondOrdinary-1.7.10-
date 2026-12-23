@@ -1,6 +1,9 @@
 package ru.givler.mbo.client.model.fauna;
 
+import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
+
 import net.minecraft.client.model.ModelBase;
+import ru.givler.mbo.client.model.TrapPoseModel;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
@@ -8,7 +11,7 @@ import org.lwjgl.opengl.GL11;
 import ru.givler.mbo.entity.fauna.EntityMBOPolarBear;
 
 /** Adult and cub geometry and standing animation from 26.3-snapshot-1. */
-public final class ModelMBOPolarBear extends ModelBase {
+public final class ModelMBOPolarBear extends ModelBase implements TrapPoseModel {
   private final ModelRenderer head, body;
   private final ModelRenderer[] legs = new ModelRenderer[4];
   private final boolean cub;
@@ -68,7 +71,8 @@ public final class ModelMBOPolarBear extends ModelBase {
   @Override
   public void setRotationAngles(float phase,float amount,float age,float yaw,float pitch,float scale,Entity entity) {
     EntityMBOPolarBear bear = (EntityMBOPolarBear) entity;
-    float stand = bear.standScale(age - bear.ticksExisted);
+    int paw = FaunaMineFantasy.trappedPaw(bear);
+    float stand = paw != 0 ? 0 : bear.standScale(age - bear.ticksExisted);
     stand *= stand;
     head.setRotationPoint(0, cub ? 18.625F : 10, cub ? -5.75F : -16);
     head.rotateAngleY = yaw / (180F / (float) Math.PI);
@@ -84,6 +88,15 @@ public final class ModelMBOPolarBear extends ModelBase {
           MathHelper.cos(phase * .6662F + ((i == 0 || i == 3) ? 0 : (float) Math.PI))
               * 1.4F
               * amount;
+    }
+    if (paw != 0) {
+      float pull = FaunaMineFantasy.struggle(bear, age - bear.ticksExisted);
+      for (int i = 0; i < 4; i++) {
+        boolean caught = (i + 2) % 4 + 1 == paw;
+        legs[i].rotateAngleX = caught ? 0 : (i < 2 ? -.23F : .35F) * pull;
+        if (!caught) legs[i].rotationPointY -= pull * (cub ? .4F : .9F);
+      }
+      body.rotationPointY -= pull * (cub ? .3F : .65F);
     }
     float turn=-stand * (float) Math.PI * .35F;
     float neckY=head.rotationPointY-body.rotationPointY,neckZ=head.rotationPointZ-body.rotationPointZ;

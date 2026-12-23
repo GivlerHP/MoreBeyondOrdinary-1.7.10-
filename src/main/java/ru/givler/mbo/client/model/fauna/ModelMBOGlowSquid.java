@@ -1,11 +1,14 @@
 package ru.givler.mbo.client.model.fauna;
 
+import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
+
 import net.minecraft.client.model.ModelBase;
+import ru.givler.mbo.client.model.TrapPoseModel;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 
 /** Exact modern adult and baby squid meshes, rather than scaling the adult. */
-public final class ModelMBOGlowSquid extends ModelBase {
+public final class ModelMBOGlowSquid extends ModelBase implements TrapPoseModel {
   private final ModelRenderer body, tentacles[] = new ModelRenderer[8];
 
   public ModelMBOGlowSquid(boolean baby) {
@@ -38,8 +41,9 @@ public final class ModelMBOGlowSquid extends ModelBase {
   public void render(
       Entity entity, float phase, float amount, float age, float yaw, float pitch, float scale) {
     body.render(scale);
+    float pull = FaunaMineFantasy.struggle(entity, 0);
     for (ModelRenderer leg : tentacles) {
-      leg.rotateAngleX = age;
+      leg.rotateAngleX = age + pull * .6F * (float) Math.sin(entity.ticksExisted * .75F + leg.rotateAngleY);
       leg.render(scale);
     }
   }

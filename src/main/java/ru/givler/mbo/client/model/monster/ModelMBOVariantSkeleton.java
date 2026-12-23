@@ -1,13 +1,14 @@
 package ru.givler.mbo.client.model.monster;
 
 import net.minecraft.client.model.ModelRenderer;
+import ru.givler.mbo.client.model.TrapPoseModel;
 import net.minecraft.client.model.ModelSkeleton;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import ru.givler.mbo.entity.monster.EntityMBOBogged;
 
 /** Original modern part geometry and UVs, with vanilla skeleton animation. */
-public final class ModelMBOVariantSkeleton extends ModelSkeleton {
+public final class ModelMBOVariantSkeleton extends ModelSkeleton implements TrapPoseModel {
   private ModelRenderer mushrooms;
   private final boolean parched;
 
@@ -73,6 +74,7 @@ public final class ModelMBOVariantSkeleton extends ModelSkeleton {
       bipedRightArm.rotationPointZ += z;
       bipedLeftArm.rotationPointZ -= z;
     }
+    ModelTrapBiped.struggle(this, entity, age);
     if (mushrooms != null)
       mushrooms.showModel =
           !(entity instanceof EntityMBOBogged) || !((EntityMBOBogged) entity).isSheared();

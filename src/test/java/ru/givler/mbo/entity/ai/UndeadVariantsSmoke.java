@@ -120,8 +120,30 @@ public final class UndeadVariantsSmoke {
     check(
         huskModel.bipedLeftArm.mirror && huskModel.bipedLeftLeg.mirror,
         "Excalibur husk must mirror opaque right-limb UVs for the left limbs");
-    for (String variant : new String[] {"parched", "bogged", "stray"})
-      new ModelMBOVariantSkeleton(variant);
+    new ru.givler.mbo.client.model.fauna.ModelMBOHorse();
+    net.minecraft.client.model.ModelBiped[] models = {
+      new ModelMBOVariantSkeleton("parched"), new ModelMBOVariantSkeleton("bogged"),
+      new ModelMBOVariantSkeleton("stray"), huskModel
+    };
+    net.minecraft.entity.Entity[] mobs = {parched, bogged, stray, husk};
+    for (int i = 0; i < models.length; i++) {
+      net.minecraft.client.model.ModelBiped model = models[i];
+      net.minecraft.entity.Entity mob = mobs[i];
+      mob.getEntityData().setInteger("MF2JawPaw", 1);
+      mob.getEntityData().setInteger("MF2JawAge", 6);
+      model.setRotationAngles(0, 0, mob.ticksExisted, 0, 0, .0625F, mob);
+      check(model.bipedRightLeg.rotateAngleX == 0 && model.bipedLeftLeg.rotateAngleX < -.4F,
+          "caught leg stays still while the other flexes");
+      net.minecraft.client.model.ModelBiped armour =
+          new ru.givler.mbo.client.model.monster.ModelTrapBiped(1, model);
+      armour.setRotationAngles(0, 0, mob.ticksExisted, 0, 0, .0625F, mob);
+      check(armour.bipedLeftLeg.rotateAngleX == model.bipedLeftLeg.rotateAngleX,
+          "armour follows the trapped model");
+      mob.getEntityData().removeTag("MF2JawPaw");
+      mob.getEntityData().removeTag("MF2JawAge");
+      model.setRotationAngles(0, 0, mob.ticksExisted, 0, 0, .0625F, mob);
+      check(model.bipedLeftLeg.rotateAngleX == 0, "release restores the walk pose");
+    }
     world.isRemote = false;
     TestTarget target = new TestTarget(world);
     target.accept = false;

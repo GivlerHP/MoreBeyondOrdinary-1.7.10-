@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.model.fauna;
 
+import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
+
 import com.google.gson.Gson;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -9,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.model.ModelBase;
+import ru.givler.mbo.client.model.TrapPoseModel;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
@@ -17,7 +20,7 @@ import ru.givler.mbo.entity.fauna.EntityMBOFrog;
 import ru.givler.mbo.entity.fauna.EntityMBOTadpole;
 
 /** Reference geometry and linear/Catmull-Rom animation channels, including local scales. */
-public class ModelMBOFrog extends ModelBase {
+public class ModelMBOFrog extends ModelBase implements TrapPoseModel {
   private final boolean tadpole;
   private final Definition definition;
   protected final Map<String, Node> nodes = new LinkedHashMap<String, Node>();
@@ -86,7 +89,37 @@ public class ModelMBOFrog extends ModelBase {
       nodes.get("croaking_body").visible = frog.activity(1);
       nodes.get("tongue").visible = frog.activity(2);
     }
+    if (tadpole) {
+      nodes.get("tail").rotation[1] += FaunaMineFantasy.struggle(entity, age - entity.ticksExisted)
+          * .8F * MathHelper.sin(age);
+    } else {
+      caughtLimbs(entity, age, true);
+    }
     for (Node node : roots) draw(node, scale);
+  }
+
+  protected void caughtLimbs(Entity entity, float age, boolean frog) {
+    int paw = FaunaMineFantasy.trappedPaw(entity);
+    if (paw == 0) return;
+    float pull = FaunaMineFantasy.struggle(entity, age - entity.ticksExisted);
+    Node body = nodes.get("body");
+    if (body != null) body.reset();
+    caughtLeg(frog ? "right_arm" : "right_front_leg", paw == 1, pull);
+    caughtLeg(frog ? "left_arm" : "left_front_leg", paw == 2, pull);
+    caughtLeg(frog ? "right_leg" : "right_hind_leg", paw == 3, -pull);
+    caughtLeg(frog ? "left_leg" : "left_hind_leg", paw == 4, -pull);
+    Node tail = nodes.get("tail");
+    if (tail != null) tail.rotation[1] += pull * .6F * MathHelper.sin(age * .55F);
+  }
+
+  private void caughtLeg(String name, boolean pinned, float force) {
+    Node leg = nodes.get(name);
+    if (leg == null) return;
+    leg.reset();
+    if (!pinned) {
+      leg.rotation[0] += force * .32F;
+      leg.position[1] -= .65F * Math.abs(force);
+    }
   }
 
   protected void apply(String name, float time, float weight) {

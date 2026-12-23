@@ -1,6 +1,9 @@
 package ru.givler.mbo.client.model.fauna;
 
+import ru.givler.mbo.integration.minefantasy2.FaunaMineFantasy;
+
 import net.minecraft.client.model.ModelBase;
+import ru.givler.mbo.client.model.TrapPoseModel;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -8,7 +11,7 @@ import net.minecraft.util.MathHelper;
 import org.lwjgl.opengl.GL11;
 import ru.givler.mbo.entity.fauna.EntityRabbit;
 
-public class ModelRabbit extends ModelBase {
+public class ModelRabbit extends ModelBase implements TrapPoseModel {
 
   protected ModelRenderer rabbitLeftFoot, rabbitRightFoot;
   protected ModelRenderer rabbitLeftThigh, rabbitRightThigh;
@@ -157,12 +160,23 @@ public class ModelRabbit extends ModelBase {
     rabbitRightEar.rotateAngleY = rabbitNose.rotateAngleY - 0.2617994F;
     rabbitLeftEar.rotateAngleY = rabbitNose.rotateAngleY + 0.2617994F;
     jumpRotation = MathHelper.sin(entityrabbit.getJumpCompletion(f6) * (float) Math.PI);
+    int paw = FaunaMineFantasy.trappedPaw(entityrabbit);
+    if (paw != 0) jumpRotation = 0;
     rabbitLeftThigh.rotateAngleX =
         rabbitRightThigh.rotateAngleX = (jumpRotation * 50.0F - 21.0F) * 0.017453292F;
     rabbitLeftFoot.rotateAngleX =
         rabbitRightFoot.rotateAngleX = jumpRotation * 50.0F * 0.017453292F;
     rabbitLeftArm.rotateAngleX =
         rabbitRightArm.rotateAngleX = (jumpRotation * -40.0F - 11.0F) * 0.017453292F;
+    if (paw != 0) {
+      float pull = FaunaMineFantasy.struggle(entityrabbit, f6);
+      if (paw != 1) rabbitRightArm.rotateAngleX -= .6F * pull;
+      if (paw != 2) rabbitLeftArm.rotateAngleX -= .6F * pull;
+      if (paw != 3) rabbitRightFoot.rotateAngleX = rabbitRightThigh.rotateAngleX + .37F + .5F * pull;
+      if (paw != 4) rabbitLeftFoot.rotateAngleX = rabbitLeftThigh.rotateAngleX + .37F + .5F * pull;
+      rabbitRightEar.rotateAngleX -= .65F * pull;
+      rabbitLeftEar.rotateAngleX -= .65F * pull;
+    }
   }
 
   @Override
