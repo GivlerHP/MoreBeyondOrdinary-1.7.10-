@@ -94,6 +94,22 @@ public final class FaunaSpawnSmoke {
         || FaunaAquaticSpawner.fishAttemptBudget(8, 578) != 64
         || FaunaAquaticSpawner.fishAttemptBudget(128, 10000) != 256)
       throw new AssertionError("Fish search budget or dry-column handling incorrect");
+    net.minecraft.block.Block previousCoral = ru.givler.mbo.api.content.MboBlocks.coralBlock;
+    try {
+      world.floorY = 40;
+      ru.givler.mbo.api.content.MboBlocks.coralBlock = world.getBlock(0, 40, 0);
+      java.util.Set<String> reef = new java.util.HashSet<>();
+      for (int sample = 0; sample < 128; sample++) {
+        int y = FaunaAquaticSpawner.fishSpawnY(world, 0, 0, 15, 255);
+        if (y < 42 || y > 46) throw new AssertionError("Fish too far from coral: " + y);
+        reef.add(FaunaAquaticSpawner.chooseSpecies(Group.FISH, world, 0, y, 0));
+      }
+      if (!reef.equals(new java.util.HashSet<>(java.util.Arrays.asList("pufferfish", "tropical_fish"))))
+        throw new AssertionError("Unexpected reef fish " + reef);
+    } finally {
+      ru.givler.mbo.api.content.MboBlocks.coralBlock = previousCoral;
+      world.floorY = -60;
+    }
     world.spawnedFauna = new ArrayList<Entity>();
     int spawned = FaunaAquaticSpawner.spawnGroup(world, "tropical_fish", 0, 50, 0);
     if (spawned != 8 || world.spawnedFauna.size() != 8)
@@ -128,6 +144,71 @@ public final class FaunaSpawnSmoke {
         || FaunaAquaticSpawner.scaledCap(5, 578) != 10
         || FaunaAquaticSpawner.scaledCap(0, 289) != 0)
       throw new AssertionError("Spawn area quota scaling incorrect");
+    world.spawnedFauna.clear();
+    int dolphins=FaunaAquaticSpawner.spawnGroup(world,"dolphin",0,55,0);
+    int nautiluses=FaunaAquaticSpawner.spawnGroup(world,"nautilus",0,45,0);
+    if(dolphins<1 || dolphins>2 || nautiluses!=1 || MobSpawnConfig.aquaticCap(Group.MARINE)!=5)
+      throw new AssertionError("Marine group sizes "+dolphins+"/"+nautiluses);
+    for(Entity animal:world.spawnedFauna)
+      if(FaunaAquaticSpawner.category(animal)!=Group.MARINE) throw new AssertionError("Marine quota");
+    EntityMBODolphin dolphin=(EntityMBODolphin)world.spawnedFauna.get(0);
+    EntityMBONautilus nautilus=(EntityMBONautilus)world.spawnedFauna.get(dolphins);
+    if(dolphin.getMaxHealth()!=10 || nautilus.getMaxHealth()!=15)
+      throw new AssertionError("Marine attributes");
+    if(!nautilus.isBreedingItem(new net.minecraft.item.ItemStack(net.minecraft.init.Items.fish,1,3))
+        || dolphin.isBreedingItem(new net.minecraft.item.ItemStack(net.minecraft.init.Items.fish)))
+      throw new AssertionError("Marine breeding food");
+    world.waterPresent=true;
+    dolphin.handleWaterMovement();
+    nautilus.handleWaterMovement();
+    EntityMBONautilus mate=new EntityMBONautilus(world);
+    mate.setPosition(nautilus.posX+1,nautilus.posY,nautilus.posZ);
+    world.ramVictim=mate;
+    world.spawnedFauna.clear();
+    java.lang.reflect.Method tick=EntityMBONautilus.class.getDeclaredMethod("swimTick");
+    tick.setAccessible(true);
+    nautilus.func_146082_f(null);
+    mate.func_146082_f(null);
+    for(int i=0;i<60;i++) tick.invoke(nautilus);
+    if(world.spawnedFauna.isEmpty() || !(world.spawnedFauna.get(0) instanceof EntityMBONautilus)
+        || !((EntityMBONautilus)world.spawnedFauna.get(0)).isChild() || mate.getGrowingAge()!=6000
+        || nautilus.riddenByEntity!=null) throw new AssertionError("Nautilus courtship");
+    world.ramVictim=null;
+    world.spawnedFauna.clear();
+    net.minecraft.nbt.NBTTagCompound state=new net.minecraft.nbt.NBTTagCompound();
+    dolphin.writeEntityToNBT(state);
+    state.setIntArray("DolphinGoal",new int[]{122,-50});
+    state.setInteger("GuideTicks",200);
+    dolphin.readEntityFromNBT(state);
+    dolphin.setCurrentItemOrArmor(0,new net.minecraft.item.ItemStack(net.minecraft.init.Items.apple,3));
+    tick=EntityMBODolphin.class.getDeclaredMethod("swimTick");
+    tick.setAccessible(true);
+    tick.invoke(dolphin);
+    dolphin.writeEntityToNBT(state);
+    if(state.getInteger("GuideTicks")!=199 || dolphin.getHeldItem()!=null || world.spawnedFauna.size()!=1
+        || ((net.minecraft.entity.item.EntityItem)world.spawnedFauna.get(0)).getEntityItem().stackSize!=3)
+      throw new AssertionError("Dolphin goal or toy duplication");
+    java.lang.reflect.Method air=EntityMBODolphin.class.getDeclaredMethod("breathe");
+    air.setAccessible(true);
+    air.invoke(dolphin);
+    if(dolphin.getAir()!=4799) throw new AssertionError("Dolphin underwater air "+dolphin.getAir());
+    dolphin.setPosition(0,64,0);
+    air.invoke(dolphin);
+    if(dolphin.getAir()!=4800) throw new AssertionError("Dolphin surface air");
+    world.waterPresent=false;
+    world.habitatBiome.biomeName="FrozenOcean";
+    if(MobSpawnConfig.spawnWeight("dolphin",world.habitatBiome)!=0
+        || MobSpawnConfig.spawnWeight("nautilus",world.habitatBiome)!=2)
+      throw new AssertionError("Frozen ocean species");
+    world.habitatBiome.biomeName="River";
+    if(MobSpawnConfig.spawnWeight("nautilus",world.habitatBiome)!=0
+        || MobSpawnConfig.spawnWeight("dolphin",world.habitatBiome)!=0)
+      throw new AssertionError("Ocean animal in river");
+    world.habitatBiome.biomeName="Deep Ocean";
+    new ru.givler.mbo.client.model.fauna.ModelMarineAnimal(true,false);
+    new ru.givler.mbo.client.model.fauna.ModelMarineAnimal(false,false);
+    new ru.givler.mbo.client.model.fauna.ModelMarineAnimal(false,true);
+    System.out.println("Dolphin and nautilus models, attributes, quotas and habitat rules passed");
     world.spawnedFauna = null;
     world.habitatFixture = false;
     MobSpawnConfig.load(new File("build/fauna-smoke-config"));

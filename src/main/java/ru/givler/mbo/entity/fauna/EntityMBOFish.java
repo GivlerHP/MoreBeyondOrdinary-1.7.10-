@@ -298,7 +298,7 @@ public abstract class EntityMBOFish extends EntityWaterMob implements IBucketabl
     List<EntityLivingBase> nearby =
         worldObj.getEntitiesWithinAABB(EntityLivingBase.class, boundingBox.expand(2, 2, 2));
     for (EntityLivingBase mob : nearby) {
-      if (mob == this || mob instanceof EntityWaterMob || !mob.isEntityAlive()) continue;
+      if (mob == this || mob instanceof EntityWaterMob || mob instanceof MarineAnimal || !mob.isEntityAlive()) continue;
       if (mob instanceof EntityPlayer && ((EntityPlayer) mob).capabilities.isCreativeMode) continue;
       threatened = true;
       break;
@@ -318,7 +318,7 @@ public abstract class EntityMBOFish extends EntityWaterMob implements IBucketabl
       List<EntityLivingBase> touching =
           worldObj.getEntitiesWithinAABB(EntityLivingBase.class, boundingBox.expand(.15, .15, .15));
       for (EntityLivingBase mob : touching) {
-        if (mob == this || mob instanceof EntityWaterMob) continue;
+        if (mob == this || mob instanceof EntityWaterMob || mob instanceof MarineAnimal) continue;
         if (mob.attackEntityFrom(DamageSource.causeMobDamage(this), 1 + puff())) {
           mob.addPotionEffect(new PotionEffect(Potion.poison.id, 60 * puff(), 0));
           playSound("mbo:entity.puffer_fish.sting", 1F, 1F);

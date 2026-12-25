@@ -692,6 +692,32 @@ public final class FaunaSmoke {
     if (escapeTimer.getInt(source) != 40)
       throw new AssertionError("Escape goal must persist while the fish turns away");
     waterWorld.obstacle = null;
+    Method pose=MarineAnimal.class.getDeclaredMethod("updateClientPose");
+    pose.setAccessible(true);
+    for(MarineAnimal mob:new MarineAnimal[]{new EntityMBODolphin(waterWorld),new EntityMBONautilus(waterWorld)}) {
+      mob.rotationYaw=179;
+      mob.rotationPitch=0;
+      pose.invoke(mob);
+      mob.rotationYaw=-179;
+      pose.invoke(mob);
+      if(mob.renderYawOffset!=181 || mob.prevRenderYawOffset!=179)
+        throw new AssertionError("Marine angle wrap");
+      mob.rotationYaw=90;
+      mob.rotationPitch=-70;
+      for(int tick=0;tick<45;tick++) {
+        float lastYaw=mob.renderYawOffset,lastTilt=mob.renderTilt(1);
+        mob.renderYawOffset=mob.rotationYawHead=-90;
+        pose.invoke(mob);
+        if(mob.prevRenderYawOffset!=lastYaw || mob.prevRotationYawHead!=lastYaw
+            || mob.rotationYawHead!=mob.renderYawOffset || Math.abs(mob.renderYawOffset-lastYaw)>3.001F
+            || Math.abs(mob.renderTilt(0)-lastTilt)>.001F || Math.abs(mob.renderTilt(1)-lastTilt)>5.001F
+            || Math.abs(mob.renderTilt(.5F)-(lastTilt+mob.renderTilt(1))*.5F)>.001F)
+          throw new AssertionError("Discontinuous marine turn");
+      }
+      if(mob.renderYawOffset!=90 || Math.abs(mob.renderTilt(1)+70)>.01F)
+        throw new AssertionError("Marine turn did not settle");
+    }
+    System.out.println("Dolphin and nautilus wrapped yaw, head alignment and tilt interpolation passed");
     AquaticMovement.ClientTurn turn = new AquaticMovement.ClientTurn();
     source.rotationYaw = 179;
     turn.update(source);
@@ -740,6 +766,13 @@ public final class FaunaSmoke {
     }
 
     List<Entity> spawnedFauna;
+    final static net.minecraft.world.GameRules rules=new net.minecraft.world.GameRules();
+    public net.minecraft.world.GameRules getGameRules() { return rules; }
+    public void setEntityState(Entity e,byte event) {}
+    public void playSoundAtEntity(Entity e,String name,float volume,float pitch) {}
+    public List getEntitiesWithinAABBExcludingEntity(Entity e,AxisAlignedBB box) {
+      return java.util.Collections.emptyList();
+    }
 
     @Override
     public boolean checkNoEntityCollision(AxisAlignedBB box) {

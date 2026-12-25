@@ -15,6 +15,7 @@ public final class DecorResourcePaths {
         return "geo/" + localName(name) + ".geo.json";
     }
     public static String texture(String name, String suffix) {
+        if (name.startsWith("decorated_pot/")) return "textures/blocks/" + name + suffix + ".png";
         return "textures/models/decor/" + localName(name) + suffix + ".png";
     }
 }

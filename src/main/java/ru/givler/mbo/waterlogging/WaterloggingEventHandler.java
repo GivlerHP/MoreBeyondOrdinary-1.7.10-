@@ -40,6 +40,24 @@ public final class WaterloggingEventHandler {
       return;
     // These blocks still admit water from the environment and other faces.
     Block target = event.world.getBlock(event.x, event.y, event.z);
+    if (target instanceof ru.givler.mbo.block.fauna.BlockSeaPickle) {
+      boolean wet = ((ru.givler.mbo.block.fauna.BlockSeaPickle) target).wet;
+      if (wet != (held.getItem() == Items.bucket)) return;
+      event.setCanceled(true);
+      if (event.world.isRemote || !event.entityPlayer.canPlayerEdit(event.x,event.y,event.z,event.face,held)) return;
+      Block next = wet ? ru.givler.mbo.block.fauna.BlockSeaPickle.dry : ru.givler.mbo.api.content.MboBlocks.seaPickle;
+      int meta = event.world.getBlockMetadata(event.x,event.y,event.z);
+      if (event.world.setBlock(event.x,event.y,event.z,next,meta,3)) {
+        if (held.stackSize == 1) replaceBucket(event,new ItemStack(wet ? Items.water_bucket : Items.bucket));
+        else if (!event.entityPlayer.capabilities.isCreativeMode) {
+          held.stackSize--;
+          ItemStack filled = new ItemStack(Items.water_bucket);
+          if (!event.entityPlayer.inventory.addItemStackToInventory(filled)) event.entityPlayer.dropPlayerItemWithRandomChoice(filled,false);
+        }
+        playWaterBucketSound(event.world,event.x,event.y,event.z);
+      }
+      return;
+    }
     if (!event.entityPlayer.isSneaking()) {
       if (target instanceof ru.givler.mbo.block.BlockShelf
           && event.face == (event.world.getBlockMetadata(event.x,event.y,event.z) & 7)) return;

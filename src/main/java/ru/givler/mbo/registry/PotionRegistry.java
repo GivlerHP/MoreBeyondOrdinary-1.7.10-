@@ -43,6 +43,7 @@ public class PotionRegistry {
         MboPotions.longReach = new CombatStatPotion(nextFreeId(), "potion.long_reach", 0x59CACA);
         MboPotions.attackSlowness = new CombatStatPotion(nextFreeId(), "potion.attack_slowness", 0x765B82, true);
         MboPotions.shortReach = new CombatStatPotion(nextFreeId(), "potion.short_reach", 0x80534B, true);
+        MboPotions.dolphinsGrace = new PotionBasic(nextFreeId(), false, 0x88a3be).setPotionName("potion.dolphins_grace");
     }
 
     /** Finds a free expanded potion slot; spell effects never claim fixed numeric IDs. */

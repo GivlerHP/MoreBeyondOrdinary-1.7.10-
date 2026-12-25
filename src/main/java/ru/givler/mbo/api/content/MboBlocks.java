@@ -84,6 +84,7 @@ public final class MboBlocks {
     public static Block stonecutter, loom, banner;
 
     // Nature and fauna
+    public static Block seaPickle, blueIce, suspiciousSand, suspiciousGravel, decoratedPot;
     public static Block leafLitter, bouncyBrownMushroomBlock, bouncyRedMushroomBlock, powderSnow, turtleEgg,
             frogspawn, froglight, seagrassBlock, glowshroom;
 

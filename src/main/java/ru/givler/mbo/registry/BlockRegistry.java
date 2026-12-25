@@ -20,10 +20,13 @@ import ru.givler.mbo.block.fauna.BlockFroglight;
 import ru.givler.mbo.block.fauna.BlockFrogspawn;
 import ru.givler.mbo.block.fauna.BlockPowderSnow;
 import ru.givler.mbo.block.fauna.BlockSeagrass;
+import ru.givler.mbo.block.fauna.BlockCoralPlant;
+import ru.givler.mbo.block.fauna.BlockSeaPickle;
 import ru.givler.mbo.block.fauna.BlockTurtleEgg;
 import ru.givler.mbo.block.magic.BlockMagicSnare;
 import ru.givler.mbo.block.magic.BlockPetrifiedStatue;
 import ru.givler.mbo.block.magic.BlockTemporaryMagic;
+import ru.givler.mbo.block.model.BlockDecoratedPot;
 import ru.givler.mbo.block.model.BlockModelCollision;
 import ru.givler.mbo.block.special.*;
 import ru.givler.mbo.item.ItemBlockMetadata;
@@ -36,7 +39,7 @@ import ru.givler.mbo.movingplatform.BlockPlatformStation;
  * MBO blocks (except decorative models, see {@link DecorBlockRegistry}). Creates blocks in
  * {@link MboBlocks}; methods follow the holder's group order.
  *
- * <p>Many block classes (BlockBase, BlockMeta, stairs, walls, doors...) register themselves
+ * <p>Many block classes (BlockMeta, stairs, walls, doors...) register themselves
  * in their constructor, the rest are registered here explicitly. Registry names must never
  * change: worlds store blocks by them.
  */
@@ -53,6 +56,14 @@ public final class BlockRegistry {
     /** Pre-init: creates and registers all blocks. */
     public static void register() {
         registerBuildingBlocks();
+        MboBlocks.suspiciousSand = new BlockSuspiciousSediment(true);
+        MboBlocks.suspiciousGravel = new BlockSuspiciousSediment(false);
+        MboBlocks.decoratedPot = new BlockDecoratedPot();
+        GameRegistry.registerBlock(MboBlocks.suspiciousSand, "suspicious_sand");
+        GameRegistry.registerBlock(MboBlocks.suspiciousGravel, "suspicious_gravel");
+        GameRegistry.registerBlock(MboBlocks.decoratedPot, BlockDecoratedPot.PotItem.class, "decorated_pot");
+        GameRegistry.registerTileEntity(BlockSuspiciousSediment.Find.class, "mbo:find");
+        GameRegistry.registerTileEntity(BlockDecoratedPot.Vessel.class, "mbo:vessel");
         registerFramelessGlass();
         registerStairs();
         registerSlabs();
@@ -74,18 +85,19 @@ public final class BlockRegistry {
     }
 
     private static void registerBuildingBlocks() {
-        MboBlocks.greyStone = new BlockBase(Material.rock, "BlockGreyStone", "stone/stone");
-        MboBlocks.greyCobblestone = new BlockBase(Material.rock, "BlockGreyCobblestone", "stone/cobblestone");
-        MboBlocks.greyCobblesMossy = new BlockBase(Material.rock, "BlockGreyCobblesMossy", "stone/cobblestone_mossy");
-        MboBlocks.smoothStone = new BlockSmoothStone();
-        MboBlocks.endbrick = new BlockBase(Material.rock, "BlockEndbrick", "stone/end_bricks");
-        MboBlocks.imperialBrick = new BlockBase(Material.rock, "BlockImperialBrick", "stone/imperial_brick");
-        MboBlocks.heneizenBrick = new BlockBase(Material.rock, "BlockHeneizenBrick", "stone/heneizen_brick");
-        MboBlocks.irgadBrick = new BlockBase(Material.rock, "BlockIrgadBrick", "stone/irgad_brick");
-        MboBlocks.ashgarBrick = new BlockBase(Material.rock, "BlockAshgarBrick", "stone/ashgar_brick");
-        MboBlocks.firedClay = new BlockBase(Material.rock, "BlockFiredClay", "stone/brick_firedclay");
-        MboBlocks.clayWall = new BlockBase(Material.wood, "BlockClayWall", "wood/clay_wall_old").setStepSound(Block.soundTypeWood);
-        MboBlocks.woodenBox = new BlockBase(Material.wood, "BlockWoodenBox", "wood/wooden_box").setStepSound(Block.soundTypeWood);
+        MboBlocks.greyStone = BlockBase.create(Material.rock, "BlockGreyStone", "stone/stone").register();
+        MboBlocks.greyCobblestone = BlockBase.create(Material.rock, "BlockGreyCobblestone", "stone/cobblestone").register();
+        MboBlocks.greyCobblesMossy = BlockBase.create(Material.rock, "BlockGreyCobblesMossy", "stone/cobblestone_mossy").register();
+        MboBlocks.smoothStone = BlockBase.create(Material.rock, "SmoothStone", "minecraft:stone_slab_top")
+                .withHardness(2.0F).withTool("pickaxe", 0).register();
+        MboBlocks.endbrick = BlockBase.create(Material.rock, "BlockEndbrick", "stone/end_bricks").register();
+        MboBlocks.imperialBrick = BlockBase.create(Material.rock, "BlockImperialBrick", "stone/imperial_brick").register();
+        MboBlocks.heneizenBrick = BlockBase.create(Material.rock, "BlockHeneizenBrick", "stone/heneizen_brick").register();
+        MboBlocks.irgadBrick = BlockBase.create(Material.rock, "BlockIrgadBrick", "stone/irgad_brick").register();
+        MboBlocks.ashgarBrick = BlockBase.create(Material.rock, "BlockAshgarBrick", "stone/ashgar_brick").register();
+        MboBlocks.firedClay = BlockBase.create(Material.rock, "BlockFiredClay", "stone/brick_firedclay").register();
+        MboBlocks.clayWall = BlockBase.create(Material.wood, "BlockClayWall", "wood/clay_wall_old").withSound(Block.soundTypeWood).register();
+        MboBlocks.woodenBox = BlockBase.create(Material.wood, "BlockWoodenBox", "wood/wooden_box").withSound(Block.soundTypeWood).register();
 
         MboBlocks.sandstone = new BlockMeta(Material.rock, "BlockSandstone", "stone/sandstone", 3);
         MboBlocks.stonebrick = new BlockMeta(Material.rock, "BlockStonebrick", "stone/stonebrick", 4);
@@ -98,17 +110,17 @@ public final class BlockRegistry {
         MboBlocks.roofWood = new BlockMeta(Material.wood, "RoofWood", "wood/roofwood", 6).setStepSound(Block.soundTypeWood);
 
         MboBlocks.tuff = new BlockMeta(Material.rock, "BlockTuff", "stone/tuff", 3);
-        MboBlocks.chiseledTuff = new BlockMultiTexture(Material.rock, "BlockChiseledTuff",
-                "stone/chiseled_tuff_top", "stone/chiseled_tuff");
-        MboBlocks.chiseledTuffBricks = new BlockMultiTexture(Material.rock, "BlockChiseledTuffBricks",
-                "stone/chiseled_tuff_bricks_top", "stone/chiseled_tuff_bricks");
+        MboBlocks.chiseledTuff = twoTextures(Material.rock, "BlockChiseledTuff",
+                "stone/chiseled_tuff_top", "stone/chiseled_tuff").register();
+        MboBlocks.chiseledTuffBricks = twoTextures(Material.rock, "BlockChiseledTuffBricks",
+                "stone/chiseled_tuff_bricks_top", "stone/chiseled_tuff_bricks").register();
 
         MboBlocks.prismarine = new BlockMeta(Material.rock, "BlockPrismarine", new String[] {
                 "stone/prismarine", "stone/prismarine_bricks", "stone/dark_prismarine"
         });
-        MboBlocks.seaLantern = new BlockBase(Material.glass, "BlockSeaLantern", "stone/sea_lantern")
-                .setHardness(0.3F).setResistance(1.5F).setLightLevel(1.0F)
-                .setStepSound(Block.soundTypeGlass);
+        MboBlocks.seaLantern = BlockBase.create(Material.glass, "BlockSeaLantern", "stone/sea_lantern")
+                .withHardness(0.3F).withResistance(1.5F).withLight(1.0F)
+                .withSound(Block.soundTypeGlass).register();
         MboBlocks.deadCoralBlock = new BlockMeta(Material.rock, "DeadCoralBlock", new String[] {
                 "coral/dead_tube_coral_block", "coral/dead_brain_coral_block",
                 "coral/dead_bubble_coral_block", "coral/dead_fire_coral_block",
@@ -237,7 +249,7 @@ public final class BlockRegistry {
         MboBlocks.booksheelSkullWeb = bookshelf("BooksheelSkullWeb", "wood/bookshelf_skull_web", false);
         MboBlocks.booksheelSkullCandle = bookshelf("BooksheelSkullCandle", "wood/bookshelf_skull_candle", true);
 
-        MboBlocks.totemStone = new BlockMultiTexture(Material.rock, "TotemStone", "stone/stone_slab_top", "stone/totem_truesight");
+        MboBlocks.totemStone = twoTextures(Material.rock, "TotemStone", "stone/stone_slab_top", "stone/totem_truesight").register();
         MboBlocks.woodTotemOak = new BlockRotatableWood("WoodTotemOak", "wood/log_oak_top", "wood/carved_log_oak_side");
         MboBlocks.woodTotemSpruce = new BlockRotatableWood("WoodTotemSpruce", "wood/log_spruce_top", "wood/carved_log_spruce_side");
         MboBlocks.woodTotemBirch = new BlockRotatableWood("WoodTotemBirch", "wood/log_birch_top", "wood/carved_log_birch_side");
@@ -253,10 +265,14 @@ public final class BlockRegistry {
         MboBlocks.debarkedBigOak = new BlockRotatableWood("DebarkedBigOak", "wood/stripped_dark_oak_log_top", "wood/stripped_dark_oak_log");
     }
 
+    private static BlockBase twoTextures(Material material, String name, String ends, String sides) {
+        return BlockBase.create(material, name, sides).withTopBottomTexture(ends)
+                .withOpacity(0).withTool("pick_axe", 0);
+    }
+
     private static Block bookshelf(String name, String sideTexture, boolean candle) {
-        Block shelf = new BlockMultiTexture(Material.wood, name, "wood/planks_oak", sideTexture);
-        if (candle) shelf.setLightLevel(0.75F);
-        return shelf.setStepSound(Block.soundTypeWood);
+        return twoTextures(Material.wood, name, "wood/planks_oak", sideTexture)
+                .withLight(candle ? .75F : 0).withSound(Block.soundTypeWood).register();
     }
 
     private static void registerShelves() {
@@ -360,17 +376,28 @@ public final class BlockRegistry {
         GameRegistry.registerBlock(MboBlocks.frogspawn, ItemFrogspawn.class, "frogspawn");
         MboBlocks.froglight = new BlockFroglight();
         GameRegistry.registerBlock(MboBlocks.froglight, ItemBlockMetadata.class, "froglight");
+        BlockCoralPlant.register();
+        MboBlocks.seaPickle = new BlockSeaPickle();
+        GameRegistry.registerBlock(MboBlocks.seaPickle, BlockSeaPickle.PickleItem.class, "sea_pickle");
+        BlockSeaPickle.dry = new BlockSeaPickle(false);
+        GameRegistry.registerBlock(BlockSeaPickle.dry, (Class<? extends net.minecraft.item.ItemBlock>)null, "dry_sea_pickle");
+        MboBlocks.blueIce = blueIce().register("blue_ice");
         MboBlocks.seagrassBlock = new BlockSeagrass();
         GameRegistry.registerBlock(MboBlocks.seagrassBlock, "seagrass");
+    }
+
+    static BlockBase blueIce() {
+        return BlockBase.plain(Material.packedIce, "mbo.blue_ice", "stone/blue_ice")
+                .withHardness(2.8F).withSlipperiness(.989F).withSound(Block.soundTypeGlass)
+                .withTab(CreativeTabs.tabBlock).withSilkTouchOnly();
     }
 
     private static void registerMagic() {
         MboBlocks.magicFurnace = new BlockArcanum(Material.rock, "MagicFurnace");
         MboBlocks.magicSnare = new BlockMagicSnare();
         GameRegistry.registerBlock(MboBlocks.magicSnare, "magic_snare");
-        MboBlocks.meteorBlock = new Block(Material.rock) {}
-                .setBlockName("meteor_block").setBlockTextureName("mbo:magic/meteor").setLightLevel(1.0F);
-        GameRegistry.registerBlock(MboBlocks.meteorBlock, "meteor_block");
+        MboBlocks.meteorBlock = BlockBase.plain(Material.rock, "meteor_block", "magic/meteor")
+                .withLight(1.0F).register();
         MboBlocks.petrifiedStatue = new BlockPetrifiedStatue();
         GameRegistry.registerBlock(MboBlocks.petrifiedStatue, "petrified_statue");
         MboBlocks.frozenStatue = new BlockPetrifiedStatue(true);

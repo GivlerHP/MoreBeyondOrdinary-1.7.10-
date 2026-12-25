@@ -33,7 +33,7 @@ public final class MobSpawnConfig {
   private static boolean undeadRegistered;
 
   private static int interval, attempts;
-  private static final int[] caps = new int[4];
+  private static final int[] caps = new int[Group.values().length];
 
   private MobSpawnConfig() {}
 
@@ -59,8 +59,8 @@ public final class MobSpawnConfig {
               1,
               128,
               "Candidate positions per category per pass.");
-      String[] keys = {"fishCap", "axolotlCap", "glowSquidCap", "monsterCap"};
-      int[] defaults = {20, 5, 5, 70};
+      String[] keys = {"fishCap", "axolotlCap", "glowSquidCap", "monsterCap", "marineCap"};
+      int[] defaults = {20, 5, 5, 70, 5};
       for (int i = 0; i < keys.length; i++)
         caps[i] =
             config.getInt(
@@ -72,6 +72,8 @@ public final class MobSpawnConfig {
                 "Quota per 289 loaded chunks; 0 disables spawning. Guardians share the hostile quota.");
       add(config, "rabbit", 4, 2, 3, 0, 255, 9);
       add(config, "turtle", 5, 2, 5, 0, 255, 9);
+      add(config, "dolphin", 1, 1, 2, 50, 61, 0);
+      add(config, "nautilus", 5, 1, 1, 38, 58, 0);
       add(config, "cod", 10, 3, 6, 15, 255, 0);
       add(config, "salmon", 15, 1, 5, 15, 255, 0);
       add(config, "tropical_fish", 25, 8, 8, 15, 255, 0);
@@ -85,6 +87,7 @@ public final class MobSpawnConfig {
       add(config, "polar_bear", 1, 1, 2, 0, 255, 9);
       add(config, "panda", 10, 1, 2, 0, 255, 9);
       add(config, "goat", 5, 1, 3, 0, 255, 9);
+      add(config, "drowned", 5, 1, 2, 15, 62, 0);
       add(config, "guardian", 20, 2, 4, -50, 14, 0);
       add(config, "stone_golem", 20, 1, 1, -4096, 39, 0);
       loadUndead(config);
@@ -152,7 +155,7 @@ public final class MobSpawnConfig {
             id,
             id.equals("glow_squid")
                 ? 0
-                : id.equals("stone_golem") || id.equals("guardian") || id.equals("axolotl")
+                : id.equals("drowned") || id.equals("stone_golem") || id.equals("guardian") || id.equals("axolotl")
                     ? 7
                     : 15,
             rule.minLight,
@@ -226,10 +229,12 @@ public final class MobSpawnConfig {
         return new String[] {"cod", "salmon", "tropical_fish", "pufferfish"};
       case AXOLOTLS:
         return new String[] {"axolotl"};
+      case MARINE:
+        return new String[] {"dolphin", "nautilus"};
       case GLOW_SQUID:
         return new String[] {"glow_squid"};
       default:
-        return new String[] {"guardian"};
+        return new String[] {"guardian", "drowned"};
     }
   }
 
@@ -237,6 +242,8 @@ public final class MobSpawnConfig {
     Rule r = rule(id);
     if (!r.enabled || !r.allowsBiome(biome)) return 0;
     String name = biome.biomeName.toLowerCase(Locale.ROOT);
+    if (id.equals("nautilus") && name.equals("frozenocean") && r.weight==5) return 2;
+    if (id.equals("dolphin") && name.equals("coral reef") && r.weight==1) return 2;
     int base = r.weight, denominator = 1, numerator = 1;
     if (id.equals("rabbit")) {
       denominator = 4;
@@ -339,6 +346,8 @@ public final class MobSpawnConfig {
             : world.getFullBlockLightValue(x, y, z);
     if ((light < rule.minLight && !caveFrog) || light > rule.maxLight) return false;
     String biome = world.getBiomeGenForCoords(x, z).biomeName.toLowerCase(Locale.ROOT);
+    if (id.equals("drowned")) return world.getBlock(x,y,z).getMaterial()==net.minecraft.block.material.Material.water
+        && world.getBlock(x,y+1,z).getMaterial()==net.minecraft.block.material.Material.water;
     return FaunaHabitats.allows(
         id,
         world,

@@ -19,6 +19,11 @@ public class BlockCoral extends BlockMeta {
     public BlockCoral(String name, String[] textures, Block deadCoral) {
         super(Material.rock, name, textures);
         this.deadCoral = deadCoral;
+        setStepSound(new SoundType("coral",1F,1F) {
+            public String getBreakSound() { return "mbo:block.coral_block.break"; }
+            public String getStepResourcePath() { return "mbo:block.coral_block.step"; }
+            public String func_150496_b() { return "mbo:block.coral_block.place"; }
+        });
         this.setHardness(1.5F);
         this.setResistance(6.0F);
         this.setHarvestLevel("pickaxe", 0);

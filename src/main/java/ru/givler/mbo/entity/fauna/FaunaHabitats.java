@@ -42,6 +42,8 @@ public final class FaunaHabitats {
     if (id.equals("frog") && caveBiome && caveRoof(world, x, y, z))
       return y >= -50 && !water(world, x, y, z) && nearbyWater(world, x, y, z, 4);
     if (!surfaceBiome || y < 0) return false;
+    if (id.equals("dolphin") || id.equals("nautilus"))
+      return clearWaterVolume(world,x,y,z,1) && !caveRoof(world,x,y,z);
     if (id.equals("cod")
         || id.equals("salmon")
         || id.equals("tropical_fish")

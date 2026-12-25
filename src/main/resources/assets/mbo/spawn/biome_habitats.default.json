@@ -1,4 +1,6 @@
 {
+  "dolphin": {"surface":["Ocean","Deep Ocean","Coral Reef","Kelp Forest"],"caves":[]},
+  "nautilus": {"surface":["Ocean","Deep Ocean","FrozenOcean","Coral Reef","Kelp Forest"],"caves":[]},
   "rabbit": {
     "surface": [
       "Plains",
@@ -252,6 +254,10 @@
       "Extreme Hills M",
       "Extreme Hills+ M"
     ],
+    "caves": []
+  },
+  "drowned": {
+    "surface": ["Ocean", "Deep Ocean", "FrozenOcean", "Coral Reef", "Kelp Forest", "River", "FrozenRiver"],
     "caves": []
   },
   "guardian": {

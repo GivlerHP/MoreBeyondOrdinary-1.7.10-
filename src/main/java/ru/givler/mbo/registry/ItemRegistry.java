@@ -51,6 +51,8 @@ public final class ItemRegistry {
     }
 
     private static void registerFaunaItems() {
+        MboItems.nautilusShell = new ItemBase("mbo.nautilus_shell", "fauna/nautilus_shell", 64, false);
+        GameRegistry.registerItem(MboItems.nautilusShell, "nautilus_shell");
         MboItems.axolotlBucket = new ItemCreatureBucket<EntityMBOAxolotl>("mbo.axolotl_bucket", "fauna/axolotl_bucket",
                 EntityMBOAxolotl::new, .1F, "mbo:entity.axolotl.splash");
         GameRegistry.registerItem(MboItems.axolotlBucket, "axolotl_bucket");
@@ -77,6 +79,13 @@ public final class ItemRegistry {
     /** Pre-init: creates and registers items. */
     public static void register() {
         registerMaterials();
+        MboItems.archaeologyBrush = new ItemArchaeologyBrush();
+        GameRegistry.registerItem(MboItems.archaeologyBrush, "brush");
+        for (int i = 0; i < MboItems.potterySherds.length; i++) {
+            String name = MboItems.POTTERY_PATTERNS[i] + "_pottery_sherd";
+            MboItems.potterySherds[i] = new ItemBase("mbo." + name, "material/" + name, 64, false);
+            GameRegistry.registerItem(MboItems.potterySherds[i], name);
+        }
         registerFaunaItems();
         registerEffectArrows();
         registerTools();

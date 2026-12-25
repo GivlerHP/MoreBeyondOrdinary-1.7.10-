@@ -42,7 +42,8 @@ public final class DecorHitboxHighlight {
                 ox = part.getOwnerX(); oy = part.getOwnerY(); oz = part.getOwnerZ();
             }
         }
-        if (owner == null || !(owner.hasModelParts() || owner.hasMultipartCollisionBoxes()) || world.getBlock(ox, oy, oz) != owner) return;
+        if (owner == null || !(owner.hasModelParts() || owner.hasMultipartCollisionBoxes())
+                || world.getBlock(ox, oy, oz) != owner) return;
 
         final double px = player.lastTickPosX + (player.posX - player.lastTickPosX) * event.partialTicks;
         final double py = player.lastTickPosY + (player.posY - player.lastTickPosY) * event.partialTicks;
@@ -66,7 +67,7 @@ public final class DecorHitboxHighlight {
             for (int i = 0; i < outline.length; i += 3) t.addVertex(outline[i], outline[i + 1], outline[i + 2]);
             t.draw();
             t.setTranslation(0, 0, 0);
-        } else model.forEachShapeCell(w.getBlockMetadata(bx, by, bz), new BlockDecorModel.ShapeCellVisitor() {
+        } else if (model != null) model.forEachShapeCell(w.getBlockMetadata(bx, by, bz), new BlockDecorModel.ShapeCellVisitor() {
             @Override public void visit(int dx, int dy, int dz, float[][] boxes) {
                 int cx = bx + dx, cy = by + dy, cz = bz + dz;
                 for (float[] b : boxes) {

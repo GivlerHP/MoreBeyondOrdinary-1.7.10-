@@ -24,6 +24,7 @@ import ru.givler.mbo.entity.monster.*;
 public final class MboEntities {
     private MboEntities() {}
 
+    public static final String DOLPHIN = "dolphin", NAUTILUS = "nautilus";
     public static final String STONE_GOLEM = "stone_golem", RABBIT = "rabbit", COD = "cod", SALMON = "salmon",
             TROPICAL_FISH = "tropical_fish", PUFFERFISH = "pufferfish", POLAR_BEAR = "polar_bear",
             TURTLE = "turtle", FROG = "frog", TADPOLE = "tadpole", GOAT = "goat", PANDA = "panda",
@@ -50,6 +51,8 @@ public final class MboEntities {
         TYPES.put(FOX, EntityMBOFox.class);
         TYPES.put(SNOW_FOX, EntityMBOFox.class);
         TYPES.put(AXOLOTL, EntityMBOAxolotl.class);
+        TYPES.put(DOLPHIN, EntityMBODolphin.class);
+        TYPES.put(NAUTILUS, EntityMBONautilus.class);
         TYPES.put(GLOW_SQUID, EntityMBOGlowSquid.class);
         TYPES.put(GUARDIAN, EntityMBOGuardian.class);
         TYPES.put(ELDER_GUARDIAN, EntityMBOElderGuardian.class);

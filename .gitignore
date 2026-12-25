@@ -47,6 +47,8 @@ local.properties
 !/tools/build_torture_hitboxes.py
 !/tools/import_lastdawn_models.py
 !/tools/ExtractCrucible.java
+!/tools/ocean.py
+!/docs/ocean-audit.md
 /config-examples
 /shaderpacks
 

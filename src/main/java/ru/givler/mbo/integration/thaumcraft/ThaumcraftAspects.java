@@ -579,6 +579,8 @@ public final class ThaumcraftAspects {
         mob(ru.givler.mbo.entity.fauna.EntityMBOPanda.class, a(Aspect.BEAST, 3, Aspect.PLANT, 2, Aspect.EARTH, 1));
         mob(ru.givler.mbo.entity.fauna.EntityMBOFox.class, a(Aspect.BEAST, 2, Aspect.SENSES, 1, Aspect.ENTROPY, 1));
         mob(ru.givler.mbo.entity.fauna.EntityMBOAxolotl.class, a(Aspect.BEAST, 1, Aspect.WATER, 2, Aspect.HEAL, 1));
+        mob(ru.givler.mbo.entity.fauna.EntityMBODolphin.class, a(Aspect.BEAST, 3, Aspect.WATER, 3, Aspect.MOTION, 2));
+        mob(ru.givler.mbo.entity.fauna.EntityMBONautilus.class, a(Aspect.BEAST, 2, Aspect.WATER, 3, Aspect.ARMOR, 2));
         mob(ru.givler.mbo.entity.fauna.EntityMBOGlowSquid.class, a(Aspect.BEAST, 2, Aspect.WATER, 2, Aspect.LIGHT, 2));
         mob(ru.givler.mbo.entity.fauna.EntityMBOGuardian.class, a(Aspect.BEAST, 2, Aspect.WATER, 2, Aspect.ARMOR, 1, Aspect.SENSES, 1));
         mob(ru.givler.mbo.entity.fauna.EntityMBOElderGuardian.class, a(Aspect.BEAST, 4, Aspect.WATER, 4, Aspect.ARMOR, 2, Aspect.MAGIC, 2));

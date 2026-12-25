@@ -335,12 +335,17 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
   private static final int TOP_META_OFFSET = 4;
 
   public BlockDecorModel(Material material, String name, String texture, String model) {
+    this(material, name, texture, model, true);
+  }
+
+  /** Blocks with a dedicated ItemBlock and renderer handle their own registration. */
+  protected BlockDecorModel(Material material, String name, String texture, String model, boolean autoRegister) {
     super(material);
-    ALL_MODELS.add(this);
+    if (autoRegister) ALL_MODELS.add(this);
     setBlockName(name);
     setCreativeTab(CreativeTabRegistry.tabMBOdecors);
     this.setHardness(1.0F);
-    this.setHarvestLevel("axe", 1);
+    if (autoRegister) this.setHarvestLevel("axe", 1);
     applyMaterialDefaults(material);
     this.setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
     this.textureName = texture;

@@ -25,6 +25,14 @@ public final class BlockRecipeRegistry {
 
     public static void register() {
         registerDerivedShapes();
+        GameRegistry.addRecipe(new ItemStack(MboBlocks.blueIce), "III", "III", "III", 'I', Blocks.packed_ice);
+        GameRegistry.addSmelting(MboBlocks.seaPickle, new ItemStack(Items.dye, 1, 10), .1F);
+        GameRegistry.addShapelessRecipe(new ItemStack(Items.dye, 3, 15), MboItems.nautilusShell);
+        if (!Loader.isModLoaded("minefantasy2")) {
+            GameRegistry.addRecipe(new ItemStack(MboItems.archaeologyBrush), "F", "C", "S",
+                    'F', Items.feather, 'C', MboItems.copperIngot, 'S', Items.stick);
+            GameRegistry.addRecipe(new ru.givler.mbo.recipes.RecipeDecoratedPot());
+        }
         registerShelvesSlabsAndFences();
         registerBanner();
         registerHoneycomb("BiomesOPlenty", "food", 9);

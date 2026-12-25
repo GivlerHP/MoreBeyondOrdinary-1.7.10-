@@ -26,6 +26,8 @@ public final class KnowledgePageRegistryMBO {
     private KnowledgePageRegistryMBO() {}
 
     public static void registerPages() {
+        KnowledgeListMBO.archaeology.addPages(assembleTextPage("knowledge.MBOArchaeology.1"),
+                assembleCarpenterPage(KnowledgeListMBO.brush), assembleCarpenterPage(KnowledgeListMBO.pot));
         KnowledgeListMBO.buildingFittings.addPages(
                 assembleSimpleImgPage("trapdoor_latch",
                         "knowledge.MBOBuildingFittings.trapdoor_latch"),

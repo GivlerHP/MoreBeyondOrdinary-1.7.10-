@@ -86,7 +86,9 @@ public final class SwimmingHooks {
 
   public static double waterDrag(double vanilla, EntityLivingBase entity) {
     return entity instanceof EntityPlayer && wantsToSwim((EntityPlayer) entity)
-        ? 0.9D : vanilla;
+        ? (ru.givler.mbo.api.content.MboPotions.dolphinsGrace != null
+            && entity.isPotionActive(ru.givler.mbo.api.content.MboPotions.dolphinsGrace) ? .96D : .9D)
+        : vanilla;
   }
 
   public static double swimGravity(double vanilla, EntityLivingBase entity) {

@@ -75,14 +75,10 @@ public final class WaterloggedBlockRenderer {
   @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
   public void underwaterFog(EntityViewRenderEvent.FogDensity event) {
     if (!isUnderwaterCamera(event.entity, event.renderPartialTicks)) return;
-    // Keep the existing far visibility, but retain a subtle water tint even on
-    // nearby geometry in small pools. A zero start made the first metres look
-    // like air. A negative start provides 12% fog at the camera without a
-    // separate screen overlay (which also behaved differently with F1).
-    float end = Math.min(48.0F,
-        Math.max(16.0F, Minecraft.getMinecraft().gameSettings.renderDistanceChunks * 16.0F - 8.0F));
+    float end = WaterVision.INSTANCE.range((float) event.renderPartialTicks,
+        Minecraft.getMinecraft().gameSettings.renderDistanceChunks);
     GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_LINEAR);
-    GL11.glFogf(GL11.GL_FOG_START, -end * (0.12F / 0.88F));
+    GL11.glFogf(GL11.GL_FOG_START, -8F);
     GL11.glFogf(GL11.GL_FOG_END, end);
     event.setCanceled(true);
   }

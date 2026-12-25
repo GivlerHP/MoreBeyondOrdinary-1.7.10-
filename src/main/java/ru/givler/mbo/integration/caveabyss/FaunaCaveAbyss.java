@@ -10,14 +10,29 @@ import net.minecraft.world.biome.BiomeGenBase;
 /** Optional, cached bridge: MBO does not require CaveAbyss on its classpath. */
 public final class FaunaCaveAbyss {
   private static boolean loaded;
-  private static Method oceanBiome;
+  private static Method oceanBiome, landmark;
+
+  public static int[] dolphinTarget(World world,int x,int z) {
+    if(landmark==null) return null;
+    try { return (int[])landmark.invoke(null,world,x,z); }
+    catch(ReflectiveOperationException e) {
+      FMLLog.warning("[MBO fauna] Marine structure lookup failed: %s",e);
+      landmark=null;
+      return null;
+    }
+  }
 
   private FaunaCaveAbyss() {}
 
   public static void init() {
     loaded = Loader.isModLoaded("caveabyss");
     oceanBiome = null;
+    landmark=null;
     if (!loaded) return;
+    try {
+      landmark=Class.forName("ru.givler.caveabyss.world.TreasureMaps")
+          .getMethod("nearestOceanStructure",World.class,int.class,int.class);
+    } catch (ReflectiveOperationException ignored) { /* Older CaveAbyss */ }
     try {
       oceanBiome =
           Class.forName("ru.givler.caveabyss.world.OceanCaves")

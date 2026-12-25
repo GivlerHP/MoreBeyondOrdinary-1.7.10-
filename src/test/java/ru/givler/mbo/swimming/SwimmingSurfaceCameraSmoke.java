@@ -1,5 +1,6 @@
 package ru.givler.mbo.swimming;
 
+import ru.givler.mbo.client.render.WaterVision;
 import java.lang.reflect.Field;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -49,6 +50,13 @@ public final class SwimmingSurfaceCameraSmoke {
       world.biome=(net.minecraft.world.biome.BiomeGenBase)u.allocateInstance(TestBiome.class);
       world.biome.waterColorMultiplier=0xFFFFFF;
       checkBiomeFog(u);
+      int ticks=0;
+      for(int i=0;i<600;i++) ticks=WaterVision.advance(ticks,true,false);
+      if(ticks!=600 || WaterVision.distance(0,12)!=24 || Math.abs(WaterVision.distance(100,12)-57.6F)>.001F
+          || WaterVision.distance(ticks,12)!=96 || WaterVision.distance(ticks,4)!=56
+          || WaterVision.advance(0,true,true)!=10) throw new AssertionError("Water adaptation");
+      for(int i=0;i<60;i++) ticks=WaterVision.advance(ticks,false,false);
+      if(ticks!=0) throw new AssertionError("Water recovery");
       Swimmer player=(Swimmer)u.allocateInstance(Swimmer.class);player.worldObj=world;player.height=.6F;player.width=.6F;
       player.posX=player.prevPosX=.5;player.posZ=player.prevPosZ=.5;mc.renderViewEntity=player;
       Field box=Entity.class.getDeclaredField("boundingBox");box.setAccessible(true);

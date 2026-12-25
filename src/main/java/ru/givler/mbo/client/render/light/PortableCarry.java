@@ -105,6 +105,12 @@ public final class PortableCarry {
       if(mainItem==null)mainItem=cpw.mods.fml.relauncher.ReflectionHelper.findField(ItemRenderer.class,"itemToRender","field_78453_b");
       stack=(ItemStack)mainItem.get(itemRenderer);
     } catch(IllegalAccessException e){throw new IllegalStateException(e);}
+    ItemStack use=mc.thePlayer.getItemInUse();
+    if(stack!=null && use!=null && stack.getItem()==use.getItem()
+        && stack.getItem() instanceof ru.givler.mbo.item.ItemArchaeologyBrush) {
+      ru.givler.mbo.client.render.RenderArchaeologyBrush.renderFirstPerson(mc,stack,partial,mainEquip(itemRenderer,partial));
+      return true;
+    }
     if(renderer(stack)==null)return false;
     return firstPerson(mc,stack,1,partial,mainEquip(itemRenderer,partial));
   }

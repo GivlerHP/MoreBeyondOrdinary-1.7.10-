@@ -85,4 +85,5 @@ public final class MboPotions {
     public static Potion attackSlowness;
     /** -10% attack reach per level, down to 10% (AttackDelay). */
     public static Potion shortReach;
+    public static Potion dolphinsGrace;
 }

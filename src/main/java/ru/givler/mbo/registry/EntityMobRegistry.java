@@ -50,6 +50,9 @@ public class EntityMobRegistry {
         registerEntity(EntityMBOParched.class, "MBOParched", 0xc7af86, 0x765e3f, 3);
         registerEntity(EntityMBOStray.class, "MBOStray", 0x617677, 0xddeaea, 3);
         registerEntity(EntityMBOBogged.class, "MBOBogged", 0x8a9c72, 0x314d30, 3);
+        registerEntity(ru.givler.mbo.entity.monster.EntityMBODrowned.class, "MBODrowned", 0x8ff1d7, 0x799c65, 3);
+        registerEntity(EntityMBODolphin.class,"MBODolphin",0x223b4d,0xf9f9f9,2);
+        registerEntity(EntityMBONautilus.class,"MBONautilus",0xeae1bf,0xb45639,2);
         EntityRegistry.registerModEntity(ru.givler.mbo.entity.EntityDecorSeat.class,"DecorSeat",ModEntityIds.next(),MoreBeyondOrdinary.instance,64,1,false);
 
 

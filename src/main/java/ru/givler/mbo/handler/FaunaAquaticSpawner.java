@@ -18,6 +18,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.event.ForgeEventFactory;
+import ru.givler.mbo.api.content.MboBlocks;
 import ru.givler.mbo.config.MobSpawnConfig;
 import ru.givler.mbo.entity.fauna.*;
 
@@ -27,7 +28,8 @@ public final class FaunaAquaticSpawner {
     FISH(new String[] {"cod", "salmon", "tropical_fish", "pufferfish"}),
     AXOLOTLS(new String[] {"axolotl"}),
     GLOW_SQUID(new String[] {"glow_squid"}),
-    GUARDIANS(new String[] {"guardian"});
+    GUARDIANS(new String[] {"guardian", "drowned"}),
+    MARINE(new String[] {"dolphin", "nautilus"});
     final String[] species;
 
     Group(String[] species) {
@@ -89,12 +91,28 @@ public final class FaunaAquaticSpawner {
     return chunks <= 0 ? 0 : Math.min(256, Math.max(base, base * 4 * chunks / 289));
   }
 
-  /** Select uniformly among submerged positions, instead of spending attempts in air/stone. */
+  /** Prefer open water above actual live coral, including reefs inside ordinary Ocean chunks. */
   public static int fishSpawnY(World world, int x, int z, int minimum, int maximum) {
     int top = Math.min(maximum, world.getHeightValue(x, z) - 1);
     int selected = minimum - 1, candidates = 0;
     for (int y = top; y >= minimum; y--) {
       if (!world.blockExists(x, y, z) || !world.blockExists(x, y + 1, z)) continue;
+      if (MboBlocks.coralBlock != null && world.getBlock(x, y, z) == MboBlocks.coralBlock) {
+        if (candidates > 0) {
+          int first = y + 2;
+          int last = Math.min(y + 6, top);
+          if (last >= first) {
+            int offset = world.rand.nextInt(last - first + 1);
+            for (int n = 0; n <= last - first; n++) {
+              int sample = first + (offset + n) % (last - first + 1);
+              if (world.blockExists(x, sample + 1, z)
+                  && world.getBlock(x, sample, z).getMaterial() == Material.water
+                  && world.getBlock(x, sample + 1, z).getMaterial() == Material.water) return sample;
+            }
+          }
+        }
+        break;
+      }
       if (world.getBlock(x, y, z).getMaterial() == Material.water
           && world.getBlock(x, y + 1, z).getMaterial() == Material.water
           && world.rand.nextInt(++candidates) == 0) selected = y;
@@ -107,6 +125,7 @@ public final class FaunaAquaticSpawner {
     if (entity instanceof EntityMBOGuardian) return Group.GUARDIANS;
     if (entity instanceof EntityMBOAxolotl) return Group.AXOLOTLS;
     if (entity instanceof EntityMBOGlowSquid) return Group.GLOW_SQUID;
+    if (entity instanceof EntityMBODolphin || entity instanceof EntityMBONautilus) return Group.MARINE;
     if (entity instanceof EntityMBOFish) return Group.FISH;
     return null;
   }
@@ -146,14 +165,32 @@ public final class FaunaAquaticSpawner {
     return dx * dx + dy * dy + dz * dz >= 576;
   }
 
-  private static String chooseSpecies(Group group, World world, int x, int y, int z) {
+  private static final String[] REEF_FISH = {"tropical_fish", "pufferfish"};
+
+  public static String chooseSpecies(Group group, World world, int x, int y, int z) {
+    if (group == Group.FISH && MboBlocks.coralBlock != null) {
+      for (int depth = 1; depth <= 6 && y - depth >= 0; depth++) {
+        if (!world.blockExists(x, y - depth, z)) break;
+        net.minecraft.block.Block below = world.getBlock(x, y - depth, z);
+        if (below == MboBlocks.coralBlock) {
+          String reefFish = chooseAllowed(REEF_FISH, world, x, y, z);
+          if (reefFish != null) return reefFish;
+          break;
+        }
+        if (below.getMaterial().isSolid()) break;
+      }
+    }
+    return chooseAllowed(group.species, world, x, y, z);
+  }
+
+  private static String chooseAllowed(String[] species, World world, int x, int y, int z) {
     int total = 0;
-    for (String id : group.species)
+    for (String id : species)
       if (MobSpawnConfig.allowsPosition(id, world, x, y, z))
         total += MobSpawnConfig.spawnWeight(id, world.getBiomeGenForCoords(x, z));
     if (total == 0) return null;
     int selected = world.rand.nextInt(total);
-    for (String id : group.species)
+    for (String id : species)
       if (MobSpawnConfig.allowsPosition(id, world, x, y, z)) {
         selected -= MobSpawnConfig.spawnWeight(id, world.getBiomeGenForCoords(x, z));
         if (selected < 0) return id;
@@ -196,12 +233,15 @@ public final class FaunaAquaticSpawner {
   }
 
   private static EntityLiving create(String id, World world) {
+    if (id.equals("dolphin")) return new EntityMBODolphin(world);
+    if (id.equals("nautilus")) return new EntityMBONautilus(world);
     if (id.equals("cod")) return new EntityMBOCod(world);
     if (id.equals("salmon")) return new EntityMBOSalmon(world);
     if (id.equals("tropical_fish")) return new EntityMBOTropicalFish(world);
     if (id.equals("pufferfish")) return new EntityMBOPufferfish(world);
     if (id.equals("axolotl")) return new EntityMBOAxolotl(world);
     if (id.equals("glow_squid")) return new EntityMBOGlowSquid(world);
+    if (id.equals("drowned")) return new ru.givler.mbo.entity.monster.EntityMBODrowned(world);
     if (id.equals("guardian")) return new EntityMBOGuardian(world);
     throw new IllegalArgumentException("Unknown aquatic spawn species: " + id);
   }

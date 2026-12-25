@@ -272,6 +272,8 @@ public class ClientProxy extends CommonProxy {
 
   public void init(FMLInitializationEvent event) {
     super.init(event);
+    ru.givler.mbo.client.render.decormodels.RenderDecoratedPot.register();
+    ru.givler.mbo.client.render.RenderArchaeologyBrush.register();
     ru.givler.mbo.client.gui.SingleplayerLoading.install();
     FMLCommonHandler.instance().bus().register(ru.givler.mbo.client.handler.PossessionClient.INSTANCE);
     MinecraftForge.EVENT_BUS.register(ru.givler.mbo.client.handler.PossessionClient.INSTANCE);
@@ -402,6 +404,7 @@ public class ClientProxy extends CommonProxy {
     MinecraftForge.EVENT_BUS.register(new SignGuiEvents());
     MinecraftForge.EVENT_BUS.register(new DungeonAreaWorldRenderer());
     MinecraftForge.EVENT_BUS.register(new WaterloggedBlockRenderer());
+    FMLCommonHandler.instance().bus().register(ru.givler.mbo.client.render.WaterVision.INSTANCE);
     ru.givler.mbo.client.settings.WindowSettingsMenu windowSettings = new ru.givler.mbo.client.settings.WindowSettingsMenu();
     MinecraftForge.EVENT_BUS.register(windowSettings);
     FMLCommonHandler.instance().bus().register(windowSettings);
@@ -431,6 +434,7 @@ public class ClientProxy extends CommonProxy {
       FMLCommonHandler.instance().bus().register(swimmingInput);
       MinecraftForge.EVENT_BUS.register(swimmingInput);
     FMLCommonHandler.instance().bus().register(new GamemodeSwitcherInputHandler());
+    FMLCommonHandler.instance().bus().register(new ru.givler.mbo.client.sound.UnderwaterAmbience());
     FMLCommonHandler.instance().bus().register(ru.givler.mbo.client.handler.AriamisDebugOverlay.INSTANCE);
     MinecraftForge.EVENT_BUS.register(ru.givler.mbo.client.handler.AriamisDebugOverlay.INSTANCE);
     FMLCommonHandler.instance().bus().register(new BarrierVisibilityEvents());
@@ -541,6 +545,10 @@ public class ClientProxy extends CommonProxy {
         MboItems.dragonSlayer, new RenderWeapon(1.8F, -0.68F, -0.10F, 0.01F));
     MinecraftForgeClient.registerItemRenderer(MboItems.brokenBowHunting, new RenderCrossbow());
     RenderStoneGolem.register();
+    RenderingRegistry.registerEntityRenderingHandler(ru.givler.mbo.entity.monster.EntityMBODrowned.class,
+        new ru.givler.mbo.client.render.monster.RenderMBODrowned());
+    RenderingRegistry.registerEntityRenderingHandler(ru.givler.mbo.entity.monster.EntityDrownedSpear.class,
+        new ru.givler.mbo.client.render.monster.RenderDrownedSpear());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOHusk.class, new RenderMBOHusk());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOParched.class, new RenderMBOVariantSkeleton("parched"));
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOStray.class, new RenderMBOVariantSkeleton("stray"));
@@ -559,6 +567,10 @@ public class ClientProxy extends CommonProxy {
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOFox.class, new RenderMBOLandAnimal("fox"));
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOAxolotl.class,new RenderMBOAxolotl());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOGlowSquid.class,new RenderMBOGlowSquid());
+    RenderingRegistry.registerEntityRenderingHandler(ru.givler.mbo.entity.fauna.EntityMBODolphin.class,
+        new ru.givler.mbo.client.render.fauna.RenderMarineAnimal(true));
+    RenderingRegistry.registerEntityRenderingHandler(ru.givler.mbo.entity.fauna.EntityMBONautilus.class,
+        new ru.givler.mbo.client.render.fauna.RenderMarineAnimal(false));
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOGuardian.class,new RenderMBOGuardian());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOElderGuardian.class,new RenderMBOGuardian());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOUndeadHorse.class,
@@ -569,6 +581,9 @@ public class ClientProxy extends CommonProxy {
     int seagrassRender=RenderingRegistry.getNextAvailableRenderId();
     ((BlockSeagrass) MboBlocks.seagrassBlock).setRenderType(seagrassRender);
     RenderingRegistry.registerBlockHandler(new RenderSeagrass(seagrassRender));
+    ru.givler.mbo.block.fauna.BlockCoralPlant.renderId=seagrassRender;
+    ru.givler.mbo.block.fauna.BlockSeaPickle.renderId=RenderingRegistry.getNextAvailableRenderId();
+    RenderingRegistry.registerBlockHandler(new ru.givler.mbo.client.render.fauna.RenderSeaPickle());
     int turtleEggRender=RenderingRegistry.getNextAvailableRenderId();
     ((BlockTurtleEgg)MboBlocks.turtleEgg).setRenderType(turtleEggRender);
     RenderingRegistry.registerBlockHandler(new RenderTurtleEgg(turtleEggRender));

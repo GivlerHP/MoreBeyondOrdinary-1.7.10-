@@ -19,7 +19,7 @@ apply from: 'gradle/formatting.gradle'
 project.sourceCompatibility = '1.8'
 project.targetCompatibility = '1.8'
 
-version = "1.27.38"
+version = "1.27.57"
 group = "ru.givler.mbo"
 archivesBaseName = "MoreBeyondOrdinary"
 
@@ -82,3 +82,15 @@ processResources {
 
 apply from: 'gradle/production.gradle'
 apply from: 'gradle/verification.gradle'
+
+task verifyDecoratedPot(type: JavaExec, dependsOn: testClasses) {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'ru.givler.mbo.block.DecoratedPotSmoke'
+}
+check.dependsOn verifyDecoratedPot
+
+task verifyOceanLife(type: JavaExec, dependsOn: testClasses) {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'ru.givler.mbo.entity.monster.OceanLifeSmoke'
+}
+check.dependsOn verifyOceanLife

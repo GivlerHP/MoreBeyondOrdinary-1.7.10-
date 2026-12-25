@@ -347,6 +347,8 @@ public class CreativeTabRegistry {
           addIfPresent(list, MboItems.prismarineShard);
           addIfPresent(list, MboItems.prismarineCrystal);
           addIfPresent(list, MboItems.turtleScute);
+          addIfPresent(list, MboItems.nautilusShell);
+          for (Item sherd : MboItems.potterySherds) addIfPresent(list, sherd);
           list.add(new ItemStack(MboItems.glyphAmphibian));
           list.add(new ItemStack(MboItems.glyphDragon));
           list.add(new ItemStack(MboItems.glyphHawk));

@@ -78,6 +78,7 @@ public class MoreBeyondOrdinary {
     proxy.initPackets();
     ru.givler.mbo.cutscene.Cutscenes.init(event.getModConfigurationDirectory());
     ru.givler.mbo.core.WorldEntryStaging.install();
+    MinecraftForge.EVENT_BUS.register(new ru.givler.mbo.entity.monster.EntityMBODrowned.Events());
     EntityMobRegistry.registerEntities();
     MinecraftForge.EVENT_BUS.register(new FaunaEvents());
     ru.givler.mbo.network.packet.PacketWardrobe.Events wardrobeEvents = new ru.givler.mbo.network.packet.PacketWardrobe.Events();
@@ -92,6 +93,9 @@ public class MoreBeyondOrdinary {
     cpw.mods.fml.common.registry.EntityRegistry.registerModEntity(
         ru.givler.mbo.entity.EntityHangingAnchor.class, "HangingAnchor",
         ru.givler.mbo.registry.ModEntityIds.next(), instance, 64, 1, false);
+    cpw.mods.fml.common.registry.EntityRegistry.registerModEntity(
+        ru.givler.mbo.entity.monster.EntityDrownedSpear.class, "DrownedSpear",
+        ru.givler.mbo.registry.ModEntityIds.next(), instance, 64, 1, true);
     FMLCommonHandler.instance().bus().register(new ru.givler.mbo.handler.HangingEvents());
     IntegrationConfig.load(event.getModConfigurationDirectory());
     GameplayConfig.load(event.getModConfigurationDirectory());

@@ -294,8 +294,9 @@ public final class UndeadEvents {
     for (int slot = 0; slot < 5; slot++) original.setCurrentItemOrArmor(slot, null);
     original.setDead();
     replacement.playSound(
-        original instanceof EntityMBOHusk
-            ? "mbo:entity.husk.converted_to_zombie"
+        replacement instanceof ru.givler.mbo.entity.monster.EntityMBODrowned
+            ? "mbo:entity.drowned.converted_water"
+            : original instanceof EntityMBOHusk ? "mbo:entity.husk.converted_to_zombie"
             : "mbo:entity.skeleton.converted_to_stray",
         1F,
         1F);

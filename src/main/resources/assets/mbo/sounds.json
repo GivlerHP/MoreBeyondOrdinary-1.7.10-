@@ -1105,16 +1105,20 @@
     "category": "neutral",
     "sounds": [
       {
-        "name": "rabbit/idle1"
+        "name": "rabbit/idle1",
+        "volume": 0.25
       },
       {
-        "name": "rabbit/idle2"
+        "name": "rabbit/idle2",
+        "volume": 0.25
       },
       {
-        "name": "rabbit/idle3"
+        "name": "rabbit/idle3",
+        "volume": 0.25
       },
       {
-        "name": "rabbit/idle4"
+        "name": "rabbit/idle4",
+        "volume": 0.25
       }
     ]
   },
@@ -1122,16 +1126,20 @@
     "category": "neutral",
     "sounds": [
       {
-        "name": "rabbit/hop1"
+        "name": "rabbit/hop1",
+        "volume": 0.1
       },
       {
-        "name": "rabbit/hop2"
+        "name": "rabbit/hop2",
+        "volume": 0.1
       },
       {
-        "name": "rabbit/hop3"
+        "name": "rabbit/hop3",
+        "volume": 0.1
       },
       {
-        "name": "rabbit/hop4"
+        "name": "rabbit/hop4",
+        "volume": 0.1
       }
     ]
   },
@@ -1139,16 +1147,20 @@
     "category": "neutral",
     "sounds": [
       {
-        "name": "rabbit/hurt1"
+        "name": "rabbit/hurt1",
+        "volume": 0.5
       },
       {
-        "name": "rabbit/hurt2"
+        "name": "rabbit/hurt2",
+        "volume": 0.5
       },
       {
-        "name": "rabbit/hurt3"
+        "name": "rabbit/hurt3",
+        "volume": 0.5
       },
       {
-        "name": "rabbit/hurt4"
+        "name": "rabbit/hurt4",
+        "volume": 0.5
       }
     ]
   },
@@ -1156,16 +1168,20 @@
     "category": "neutral",
     "sounds": [
       {
-        "name": "rabbit/hurt1"
+        "name": "rabbit/hurt1",
+        "volume": 0.5
       },
       {
-        "name": "rabbit/hurt2"
+        "name": "rabbit/hurt2",
+        "volume": 0.5
       },
       {
-        "name": "rabbit/hurt3"
+        "name": "rabbit/hurt3",
+        "volume": 0.5
       },
       {
-        "name": "rabbit/hurt4"
+        "name": "rabbit/hurt4",
+        "volume": 0.5
       }
     ]
   },
@@ -4738,6 +4754,700 @@
       },
       {
         "name": "mbo:mob/stray/convert3"
+      }
+    ]
+  },
+  "ambient.underwater.loop": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "mbo:ambient/underwater/loop1",
+        "volume": 0.049941,
+        "stream": true
+      }
+    ]
+  },
+  "ambient.underwater.enter": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "mbo:ambient/underwater/enter1",
+        "volume": 0.167208
+      },
+      {
+        "name": "mbo:ambient/underwater/enter2",
+        "volume": 0.167208
+      }
+    ]
+  },
+  "ambient.underwater.exit": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "mbo:ambient/underwater/exit1",
+        "volume": 0.102929
+      },
+      {
+        "name": "mbo:ambient/underwater/exit2",
+        "volume": 0.102929
+      }
+    ]
+  },
+  "ambient.underwater.loop.additions": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "mbo:ambient/underwater/additions1",
+        "volume": 0.079058
+      },
+      {
+        "name": "mbo:ambient/underwater/additions2",
+        "volume": 0.079058
+      },
+      {
+        "name": "mbo:ambient/underwater/additions3",
+        "volume": 0.079058
+      },
+      {
+        "name": "mbo:ambient/underwater/additions4",
+        "volume": 0.079058
+      }
+    ]
+  },
+  "ambient.underwater.loop.additions.rare": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "mbo:ambient/underwater/rare1",
+        "volume": 0.055184
+      },
+      {
+        "name": "mbo:ambient/underwater/rare2",
+        "volume": 0.055184
+      }
+    ]
+  },
+  "ambient.underwater.loop.additions.ultra_rare": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "mbo:ambient/underwater/ultra_rare1",
+        "volume": 0.24633
+      },
+      {
+        "name": "mbo:ambient/underwater/ultra_rare2",
+        "volume": 0.24633
+      }
+    ]
+  },
+  "ambient.underwater.cave": {
+    "category": "ambient",
+    "sounds": [
+      "mbo:ambient/underwater/cave14"
+    ]
+  },
+  "block.coral_block.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "mbo:block/coral/break1",
+        "volume": 0.32498
+      },
+      {
+        "name": "mbo:block/coral/break2",
+        "volume": 0.32498
+      },
+      {
+        "name": "mbo:block/coral/break3",
+        "volume": 0.32498
+      }
+    ]
+  },
+  "block.coral_block.step": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "mbo:block/coral/step1",
+        "volume": 0.289454
+      },
+      {
+        "name": "mbo:block/coral/step2",
+        "volume": 0.289454
+      },
+      {
+        "name": "mbo:block/coral/step3",
+        "volume": 0.289454
+      }
+    ]
+  },
+  "block.coral_block.place": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "mbo:block/coral/place1",
+        "volume": 0.329518
+      },
+      {
+        "name": "mbo:block/coral/place2",
+        "volume": 0.329518
+      },
+      {
+        "name": "mbo:block/coral/place3",
+        "volume": 0.329518
+      }
+    ]
+  },
+  "entity.drowned.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "mbo:mob/drowned/ambient1",
+        "volume": 0.267424
+      },
+      {
+        "name": "mbo:mob/drowned/ambient2",
+        "volume": 0.267424
+      },
+      {
+        "name": "mbo:mob/drowned/ambient3",
+        "volume": 0.267424
+      }
+    ]
+  },
+  "entity.drowned.ambient_water": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "mbo:mob/drowned/ambient_water1",
+        "volume": 0.239256
+      },
+      {
+        "name": "mbo:mob/drowned/ambient_water2",
+        "volume": 0.239256
+      },
+      {
+        "name": "mbo:mob/drowned/ambient_water3",
+        "volume": 0.239256
+      }
+    ]
+  },
+  "entity.drowned.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "mbo:mob/drowned/death1",
+        "volume": 0.425229
+      },
+      {
+        "name": "mbo:mob/drowned/death2",
+        "volume": 0.425229
+      },
+      {
+        "name": "mbo:mob/drowned/death3",
+        "volume": 0.425229
+      }
+    ]
+  },
+  "entity.drowned.death_water": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "mbo:mob/drowned/death_water1",
+        "volume": 0.38553
+      },
+      {
+        "name": "mbo:mob/drowned/death_water2",
+        "volume": 0.38553
+      },
+      {
+        "name": "mbo:mob/drowned/death_water3",
+        "volume": 0.38553
+      }
+    ]
+  },
+  "entity.drowned.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "mbo:mob/drowned/hurt1",
+        "volume": 0.465438
+      },
+      {
+        "name": "mbo:mob/drowned/hurt2",
+        "volume": 0.465438
+      },
+      {
+        "name": "mbo:mob/drowned/hurt3",
+        "volume": 0.465438
+      }
+    ]
+  },
+  "entity.drowned.hurt_water": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "mbo:mob/drowned/hurt_water1",
+        "volume": 0.401864
+      },
+      {
+        "name": "mbo:mob/drowned/hurt_water2",
+        "volume": 0.401864
+      },
+      {
+        "name": "mbo:mob/drowned/hurt_water3",
+        "volume": 0.401864
+      }
+    ]
+  },
+  "entity.drowned.converted_water": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "mbo:mob/drowned/converted_water1",
+        "volume": 0.528245
+      },
+      {
+        "name": "mbo:mob/drowned/converted_water2",
+        "volume": 0.528245
+      },
+      {
+        "name": "mbo:mob/drowned/converted_water3",
+        "volume": 0.528245
+      }
+    ]
+  },
+  "entity.drowned.shoot": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "mbo:mob/drowned/shoot1",
+        "volume": 0.575929
+      },
+      {
+        "name": "mbo:mob/drowned/shoot2",
+        "volume": 0.575929
+      }
+    ]
+  },
+  "entity.drowned.swim": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "mbo:mob/drowned/swim1",
+        "volume": 0.692747
+      },
+      {
+        "name": "mbo:mob/drowned/swim2",
+        "volume": 0.692747
+      },
+      {
+        "name": "mbo:mob/drowned/swim3",
+        "volume": 0.692747
+      }
+    ]
+  },
+  "entity.dolphin.ambient": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/dolphin/blowhole1"
+      },
+      {
+        "name": "mob/dolphin/blowhole2"
+      },
+      {
+        "name": "mob/dolphin/idle1"
+      },
+      {
+        "name": "mob/dolphin/idle2"
+      },
+      {
+        "name": "mob/dolphin/idle3"
+      },
+      {
+        "name": "mob/dolphin/idle4"
+      },
+      {
+        "name": "mob/dolphin/idle5"
+      },
+      {
+        "name": "mob/dolphin/idle6"
+      }
+    ]
+  },
+  "entity.dolphin.ambient_water": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/dolphin/idle_water1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/dolphin/idle_water2"
+      },
+      {
+        "name": "mob/dolphin/idle_water3"
+      },
+      {
+        "name": "mob/dolphin/idle_water4"
+      },
+      {
+        "name": "mob/dolphin/idle_water5"
+      },
+      {
+        "name": "mob/dolphin/idle_water6"
+      },
+      {
+        "name": "mob/dolphin/idle_water7",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/dolphin/idle_water8",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/dolphin/idle_water9"
+      },
+      {
+        "name": "mob/dolphin/idle_water10",
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.dolphin.attack": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/dolphin/attack1"
+      },
+      {
+        "name": "mob/dolphin/attack2"
+      },
+      {
+        "name": "mob/dolphin/attack3"
+      }
+    ]
+  },
+  "entity.dolphin.death": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/dolphin/death1"
+      },
+      {
+        "name": "mob/dolphin/death2"
+      }
+    ]
+  },
+  "entity.dolphin.eat": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/dolphin/eat1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/dolphin/eat2",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/dolphin/eat3",
+        "volume": 0.75
+      }
+    ]
+  },
+  "entity.dolphin.hurt": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/dolphin/hurt1"
+      },
+      {
+        "name": "mob/dolphin/hurt2"
+      },
+      {
+        "name": "mob/dolphin/hurt3"
+      }
+    ]
+  },
+  "entity.dolphin.jump": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/dolphin/jump1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/dolphin/jump2",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/dolphin/jump3",
+        "volume": 0.75
+      }
+    ]
+  },
+  "entity.dolphin.play": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/dolphin/play1"
+      },
+      {
+        "name": "mob/dolphin/play2"
+      }
+    ]
+  },
+  "entity.dolphin.splash": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/dolphin/splash1"
+      },
+      {
+        "name": "mob/dolphin/splash2"
+      },
+      {
+        "name": "mob/dolphin/splash3"
+      }
+    ]
+  },
+  "entity.dolphin.swim": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "entity/fish/swim5"
+      },
+      {
+        "name": "entity/fish/swim6"
+      },
+      {
+        "name": "entity/fish/swim7"
+      },
+      {
+        "name": "mob/dolphin/swim1"
+      },
+      {
+        "name": "mob/dolphin/swim2"
+      },
+      {
+        "name": "mob/dolphin/swim3"
+      },
+      {
+        "name": "mob/dolphin/swim4"
+      }
+    ]
+  },
+  "entity.nautilus.ambient": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/ambient1"
+      },
+      {
+        "name": "mob/nautilus/ambient2"
+      },
+      {
+        "name": "mob/nautilus/ambient3"
+      },
+      {
+        "name": "mob/nautilus/ambient4"
+      },
+      {
+        "name": "mob/nautilus/ambient5"
+      },
+      {
+        "name": "mob/nautilus/ambient6"
+      },
+      {
+        "name": "mob/nautilus/ambient7"
+      },
+      {
+        "name": "mob/nautilus/ambient8"
+      }
+    ]
+  },
+  "entity.nautilus.ambient_land": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/ambient_land1"
+      },
+      {
+        "name": "mob/nautilus/ambient_land2"
+      },
+      {
+        "name": "mob/nautilus/ambient_land3"
+      },
+      {
+        "name": "mob/nautilus/ambient_land4"
+      },
+      {
+        "name": "mob/nautilus/ambient_land5"
+      },
+      {
+        "name": "mob/nautilus/ambient_land6"
+      },
+      {
+        "name": "mob/nautilus/ambient_land7"
+      }
+    ]
+  },
+  "entity.nautilus.dash": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/dash1"
+      },
+      {
+        "name": "mob/nautilus/dash2"
+      },
+      {
+        "name": "mob/nautilus/dash3"
+      },
+      {
+        "name": "mob/nautilus/dash4"
+      }
+    ]
+  },
+  "entity.nautilus.dash_land": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/dash_land1"
+      },
+      {
+        "name": "mob/nautilus/dash_land2"
+      },
+      {
+        "name": "mob/nautilus/dash_land3"
+      },
+      {
+        "name": "mob/nautilus/dash_land4"
+      }
+    ]
+  },
+  "entity.nautilus.dash_ready": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/dash_ready1"
+      },
+      {
+        "name": "mob/nautilus/dash_ready2"
+      },
+      {
+        "name": "mob/nautilus/dash_ready3"
+      }
+    ]
+  },
+  "entity.nautilus.dash_ready_land": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/dash_ready_land1"
+      },
+      {
+        "name": "mob/nautilus/dash_ready_land2"
+      },
+      {
+        "name": "mob/nautilus/dash_ready_land3"
+      },
+      {
+        "name": "mob/nautilus/dash_ready_land4"
+      }
+    ]
+  },
+  "entity.nautilus.death": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/death"
+      }
+    ]
+  },
+  "entity.nautilus.death_land": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/death_land"
+      }
+    ]
+  },
+  "entity.nautilus.eat": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/eat1"
+      },
+      {
+        "name": "mob/nautilus/eat2"
+      }
+    ]
+  },
+  "entity.nautilus.hurt": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/hurt1"
+      },
+      {
+        "name": "mob/nautilus/hurt2"
+      },
+      {
+        "name": "mob/nautilus/hurt3"
+      },
+      {
+        "name": "mob/nautilus/hurt4"
+      }
+    ]
+  },
+  "entity.nautilus.hurt_land": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/hurt_land1"
+      },
+      {
+        "name": "mob/nautilus/hurt_land2"
+      },
+      {
+        "name": "mob/nautilus/hurt_land3"
+      },
+      {
+        "name": "mob/nautilus/hurt_land4"
+      }
+    ]
+  },
+  "entity.nautilus.swim": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "mob/nautilus/swim1"
+      },
+      {
+        "name": "mob/nautilus/swim2"
+      },
+      {
+        "name": "mob/nautilus/swim3"
+      },
+      {
+        "name": "mob/nautilus/swim4"
+      },
+      {
+        "name": "mob/nautilus/swim5"
+      },
+      {
+        "name": "mob/nautilus/swim6"
+      },
+      {
+        "name": "mob/nautilus/swim7"
+      },
+      {
+        "name": "mob/nautilus/swim8"
+      },
+      {
+        "name": "mob/nautilus/swim9"
       }
     ]
   }
