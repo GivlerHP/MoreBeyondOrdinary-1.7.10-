@@ -8,6 +8,7 @@ import org.lwjgl.opengl.GL11;
 import net.minecraft.client.renderer.entity.RenderBiped;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
 public final class RenderMBODrowned extends RenderBiped {
@@ -17,7 +18,7 @@ public final class RenderMBODrowned extends RenderBiped {
     }
 
     static float shaftPitch(float aim,float headPitch) {
-        // Living renderers invert Y. The point faces straight up at rest.
+        // Living renderers invert Y. Start the wind-up with the point facing up.
         return -90F+(90F+headPitch)*aim;
     }
 
@@ -34,27 +35,46 @@ public final class RenderMBODrowned extends RenderBiped {
         }
     }
 
-    private final ModelZombie outer=new DrownedModel(.25F);
-    public RenderMBODrowned() { super(new DrownedModel(0),.5F); }
-    protected ResourceLocation getEntityTexture(Entity e) {
-        return texture((EntityMBODrowned)e,"");
+    private static final ResourceLocation SKIN = new ResourceLocation("mbo:textures/entity/zombie/drowned.png");
+    private static final ResourceLocation OUTER = new ResourceLocation("mbo:textures/entity/zombie/drowned_outer_layer.png");
+    private final ModelZombie outer = new DrownedModel(.25F);
+
+    public RenderMBODrowned() {
+        super(new DrownedModel(0), .5F);
+        setRenderPassModel(outer);
     }
-    private ResourceLocation texture(EntityMBODrowned e,String layer) {
-        return new ResourceLocation("mbo:textures/entity/zombie/drowned"+layer+".png");
+
+    @Override protected ResourceLocation getEntityTexture(Entity entity) { return SKIN; }
+
+    @Override
+    protected int shouldRenderPass(EntityLiving entity, int pass, float partial) {
+        if (pass != 0 || entity.isInvisible()) return -1;
+        outer.heldItemRight = modelBipedMain.heldItemRight;
+        outer.isSneak = modelBipedMain.isSneak;
+        outer.aimedBow = modelBipedMain.aimedBow;
+        bindTexture(OUTER);
+        return 1;
     }
+
+    // Vanilla redraws this model with the damage tint while textures are disabled.
+    @Override
+    protected int inheritRenderPass(EntityLivingBase entity, int pass, float partial) {
+        return pass == 0 && !entity.isInvisible() ? 1 : -1;
+    }
+
+    static boolean useThrowPose(EntityMBODrowned mob, float partial) {
+        return mob.getHeldItem() != null && mob.aimProgress(partial) > 0F;
+    }
+
+    @Override
     protected void renderEquippedItems(EntityLiving e,float partial) {
         EntityMBODrowned mob=(EntityMBODrowned)e;
-        bindTexture(texture(mob,"_outer_layer"));
-        outer.isChild=mob.isChild();
-        outer.isRiding=mob.isRiding();
-        outer.onGround=modelBipedMain.onGround;
-        outer.render(e,e.limbSwing-e.limbSwingAmount*(1-partial),e.limbSwingAmount,e.ticksExisted+partial,
-                mob.rotationYawHead-mob.renderYawOffset,mob.rotationPitch,.0625F);
-        if (mob.getHeldItem()==null) {
+        if (mob.spearReleased()) return;
+        if (!useThrowPose(mob, partial)) {
+            // Same hand transform and Forge EQUIPPED renderer as RenderZombie, including melee swings.
             super.renderEquippedItems(e,partial);
             return;
         }
-        if (mob.spearReleased()) return;
         // MF2 flips the equipped sprite on swing. Attach our throwing pose to
         // the hand, then undo only the arm rotations to aim independently.
         bindTexture(TextureMap.locationItemsTexture);

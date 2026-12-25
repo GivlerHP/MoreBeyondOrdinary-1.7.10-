@@ -1,5 +1,7 @@
 package ru.givler.mbo.recipes.registry;
 
+import ru.givler.mbo.integration.caveabyss.CaveBuildingBlocks;
+
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.registry.GameRegistry;
 import java.util.ArrayList;
@@ -151,6 +153,7 @@ public final class StonecutterRecipeRegistry {
   }
 
   private static void registerCutShapes() {
+    CaveBuildingBlocks.registerCalciteCuts();
     // Use the existing full-block conversions as sources of variants, without following recipe chains.
     List<StonecutterRecipe> conversions = new ArrayList<>(StonecutterRecipes.getAllRecipes());
     for (BlockWallCladding cladding : BlockRegistry.getWallCladdings()) {
@@ -158,14 +161,19 @@ public final class StonecutterRecipeRegistry {
     }
     for (BlockVerticalSlab slab : BlockRegistry.getVerticalSlabs()) {
       ItemStack material = slab.ingredient();
-      if (slab.source.getMaterial()!=Material.rock && BlockRegistry.columnFor(slab).getCopperState()<0) continue;
-      addShapes(material,slab);
+      Block horizontal = CaveBuildingBlocks.variant(slab.source, "_slab");
+      Block stairs = CaveBuildingBlocks.variant(slab.source, "_stairs");
+      // CaveAbyss building families also include packed ice and snow.
+      if ((horizontal == null || stairs == null) && slab.source.getMaterial() != Material.rock
+              && BlockRegistry.columnFor(slab).getCopperState() < 0) continue;
+      Block wall = CaveBuildingBlocks.variant(slab.source, "_wall");
+      addShapes(material, slab, horizontal, stairs, wall);
       for (StonecutterRecipe conversion : conversions) {
         ItemStack output = conversion.getOutput();
         if (output.stackSize != 1 || !output.isItemEqual(material)) continue;
         ItemStack input = conversion.getInput();
         if (input.isItemEqual(material)) continue;
-        addShapes(input,slab);
+        addShapes(input, slab, horizontal, stairs, wall);
         BlockWallCladding cladding = BlockRegistry.claddingFor(slab);
         if (cladding != null) addShapeOnce(input, new ItemStack(cladding, 5));
       }
@@ -175,7 +183,10 @@ public final class StonecutterRecipeRegistry {
     }
   }
 
-  private static void addShapes(ItemStack input, BlockVerticalSlab slab) {
+  private static void addShapes(ItemStack input, BlockVerticalSlab slab, Block horizontal, Block stairs, Block wall) {
+    if (horizontal != null) addShapeOnce(input, new ItemStack(horizontal, 2));
+    if (stairs != null) addShapeOnce(input, new ItemStack(stairs));
+    if (wall != null) addShapeOnce(input, new ItemStack(wall));
     addShapeOnce(input,new ItemStack(slab,2));
     addShapeOnce(input,new ItemStack(BlockRegistry.columnFor(slab),4));
     addShapeOnce(input,new ItemStack(BlockRegistry.cubeFor(slab),8));

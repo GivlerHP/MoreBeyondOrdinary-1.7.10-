@@ -41,6 +41,7 @@ public class BlockVerticalSlab extends Block {
         this.source = source;
         this.sourceMeta = sourceMeta;
         setStepSound(source.stepSound);
+        slipperiness = source.slipperiness;
         setLightOpacity(source.getLightOpacity());
         useNeighborBrightness = true;
         setCreativeTab(CreativeTabRegistry.tabMBOblocks);

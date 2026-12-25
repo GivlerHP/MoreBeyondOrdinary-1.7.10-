@@ -12,6 +12,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
 import ru.givler.mbo.handler.UndeadEvents;
+import ru.givler.mbo.entity.fauna.AquaticMovement;
 import ru.givler.mbo.integration.minefantasy2.MineFantasyCompat;
 
 public final class EntityMBODrowned extends EntityZombie {
@@ -94,7 +95,24 @@ public final class EntityMBODrowned extends EntityZombie {
     }
 
     @Override
+    public void moveEntityWithHeading(float strafe, float forward) {
+        // The swim controller already supplies propulsion. Keep vanilla drag and collisions.
+        if (isInWater() && !worldObj.isRemote) super.moveEntityWithHeading(0, 0);
+        else super.moveEntityWithHeading(strafe, forward);
+    }
+
+    @Override
+    protected float func_110146_f(float yaw, float distance) {
+        if (!isInWater() || isRiding()) return super.func_110146_f(yaw, distance);
+        // The ground body helper otherwise turns an idle swimmer toward its wandering head.
+        renderYawOffset = rotationYawHead = rotationYaw;
+        return distance;
+    }
+
+    @Override
     public void onLivingUpdate() {
+        float headingBeforeAI = rotationYaw;
+        boolean swimming = isInWater();
         super.onLivingUpdate();
         if (isInWater()) extinguish();
         if (worldObj.isRemote) {
@@ -133,6 +151,8 @@ public final class EntityMBODrowned extends EntityZombie {
         byte phase=recoveryTicks>0 ? RECOVER : throwDelay<=3 ? THROW : throwDelay<=15 ? LIFT : IDLE;
         if (dataWatcher.getWatchableObjectByte(21)!=phase) dataWatcher.updateObject(21,phase);
         if (!isInWater()) { swimTicks=0; return; }
+        // Ignore land navigation's yaw changes, but retain the network interpolation on clients.
+        if (swimming && !isRiding()) rotationYaw = headingBeforeAI;
         swim(visible ? target : null,ranged);
     }
 
@@ -146,9 +166,16 @@ public final class EntityMBODrowned extends EntityZombie {
         double desired;
         if (visible) {
             swimTicks=0;
-            if (!ranged) {
-                motionX+=.035*(target.posX-posX)/Math.max(1,distance);
-                motionZ+=.035*(target.posZ-posZ)/Math.max(1,distance);
+            double dx=target.posX-posX, dz=target.posZ-posZ;
+            double horizontal=Math.sqrt(dx*dx+dz*dz);
+            if (ranged || horizontal < 1 || hurtTime > 0) {
+                AquaticMovement.face(this,dx,dz,18F);
+                if (hurtTime == 0) {
+                    motionX*=.5;
+                    motionZ*=.5;
+                }
+            } else {
+                AquaticMovement.swim(this,dx,dz,.035*horizontal/Math.max(1,distance),18F);
             }
             desired=Math.max(-.22,Math.min(.22,(target.posY-posY)*.16));
         } else {
@@ -164,15 +191,13 @@ public final class EntityMBODrowned extends EntityZombie {
             double dx=Math.cos(heading), dz=Math.sin(heading);
             if (water(net.minecraft.util.MathHelper.floor_double(posX+dx),y,
                     net.minecraft.util.MathHelper.floor_double(posZ+dz))) {
-                motionX+=.012*dx;
-                motionZ+=.012*dz;
-                getLookHelper().setLookPosition(posX+dx*3,posY+getEyeHeight(),posZ+dz*3,10,10);
+                if (hurtTime == 0) AquaticMovement.swim(this,dx,dz,.012,7F);
             } else swimTicks=0;
             desired=Math.max(-.09,Math.min(.09,(swimY-posY)*.08));
         }
         if (nearSurface && (!visible || target.isInWater())) {
             desired=water(x,y-1,z) ? -.09 : 0;
-            swimTicks=0;
+            swimY=Math.min(swimY,posY-1);
         }
         // Vanilla water travel has already applied drag and -0.02 gravity.
         motionY=(motionY+.02)*.55+desired*.45;

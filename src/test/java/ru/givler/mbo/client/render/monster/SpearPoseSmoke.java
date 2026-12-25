@@ -1,7 +1,19 @@
 package ru.givler.mbo.client.render.monster;
 
 public final class SpearPoseSmoke {
-    public static void check() {
+    public static void checkGrip(ru.givler.mbo.entity.monster.EntityMBODrowned mob, boolean throwing) {
+        if (mob.getHeldItem() == null || RenderMBODrowned.useThrowPose(mob, .5F) != throwing)
+            throw new AssertionError("Wrong drowned spear grip, throwing=" + throwing);
+    }
+
+    public static void check(ru.givler.mbo.entity.monster.EntityMBODrowned mob) {
+        RenderMBODrowned renderer = new RenderMBODrowned();
+        mob.hurtTime = 5;
+        for (int pass = 0; pass < 4; pass++) {
+            if ((renderer.inheritRenderPass(mob, pass, .5F) >= 0) != (pass == 0))
+                throw new AssertionError("Outer skin damage pass " + pass);
+        }
+        mob.hurtTime = 0;
         if(RenderMBODrowned.armPitch(-1.6F,0,0)!=-1.6F || RenderMBODrowned.shaftPitch(0,30)!=-90F
                 || RenderMBODrowned.armPitch(-1.6F,1,0)>-3F || RenderMBODrowned.armPitch(-1.6F,1,1)<-1.5F
                 || RenderMBODrowned.shaftPitch(1,20)!=20F) throw new AssertionError("Drowned throw pose");

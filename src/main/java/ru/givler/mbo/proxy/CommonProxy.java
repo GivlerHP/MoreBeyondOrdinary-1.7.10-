@@ -177,6 +177,7 @@ public class CommonProxy {
     GameRegistry.registerTileEntity(TileEntityPetrifiedStatue.class, "mbo_petrified_statue");
     GameRegistry.registerTileEntity(TileEntityTemporaryMagicBlock.class, "mbo_temporary_magic_block");
 
+    BlockRegistry.registerCaveAbyssShapes();
     BlockRegistry.orderCreativeTabs();
     BlockRecipeRegistry.register();
     RoofRecipeRegistry.register();

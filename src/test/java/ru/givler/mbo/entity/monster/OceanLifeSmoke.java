@@ -45,6 +45,14 @@ public final class OceanLifeSmoke {
         public boolean canPlayerEdit(int x,int y,int z,int side,ItemStack stack) { return true; }
     }
 
+    private static void checkHeading(EntityMBODrowned mob) {
+        double yaw = Math.toRadians(mob.renderYawOffset);
+        double lateral = mob.motionX * Math.cos(yaw) + mob.motionZ * Math.sin(yaw);
+        double forward = mob.motionZ * Math.cos(yaw) - mob.motionX * Math.sin(yaw);
+        if (Math.abs(lateral) > 1e-6 || forward < -1e-6 || mob.rotationYawHead != mob.renderYawOffset)
+            throw new AssertionError("Drowned swimming sideways or backwards");
+    }
+
     public static void main(String[] args) throws Exception {
         java.lang.reflect.Field uf=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         uf.setAccessible(true);
@@ -87,7 +95,10 @@ public final class OceanLifeSmoke {
         mob.setPosition(0,41,0);
         for(int i=0;i<400;i++) {
             mob.motionY=mob.motionY*.8-.02;
+            mob.motionX*=.8;
+            mob.motionZ*=.8;
             mob.swim(null,false);
+            checkHeading(mob);
             mob.setPosition(0,mob.posY+mob.motionY,0);
             if(mob.posY>=61 || mob.posY<41 || i==40 && mob.posY<=41.1) throw new AssertionError("Depth "+mob.posY);
         }
@@ -96,6 +107,26 @@ public final class OceanLifeSmoke {
         if(mob.motionY>=0) throw new AssertionError("Surface");
         EntityMBODrowned target=new EntityMBODrowned(sea);
         target.setPosition(8,62,0);
+        mob.rotationYaw=90;
+        mob.motionX=-.15;
+        mob.motionZ=.03;
+        for(int tick=0;tick<14;tick++) {
+            float start=mob.rotationYaw;
+            mob.swim(target,false);
+            if(Math.abs(mob.rotationYaw-start)>18.01) throw new AssertionError("Abrupt turn");
+            checkHeading(mob);
+        }
+        if(mob.motionX<.1) throw new AssertionError("Did not turn toward target");
+        mob.hurtTime=5;
+        mob.motionX=-.4;
+        mob.swim(target,false);
+        if(mob.motionX!=-.4) throw new AssertionError("Lost knockback");
+        mob.hurtTime=0;
+        mob.motionX=mob.motionZ=0;
+        mob.rotationYaw=170;
+        for(int tick=0;tick<12;tick++) mob.swim(target,true);
+        if(Math.abs(net.minecraft.util.MathHelper.wrapAngleTo180_float(mob.renderYawOffset+90))>.01
+                || mob.motionX!=0 || mob.motionZ!=0) throw new AssertionError("Spear aim");
         // Supply Forge's item delegate without bootstrapping the MF2 registry.
         Item spearItem=(Item)unsafe.allocateInstance(minefantasy.mf2.item.weapon.ItemSpearMF.class);
         java.lang.reflect.Field delegate=Item.class.getDeclaredField("delegate");
@@ -105,10 +136,21 @@ public final class OceanLifeSmoke {
         weapon.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
         weapon.getTagCompound().setString("material","Copper");
         mob.getLastActiveItems()[0]=weapon;
+        ru.givler.mbo.client.render.monster.SpearPoseSmoke.checkGrip(mob, false);
+        mob.isSwingInProgress=true;
+        ru.givler.mbo.client.render.monster.SpearPoseSmoke.checkGrip(mob, false);
+        mob.isSwingInProgress=false;
+        mob.getDataWatcher().updateObject(21,(byte)1);
+        mob.animateSpear();
+        ru.givler.mbo.client.render.monster.SpearPoseSmoke.checkGrip(mob, true);
+        mob.getDataWatcher().updateObject(21,(byte)0);
+        mob.animateSpear();
+        mob.animateSpear();
+        ru.givler.mbo.client.render.monster.SpearPoseSmoke.checkGrip(mob, false);
         EntityDrownedSpear spear=new EntityDrownedSpear(sea,mob,target);
         if(spear.motionX<1 || spear.weapon()==weapon || spear.weapon().getItem()!=spearItem
                 || !ItemStack.areItemStackTagsEqual(weapon,spear.weapon())) throw new AssertionError("Throw");
-        ru.givler.mbo.client.render.monster.SpearPoseSmoke.check();
+        ru.givler.mbo.client.render.monster.SpearPoseSmoke.check(mob);
         if (!EntityDrownedSpear.impactSound(null,true).endsWith(".metal")
                 || !EntityDrownedSpear.impactSound(Blocks.stone.getMaterial(),false).endsWith(".stone")
                 || !EntityDrownedSpear.impactSound(Blocks.planks.getMaterial(),false).endsWith(".wood"))

@@ -1,5 +1,7 @@
 package ru.givler.mbo.registry;
 
+import ru.givler.mbo.integration.caveabyss.CaveBuildingBlocks;
+
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.registry.GameRegistry;
 import java.util.ArrayList;
@@ -599,14 +601,30 @@ public final class BlockRegistry {
     private static void registerQuarterShapes(boolean cube,
             java.util.Map<BlockVerticalSlab,BlockQuarterColumn> shapes, BlockQuarterColumn[] copper) {
         for (BlockVerticalSlab slab : VERTICAL_SLABS) {
-            String source = (String)Block.blockRegistry.getNameForObject(slab.source);
-            String name = (cube ? "QuarterCube_" : "QuarterColumn_") + source.replace(':', '_') + "_" + slab.getSourceMetadata();
-            BlockQuarterColumn shape = new BlockQuarterColumn(slab,cube);
-            GameRegistry.registerBlock(shape.setBlockName(name), BlockQuarterColumn.ItemQuarterColumn.class, name);
-            shapes.put(slab,shape);
+            BlockQuarterColumn shape = registerQuarterShape(slab, cube, shapes);
             if (slab.source == MboBlocks.cutCopper && shape.getCopperState() >= 0) {
                 copper[shape.getCopperState()] = shape;
             }
+        }
+    }
+
+    private static BlockQuarterColumn registerQuarterShape(BlockVerticalSlab slab, boolean cube,
+            java.util.Map<BlockVerticalSlab,BlockQuarterColumn> shapes) {
+        String source = (String)Block.blockRegistry.getNameForObject(slab.source);
+        String name = (cube ? "QuarterCube_" : "QuarterColumn_") + source.replace(':', '_') + "_" + slab.getSourceMetadata();
+        BlockQuarterColumn shape = new BlockQuarterColumn(slab,cube);
+        GameRegistry.registerBlock(shape.setBlockName(name), BlockQuarterColumn.ItemQuarterColumn.class, name);
+        shapes.put(slab,shape);
+        return shape;
+    }
+
+    // CaveAbyss runs preInit after MBO. Complete its families before ordering tabs and adding recipes.
+    public static void registerCaveAbyssShapes() {
+        for (Block source : CaveBuildingBlocks.sources()) {
+            BlockVerticalSlab slab = new BlockVerticalSlab(source);
+            registerVerticalSlab(slab, 0);
+            registerQuarterShape(slab, false, QUARTER_COLUMNS);
+            registerQuarterShape(slab, true, QUARTER_CUBES);
         }
     }
 
@@ -659,6 +677,8 @@ public final class BlockRegistry {
         else if (slab.source == Blocks.quartz_block && meta == 0) anchor = new ItemStack(Blocks.stone_slab, 1, 7);
 
         GameRegistry.UniqueIdentifier id = GameRegistry.findUniqueIdentifierFor(slab.source);
+        Block caveSlab = CaveBuildingBlocks.variant(slab.source, "_slab");
+        if (caveSlab != null) anchor = new ItemStack(caveSlab);
         if (id != null && "minefantasy2".equals(id.modId) && meta == 0) {
             String name = id.name;
             if ("firebricks".equals(name)) name = "firebrick";
