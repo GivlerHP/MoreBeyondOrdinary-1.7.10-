@@ -42,7 +42,7 @@ public final class ItemLeafLitter extends ItemBlock {
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister register) {
-        itemIcon = register.registerIcon("mbo:foliage/leaf_litter");
+        itemIcon = register.registerIcon("mbo:natural/leaf_litter");
     }
 
     @Override

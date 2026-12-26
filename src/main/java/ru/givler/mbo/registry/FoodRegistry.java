@@ -23,10 +23,10 @@ public final class FoodRegistry {
      */
     /** Pre-init. */
     public static void register() {
-        MboItems.rabbitRaw = new ItemFood("RabbitRaw", "rabbit/rabbit", 3, 0.3F, 64, true);
-        MboItems.rabbitCooked = new ItemFood("RabbitCooked", "rabbit/cooked_rabbit", 5, 0.6F, 64, true);
+        MboItems.rabbitRaw = new ItemFood("RabbitRaw", "food/rabbit", 3, 0.3F, 64, true);
+        MboItems.rabbitCooked = new ItemFood("RabbitCooked", "food/cooked_rabbit", 5, 0.6F, 64, true);
         MboItems.rabbitStew = new ItemSoup(10).setUnlocalizedName("RabbitStew")
-                .setTextureName("mbo:rabbit/rabbit_stew")
+                .setTextureName("mbo:food/rabbit_stew")
                 .setCreativeTab(CreativeTabRegistry.tabMBOfoods);
         GameRegistry.registerItem(MboItems.rabbitStew, "RabbitStew");
         MboItems.foodBacon = new ItemFood("FoodBacon", "food/bacon", 6, 0.85F, 64, false);

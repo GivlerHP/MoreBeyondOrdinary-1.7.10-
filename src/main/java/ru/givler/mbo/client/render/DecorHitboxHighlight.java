@@ -33,7 +33,10 @@ public final class DecorHitboxHighlight {
         Block block = world.getBlock(hit.blockX, hit.blockY, hit.blockZ);
         int ox = hit.blockX, oy = hit.blockY, oz = hit.blockZ;
         BlockDecorModel owner = null;
-        if (block instanceof BlockDecorModel) owner = (BlockDecorModel) block;
+        if (block instanceof BlockDecorModel) {
+            owner = (BlockDecorModel) block;
+            oy = owner.modelBaseY(oy,world.getBlockMetadata(ox,oy,oz));
+        }
         else if (block instanceof BlockModelCollision) {
             TileEntity tile = world.getTileEntity(ox, oy, oz);
             if (tile instanceof TileEntityModelCollision) {
@@ -59,11 +62,11 @@ public final class DecorHitboxHighlight {
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glDepthMask(false);
         final double grow = 0.002;
-        float[] outline = model.getModelOutline(w.getBlockMetadata(bx, by, bz));
+        float[] outline = model.getModelOutline(w,bx,by,bz,event.partialTicks);
         if (outline != null) {
             net.minecraft.client.renderer.Tessellator t = net.minecraft.client.renderer.Tessellator.instance;
             t.startDrawing(GL11.GL_LINES);
-            t.setTranslation(bx - px, by - py, bz - pz);
+            t.setTranslation(bx - px, by - py + model.outlineLift(), bz - pz);
             for (int i = 0; i < outline.length; i += 3) t.addVertex(outline[i], outline[i + 1], outline[i + 2]);
             t.draw();
             t.setTranslation(0, 0, 0);

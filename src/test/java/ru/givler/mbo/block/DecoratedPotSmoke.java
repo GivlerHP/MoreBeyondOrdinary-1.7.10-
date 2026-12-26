@@ -37,6 +37,10 @@ public final class DecoratedPotSmoke {
         mods.setAccessible(true);
         mods.set(loader.get(null),new java.util.HashMap<>());
         net.minecraft.init.Bootstrap.func_151354_b();
+        OysterSmoke.check(unsafe);
+        ru.givler.mbo.integration.minefantasy2.OysterRecipesSmoke.check();
+        ru.givler.mbo.block.model.FlatModelSmoke.check();
+        CageMotionSmoke.check(unsafe);
         String json=org.apache.commons.io.IOUtils.toString(DecoratedPotSmoke.class.getResourceAsStream("/assets/mbo/geo/decorated_pot.geo.json"),"UTF-8");
         software.bernie.geckolib3.geo.render.built.GeoModel geo=software.bernie.geckolib3.file.GeoModelLoader.getInstance()
                 .loadJson(json,new net.minecraft.util.ResourceLocation("mbo:geo/decorated_pot.geo.json"));

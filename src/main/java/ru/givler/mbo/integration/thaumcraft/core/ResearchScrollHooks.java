@@ -8,7 +8,7 @@ import net.minecraftforge.client.MinecraftForgeClient;
 /** Runtime-only scroll state. Never loaded during core transformer registration. */
 public final class ResearchScrollHooks {
     private ResearchScrollHooks() {}
-    private static final net.minecraft.util.ResourceLocation PAPER=new net.minecraft.util.ResourceLocation("mbo","textures/map/scroll_empty.png");
+    private static final net.minecraft.util.ResourceLocation PAPER=new net.minecraft.util.ResourceLocation("mbo","textures/gui/scroll_empty.png");
     private static net.minecraft.entity.Entity posed;
     public static void beginPose(net.minecraft.entity.Entity entity){posed=entity;}
     public static void endPose(){posed=null;}

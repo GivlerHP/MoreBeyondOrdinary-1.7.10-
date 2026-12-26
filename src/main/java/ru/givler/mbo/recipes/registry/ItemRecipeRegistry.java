@@ -69,6 +69,9 @@ public final class ItemRecipeRegistry {
     }
 
     private static void registerFood() {
+        if (!ru.givler.mbo.integration.minefantasy2.MineFantasyCompat.isLoaded()) {
+            GameRegistry.addSmelting(MboItems.oysterMeat, new ItemStack(MboItems.cookedOyster), .35F);
+        }
         GameRegistry.addSmelting(MboItems.rabbitRaw, new ItemStack(MboItems.rabbitCooked), 0.35F);
         GameRegistry.addShapelessRecipe(new ItemStack(MboItems.rabbitStew), MboItems.rabbitCooked, Items.carrot,
                 Items.baked_potato, Blocks.brown_mushroom, Items.bowl);

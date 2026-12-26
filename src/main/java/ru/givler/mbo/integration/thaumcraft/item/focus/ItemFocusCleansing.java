@@ -148,7 +148,7 @@ public class ItemFocusCleansing extends ItemFocusPartyBasic {
     @SideOnly(Side.CLIENT)
     @Override
     public void registerIcons(IIconRegister register) {
-        this.icon = register.registerIcon("mbo:focus_cleasing");
+        this.icon = register.registerIcon("mbo:focus/focus_cleasing");
         this.depthIcon = register.registerIcon("thaumcraft:focus_warding_depth");
     }
 

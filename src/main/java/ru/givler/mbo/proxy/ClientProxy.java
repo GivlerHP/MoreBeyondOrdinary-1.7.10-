@@ -272,6 +272,10 @@ public class ClientProxy extends CommonProxy {
 
   public void init(FMLInitializationEvent event) {
     super.init(event);
+    bindDefaultRender((BlockDecorModel) MboBlocks.oyster);
+    bindDefaultRender((BlockDecorModel) MboBlocks.oysterShell);
+    ClientRegistry.bindTileEntitySpecialRenderer(ru.givler.mbo.block.model.BlockOyster.Opening.class,
+        new TemplateModelRenderer());
     ru.givler.mbo.client.render.decormodels.RenderDecoratedPot.register();
     ru.givler.mbo.client.render.RenderArchaeologyBrush.register();
     ru.givler.mbo.client.gui.SingleplayerLoading.install();

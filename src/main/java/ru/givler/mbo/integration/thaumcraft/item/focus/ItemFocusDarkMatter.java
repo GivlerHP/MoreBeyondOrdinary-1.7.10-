@@ -41,8 +41,8 @@ public class ItemFocusDarkMatter extends ItemFocusPartyBasic {
     @Override
     @SideOnly (Side.CLIENT)
     public void registerIcons (final IIconRegister ir) {
-        icon = ir.registerIcon("mbo:focus_darkmatter");
-        depthIcon = ir.registerIcon("mbo:focus_darkmatter_depth");
+        icon = ir.registerIcon("mbo:focus/focus_darkmatter");
+        depthIcon = ir.registerIcon("mbo:focus/focus_darkmatter_depth");
         ornIcon = ir.registerIcon("thaumcraft:focus_warding_orn");
     }
 

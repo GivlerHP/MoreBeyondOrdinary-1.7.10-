@@ -586,8 +586,8 @@ public class EntityMovingPlatform extends Entity implements IEntityAdditionalSpa
       int x=ox+saved.x,y=oy+saved.y,z=oz+saved.z;
       TileEntity tile=worldObj.getTileEntity(x,y,z);
       if(tile instanceof ru.givler.mbo.tileentity.ModelTileBase&&((ru.givler.mbo.tileentity.ModelTileBase)tile).cageOpen) {
-        ((ru.givler.mbo.tileentity.ModelTileBase)tile).cageOpen=false;tile.markDirty();worldObj.markBlockForUpdate(x,y,z);
-        worldObj.playSoundEffect(x+.5,y+1,z+.5,"mbo:copper.door.close",.7F,1);
+        ((ru.givler.mbo.block.model.BlockDecorCage)saved.block).toggle(worldObj,x,y,z,
+            (ru.givler.mbo.tileentity.ModelTileBase)tile);
         closing=true;
       }
     }

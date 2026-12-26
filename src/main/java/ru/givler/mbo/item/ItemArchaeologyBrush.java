@@ -11,7 +11,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 public final class ItemArchaeologyBrush extends Item {
     public ItemArchaeologyBrush() {
         setUnlocalizedName("mbo.brush");
-        setTextureName("mbo:brush");
+        setTextureName("mbo:tool/brush");
         setCreativeTab(net.minecraft.creativetab.CreativeTabs.tabTools);
         setMaxStackSize(1);
         setMaxDamage(64);

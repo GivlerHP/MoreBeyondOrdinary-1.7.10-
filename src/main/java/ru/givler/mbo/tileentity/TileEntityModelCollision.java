@@ -43,8 +43,8 @@ public class TileEntityModelCollision extends TileEntity {
   public float[][] getBoxes() {
     BlockDecorModel owner=getOwnerBlock();
     if(owner!=null && owner.hasMultipartCollisionBoxes())
-      return owner.getMultipartBoxesForCell(xCoord-getOwnerX(),yCoord-getOwnerY(),zCoord-getOwnerZ(),
-          worldObj.getBlockMetadata(getOwnerX(),getOwnerY(),getOwnerZ())&3);
+      return owner.collisionCell(worldObj,getOwnerX(),getOwnerY(),getOwnerZ(),
+          xCoord-getOwnerX(),yCoord-getOwnerY(),zCoord-getOwnerZ());
     if(owner!=null&&owner==MboDecor.tortureBedOnChains&&worldObj!=null) {
       if(yCoord!=getOwnerY())return new float[0][];
       float[] platform;
@@ -60,8 +60,6 @@ public class TileEntityModelCollision extends TileEntity {
       if(minX>=maxX||minZ>=maxZ)return new float[0][];
       return new float[][]{{minX,.2625F,minZ,maxX,.3875F,maxZ}};
     }
-    if(owner instanceof ru.givler.mbo.block.model.BlockDecorCage&&worldObj!=null)
-      return xCoord!=getOwnerX()||zCoord!=getOwnerZ()?new float[0][]:((ru.givler.mbo.block.model.BlockDecorCage)owner).boxesForCell(yCoord-getOwnerY(),worldObj.getBlockMetadata(getOwnerX(),getOwnerY(),getOwnerZ())&3);
     return boxes;
   }
 
@@ -96,12 +94,14 @@ public class TileEntityModelCollision extends TileEntity {
       }
       BlockDecorModel owner=getOwnerBlock();
       // Older saves may contain obsolete helpers above corpses or the cage roof.
-      if(owner==null || (owner instanceof ru.givler.mbo.block.model.BlockDecorCage && (xCoord!=getOwnerX()||zCoord!=getOwnerZ()||yCoord!=getOwnerY()+1))
-          || (owner.hasMultipartCollisionBoxes() && getBoxes().length==0)
-          || owner==MboDecor.tortureHangedCorpse
+      if(owner==null || (owner.hasMultipartCollisionBoxes() && !owner.keepsCollisionCell(worldObj,getOwnerX(),getOwnerY(),getOwnerZ(),
+              xCoord-getOwnerX(),yCoord-getOwnerY(),zCoord-getOwnerZ()))
           || (owner==MboDecor.tortureBedOnChains && yCoord!=getOwnerY())
           || (owner==MboDecor.tortureSuspendedCorpse && yCoord>=getOwnerY()+2))
         worldObj.setBlockToAir(xCoord, yCoord, zCoord);
+      else if (owner instanceof ru.givler.mbo.block.model.BlockDecorCage && xCoord==getOwnerX() && zCoord==getOwnerZ()
+          && ((ru.givler.mbo.block.model.BlockDecorCage)owner).isOpen(worldObj,getOwnerX(),getOwnerY(),getOwnerZ()))
+        worldObj.scheduleBlockUpdate(getOwnerX(),getOwnerY(),getOwnerZ(),owner,1);
     }
   }
 

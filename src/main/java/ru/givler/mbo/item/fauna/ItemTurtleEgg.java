@@ -15,7 +15,7 @@ public final class ItemTurtleEgg extends ItemBlock {
 
   @Override
   public void registerIcons(IIconRegister register) {
-    itemIcon = register.registerIcon("mbo:fauna/turtle_egg");
+    itemIcon = register.registerIcon("mbo:natural/turtle_egg");
   }
 
   @Override

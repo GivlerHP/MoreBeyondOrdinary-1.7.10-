@@ -2475,6 +2475,12 @@ mbo.creatureForm.variant.horse.dark_brown=Dark Brown Horse
 
 entity.MBODrowned.name=Drowned
 item.mbo.brush.name=Archaeology Brush
+tile.mbo.oyster.name=Oyster
+tile.mbo.oyster_shell.name=Open Oyster Shell
+item.mbo.oyster_meat.name=Oyster Meat
+item.mbo.cooked_oyster.name=Cooked Oyster
+item.mbo.black_pearl.name=Black Pearl
+item.mbo.pearl.name=Pearl
 item.mbo.nautilus_shell.name=Nautilus Shell
 tile.mbo.suspicious_sand.name=Suspicious Sand
 tile.mbo.suspicious_gravel.name=Suspicious Gravel

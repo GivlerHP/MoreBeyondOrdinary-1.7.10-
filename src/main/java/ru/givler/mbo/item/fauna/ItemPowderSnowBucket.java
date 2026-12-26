@@ -13,7 +13,7 @@ import ru.givler.mbo.registry.BlockRegistry;
 
 public final class ItemPowderSnowBucket extends ItemBase {
   public ItemPowderSnowBucket() {
-    super("mbo.powder_snow_bucket", "fauna/powder_snow_bucket", 1, false);
+    super("mbo.powder_snow_bucket", "bucket/powder_snow_bucket", 1, false);
     setContainerItem(Items.bucket);
   }
 

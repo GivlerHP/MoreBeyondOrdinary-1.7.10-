@@ -348,6 +348,8 @@ public class CreativeTabRegistry {
           addIfPresent(list, MboItems.prismarineCrystal);
           addIfPresent(list, MboItems.turtleScute);
           addIfPresent(list, MboItems.nautilusShell);
+          addIfPresent(list, MboItems.pearl);
+          addIfPresent(list, MboItems.blackPearl);
           for (Item sherd : MboItems.potterySherds) addIfPresent(list, sherd);
           list.add(new ItemStack(MboItems.glyphAmphibian));
           list.add(new ItemStack(MboItems.glyphDragon));
@@ -507,6 +509,8 @@ public class CreativeTabRegistry {
           list.add(new ItemStack(MboItems.foodSoup));
           list.add(new ItemStack(MboItems.foodMeatPie));
           list.add(new ItemStack(MboItems.foodStrangeFish));
+          addIfPresent(list, MboItems.oysterMeat);
+          addIfPresent(list, MboItems.cookedOyster);
           list.add(new ItemStack(MboItems.rabbitRaw));
           list.add(new ItemStack(MboItems.rabbitCooked));
           list.add(new ItemStack(MboItems.rabbitStew));
@@ -535,6 +539,8 @@ public class CreativeTabRegistry {
         @SideOnly(Side.CLIENT)
         @SuppressWarnings({"unchecked", "rawtypes"})
         public void displayAllReleventItems(List list) {
+          list.add(new ItemStack(MboBlocks.oyster));
+          list.add(new ItemStack(MboBlocks.oysterShell));
           list.add(new ItemStack(MboDecor.threads));
           list.add(new ItemStack(MboDecor.tailorShelf));
           list.add(new ItemStack(MboDecor.cloth));

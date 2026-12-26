@@ -23,6 +23,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 public final class BlockDecoratedPot extends BlockDecorModel {
+    @Override public float outlineLift() { return 0; }
     public static final String MODEL="decorated_pot";
     public static final String TEXTURE="decorated_pot/decorated_pot_base";
 

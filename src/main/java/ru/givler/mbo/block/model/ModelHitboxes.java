@@ -35,13 +35,11 @@ import java.util.Set;
 public final class ModelHitboxes {
     private static final int GRID = 16;
     private static final int MAX_BOXES = 48;
-    /** Selection thickness, in model pixels, given to zero-width cubes. */
-    private static final double FLAT = 1.0 / 4;
     private static final float[][] NONE = new float[0][];
     private static final double[][] NO_PARTS = new double[0][];
 
     /** Collision boxes (axis-aligned, merged) and the model's visible cubes as oriented parts. */
-    private static final class Shape {
+    static final class Shape {
         final float[][] boxes;
         /** Each part: origin xyz, then edge vectors u, v, w (12 values); points are o+a*u+b*v+c*w, a,b,c in 0..1. */
         final double[][] parts;
@@ -53,18 +51,21 @@ public final class ModelHitboxes {
 
     private ModelHitboxes() {}
 
-    private static synchronized Shape shapeOf(String localName) {
-        Shape shape = CACHE.get(localName);
+    private static synchronized Shape shapeOf(String localName,String texture) {
+        String key=localName+"|"+texture;
+        Shape shape = CACHE.get(key);
         if (shape == null) {
-            shape = load(localName);
-            CACHE.put(localName, shape);
+            shape = load(localName,texture);
+            CACHE.put(key, shape);
         }
         return shape;
     }
 
     /** @return the collision boxes for a geo model (local name), or null. Callers get a copy. */
-    public static float[][] get(String localName) {
-        float[][] boxes = shapeOf(localName).boxes;
+    public static float[][] get(String localName) { return get(localName,localName); }
+
+    public static float[][] get(String localName,String texture) {
+        float[][] boxes = shapeOf(localName,texture).boxes;
         if (boxes.length == 0) return null;
         float[][] copy = new float[boxes.length][];
         for (int i = 0; i < boxes.length; i++) copy[i] = boxes[i].clone();
@@ -72,15 +73,17 @@ public final class ModelHitboxes {
     }
 
     /** @return the visible cubes as oriented parts (see {@link Shape#parts}), or null. Callers get a copy. */
-    public static double[][] parts(String localName) {
-        double[][] parts = shapeOf(localName).parts;
+    public static double[][] parts(String localName) { return parts(localName,localName); }
+
+    public static double[][] parts(String localName,String texture) {
+        double[][] parts = shapeOf(localName,texture).parts;
         if (parts.length == 0) return null;
         double[][] copy = new double[parts.length][];
         for (int i = 0; i < parts.length; i++) copy[i] = parts[i].clone();
         return copy;
     }
 
-    private static Shape load(String name) {
+    private static Shape load(String name,String textureName) {
         String path = "/assets/mbo/geo/" + name + ".geo.json";
         try (InputStream in = ModelHitboxes.class.getResourceAsStream(path)) {
             if (in == null) return EMPTY;
@@ -90,7 +93,7 @@ public final class ModelHitboxes {
             JsonObject geo = geometry.get(0).getAsJsonObject();
             JsonArray bones = geo.getAsJsonArray("bones");
             if (bones == null) return EMPTY;
-            Texture texture = Texture.load(name, geo.getAsJsonObject("description"));
+            Texture texture = Texture.load(textureName, geo.getAsJsonObject("description"));
             return shape(bones, "hourglass".equals(name) ? 1 : 0, texture);
         } catch (Exception e) {
             System.err.println("[MBO] Could not build hitboxes for " + path + ": " + e);
@@ -102,19 +105,25 @@ public final class ModelHitboxes {
      * Decor texture alpha, to skip cubes that render nothing (fully transparent UV areas, such as
      * overlay or helper cubes). Read with ImageIO from the jar, so it also works on servers.
      */
-    private static final class Texture {
+    static final class Texture {
         final java.awt.image.BufferedImage image;
         final double scale;
-        Texture(java.awt.image.BufferedImage i, double s) { image = i; scale = s; }
+        final boolean throughCutout;
+        Texture(java.awt.image.BufferedImage i, double s, boolean cutout) {
+            image = i;
+            scale = s;
+            throughCutout = cutout;
+        }
 
         static Texture load(String name, JsonObject description) {
             if (description == null || !description.has("texture_width")) return null;
-            try (InputStream in = ModelHitboxes.class.getResourceAsStream("/assets/mbo/textures/models/decor/" + name + ".png")) {
+            try (InputStream in = ModelHitboxes.class.getResourceAsStream("/assets/mbo/" + ru.givler.mbo.client.model.decormodels.DecorResourcePaths.texture(name,""))) {
                 if (in == null) return null;
                 java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(in);
                 if (image == null) return null;
                 // Animated textures stack frames vertically: the width gives the pixel scale.
-                return new Texture(image, image.getWidth() / description.get("texture_width").getAsDouble());
+                return new Texture(image, image.getWidth() / description.get("texture_width").getAsDouble(),
+                    "rope_around_the_neck".equals(ru.givler.mbo.client.model.decormodels.DecorResourcePaths.localName(name)));
             } catch (Exception e) {
                 return null;
             }
@@ -141,6 +150,9 @@ public final class ModelHitboxes {
         List<double[][]> flatRects(JsonObject cube, double[] origin, double[] size, double inflate) {
             int flat = size[0] == 0 ? 0 : size[2] == 0 ? 2 : size[1] == 0 ? 1 : -1;
             JsonElement uvEl = cube.get("uv");
+            // The loop has depth but the opening is painted on both broad faces.
+            // Extrude their mask along Z, leaving the knot and end cap volumetric.
+            if (flat < 0 && throughCutout && size[2] < size[0] && size[2] < size[1]) flat = 2;
             if (flat < 0 || uvEl == null) return null;
             // a = axis along texture columns, b = along rows; flipA/flipB: fraction runs backwards.
             int a, b; boolean flipA, flipB;
@@ -152,9 +164,26 @@ public final class ModelHitboxes {
                 rect = flat == 0 ? new double[] {u, v + d, d, h} : flat == 2 ? new double[] {u + d, v + d, w, h} : new double[] {u + d, v, w, d};
                 a = flat == 0 ? 2 : 0; b = flat == 1 ? 2 : 1;
                 flipA = flat == 0; flipB = true;
+                // Box UV reserves both faces even when a dimension is zero.
+                // Some models paint only the second face (e.g. bow and rulers).
+                if (!opaque(rect[0],rect[1],rect[2],rect[3])) {
+                    rect[0] += flat==0 ? d : w;
+                    if (flat==1) flipB=false;
+                    else flipA=!flipA;
+                }
             } else {
                 JsonObject all = uvEl.getAsJsonObject();
-                int which = all.has(faces[0]) ? 0 : all.has(faces[1]) ? 1 : -1;
+                int which = -1;
+                for (int side=0;side<2;side++) {
+                    if (!all.has(faces[side])) continue;
+                    JsonObject face=all.getAsJsonObject(faces[side]);
+                    JsonArray xy=face.getAsJsonArray("uv"), span=face.getAsJsonArray("uv_size");
+                    if (xy==null || span==null || opaque(xy.get(0).getAsDouble(),xy.get(1).getAsDouble(),
+                            span.get(0).getAsDouble(),span.get(1).getAsDouble())) {
+                        which=side;
+                        break;
+                    }
+                }
                 if (which < 0) return null;
                 JsonObject f = all.getAsJsonObject(faces[which]);
                 JsonArray at = f.getAsJsonArray("uv"), sz = f.getAsJsonArray("uv_size");
@@ -199,13 +228,12 @@ public final class ModelHitboxes {
                 rects.clear(); rects.add(bb);
             }
             List<double[][]> out = new ArrayList<double[][]>();
-            double half = FLAT / 2;
             for (int[] r : rects) {
                 double a0 = (double) r[0] / cols, a1 = (double) r[2] / cols, b0 = (double) r[1] / rows, b1 = (double) r[3] / rows;
                 if (flipA) { double t = 1 - a1; a1 = 1 - a0; a0 = t; }
                 if (flipB) { double t = 1 - b1; b1 = 1 - b0; b0 = t; }
                 double[] lo = new double[3], hi = new double[3];
-                lo[flat] = origin[flat] - inflate - half; hi[flat] = origin[flat] + inflate + half;
+                lo[flat] = origin[flat] - inflate; hi[flat] = origin[flat] + size[flat] + inflate;
                 lo[a] = origin[a] + size[a] * a0 - (a0 == 0 ? inflate : 0); hi[a] = origin[a] + size[a] * a1 + (a1 == 1 ? inflate : 0);
                 lo[b] = origin[b] + size[b] * b0 - (b0 == 0 ? inflate : 0); hi[b] = origin[b] + size[b] * b1 + (b1 == 1 ? inflate : 0);
                 out.add(new double[][] {lo, hi});
@@ -241,7 +269,7 @@ public final class ModelHitboxes {
         Part(JsonObject o) { pivot = vec(o, "pivot"); rotation = vec(o, "rotation"); }
     }
 
-    private static Shape shape(JsonArray bones, double recenter, Texture texture) {
+    static Shape shape(JsonArray bones, double recenter, Texture texture) {
         Map<String, JsonObject> byName = new HashMap<String, JsonObject>();
         for (JsonElement e : bones) byName.put(e.getAsJsonObject().get("name").getAsString(), e.getAsJsonObject());
         List<double[]> boxes = new ArrayList<double[]>();
@@ -265,7 +293,7 @@ public final class ModelHitboxes {
             if (-.002 <= b[1] && b[1] < 0) b[1] = 0; // floor decals stay out of the supporting block
             if (b[0] < b[3] && b[1] < b[4] && b[2] < b[5]) valid.add(b);
         }
-        if (valid.isEmpty()) return EMPTY;
+        if (valid.isEmpty()) return new Shape(NONE, parts.toArray(new double[parts.size()][]));
         List<double[]> result = dropContained(valid);
         for (int grid : new int[] {GRID, 8, 4, 2}) {
             if (result.size() <= MAX_BOXES) break;
@@ -282,9 +310,8 @@ public final class ModelHitboxes {
         if (pieces == null) {
             double[] lo = new double[3], hi = new double[3];
             for (int i = 0; i < 3; i++) {
-                double flat = size[i] == 0 ? FLAT / 2 : 0; // keep zero-width cubes selectable
-                lo[i] = origin[i] - inflate - flat;
-                hi[i] = origin[i] + size[i] + inflate + flat;
+                lo[i] = origin[i] - inflate;
+                hi[i] = origin[i] + size[i] + inflate;
             }
             pieces = new ArrayList<double[][]>();
             pieces.add(new double[][] {lo, hi});

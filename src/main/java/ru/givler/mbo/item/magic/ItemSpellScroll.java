@@ -33,7 +33,7 @@ public final class ItemSpellScroll extends Item {
     setHasSubtypes(false);
     setMaxStackSize(16);
     setCreativeTab(CreativeTabRegistry.tabMBOmagic);
-    setTextureName("mbo:scroll");
+    setTextureName("mbo:magic/scroll");
     setUnlocalizedName("spellScroll");
   }
 

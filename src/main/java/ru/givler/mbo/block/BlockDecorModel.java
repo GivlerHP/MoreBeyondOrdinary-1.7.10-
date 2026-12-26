@@ -12,6 +12,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockDirectional;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
+import ru.givler.mbo.block.model.AnimatedModelHitboxes;
+import ru.givler.mbo.block.model.AnimatedModelHitboxes.Pose;
 import net.minecraft.client.particle.EffectRenderer;
 import net.minecraft.client.particle.EntityDiggingFX;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -69,6 +71,67 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
   @Override public net.minecraft.util.ChunkCoordinates getBedSpawnPosition(net.minecraft.world.IBlockAccess world,int x,int y,int z,EntityPlayer player){return new net.minecraft.util.ChunkCoordinates(x,y+1,z);}
   private String modelName;
   private float modelOffsetY;
+  private AnimatedModelHitboxes motion;
+  private ItemDisplay itemDisplay;
+
+  /** Sprite centre in local block units from the bottom centre, +Z towards the viewer. Tilt is in degrees. */
+  @FunctionalInterface
+  public interface ItemPlacement {
+    void draw(ItemStack stack,float x,float y,float z,float tilt,float size,float reveal);
+  }
+
+  @FunctionalInterface
+  public interface ItemDisplay {
+    void place(ModelTileBase tile,float partialTicks,ItemPlacement out);
+  }
+
+  public BlockDecorModel withDisplayedItems(ItemDisplay display) {
+    itemDisplay=java.util.Objects.requireNonNull(display);
+    return withDynamicModelRender();
+  }
+
+  public ItemDisplay getItemDisplay() { return itemDisplay; }
+
+
+  protected void withAnimatedHitboxes(String model, String clip) {
+    withAnimatedHitboxes(model,clip,new float[0][],null);
+  }
+
+  protected void withAnimatedHitboxes(String model,String clip,float[][] fixed,
+                                      java.util.function.Consumer<com.google.gson.JsonArray> prepare) {
+    withAnimatedHitboxes(new AnimatedModelHitboxes(model,clip,modelOffsetY,fixed,prepare,textureName));
+  }
+
+  protected void withAnimatedHitboxes(AnimatedModelHitboxes animation) {
+    motion=animation;
+    withDynamicModelRender();
+  }
+
+  public AnimatedModelHitboxes motion(ModelTileBase tile) { return motion; }
+
+  /** Negative time selects the regular static shape. */
+  public float animationTime(ModelTileBase tile,float partial) { return -1; }
+
+  private Pose pose(IBlockAccess world,int x,int y,int z) {
+    if (motion==null) return null;
+    TileEntity raw=world.getTileEntity(x,y,z);
+    if (!(raw instanceof ModelTileBase)) return null;
+    ModelTileBase tile=(ModelTileBase)raw;
+    float time=animationTime(tile,0);
+    if (time<0) return null;
+    return motion(tile).pose((int)time,world.getBlockMetadata(x,y,z));
+  }
+
+  public float[][] collisionCell(IBlockAccess world,int x,int y,int z,int dx,int dy,int dz) {
+    Pose p=pose(world,x,y,z);
+    if (p!=null) return p.boxes(dx,dy,dz);
+    return getMultipartBoxesForCell(dx,dy,dz,world.getBlockMetadata(x,y,z));
+  }
+
+  public boolean keepsCollisionCell(World world,int x,int y,int z,int dx,int dy,int dz) {
+    return collisionCell(world,x,y,z,dx,dy,dz).length!=0;
+  }
+
 
   /** Vertical render offset from the placement block's lower face. */
   public BlockDecorModel withModelOffsetY(float offset) {
@@ -188,7 +251,7 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
   }
 
   /** Decor with hand-made or behaviour-specific shapes keeps them. */
-  private static final java.util.Set<String> CUSTOM_SHAPES = new java.util.HashSet<String>(java.util.Arrays.asList(
+  private static final java.util.Set<String> CUSTOM_COLLISIONS = new java.util.HashSet<String>(java.util.Arrays.asList(
       "iron_cage", "bed_on_chains", "hook", "hanged_corpse", "suspended_corpse", "rope_around_the_neck", "rope_core"));
 
   /**
@@ -198,20 +261,18 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
    * placements. Multi-cell decor keeps its cells, now with the model's real shape.
    */
   public void applyModelHitboxes() {
-    // Legacy stacked decor (setModelHeight) places same-block top parts with TOP_META_OFFSET;
-    // converting it would give those parts the base cell's shape in existing worlds.
-    if (blockHeight > 1) return;
     if (modelName == null || this instanceof ru.givler.mbo.block.model.BlockConnectedRope
         || this instanceof ru.givler.mbo.block.model.BlockDecorCage
         || this instanceof ru.givler.mbo.block.craft.BlockDescriptionWorkbench) return;
     String local = ru.givler.mbo.client.model.decormodels.DecorResourcePaths.localName(modelName);
-    if (CUSTOM_SHAPES.contains(local) || local.matches("rope(_[1-5])?")) return;
-    // Hand-tuned shapes (withMultipartCollisionBoxes) stay as written.
-    if (collisionBoxes != null && !modelCells) return;
-    float[][] boxes = ru.givler.mbo.block.model.ModelHitboxes.get(local);
-    if (boxes == null || boxes.length == 0) return;
-    double[][] parts = ru.givler.mbo.block.model.ModelHitboxes.parts(local);
+    // The death horse intentionally only targets the wooden base, excluding the spikes.
+    if ("death_horse".equals(local)) return;
+    double[][] parts = ru.givler.mbo.block.model.ModelHitboxes.parts(local,textureName);
     if (parts != null) {
+      // Match TemplateModelRenderer in local SOUTH space before applying the placement facing.
+      if ("hook".equals(local)) parts = ru.givler.mbo.block.model.ModelParts.rotate(parts,2,0);
+      if ("hanged_corpse".equals(local)) for (double[] part : parts) part[2] += 1.0 / 16;
+      java.util.Arrays.fill(modelOutlines,null);
       modelParts = new double[4][][];
       modelPartInverses = new double[4][][];
       for (int f = 0; f < 4; f++) {
@@ -219,6 +280,10 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
         modelPartInverses[f] = ru.givler.mbo.block.model.ModelParts.inverses(modelParts[f]);
       }
     }
+    // Keep placement and movement rules independent of visual targeting.
+    if (blockHeight > 1 || CUSTOM_COLLISIONS.contains(local) || (collisionBoxes != null && !modelCells)) return;
+    float[][] boxes = ru.givler.mbo.block.model.ModelHitboxes.get(local,textureName);
+    if (boxes == null || boxes.length == 0) return;
     for (float[] box : boxes) { box[1] += modelOffsetY; box[4] += modelOffsetY; }
     boolean multiCell = modelCells || !collisionParts.isEmpty();
     if (!multiCell) {
@@ -251,9 +316,28 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
   private double[][][] modelParts, modelPartInverses;
   private final float[][] modelOutlines = new float[4][];
 
-  public boolean hasModelParts() { return modelParts != null; }
+  public boolean hasModelParts() { return modelParts != null || motion != null; }
 
   /** Silhouette outline segments (owner-relative) for a facing, built on first use. */
+  public float[] getModelOutline(IBlockAccess world,int x,int y,int z) {
+    return getModelOutline(world,x,y,z,0);
+  }
+
+  public float outlineLift() { return .01F; }
+
+  public float[] getModelOutline(IBlockAccess world,int x,int y,int z,float partial) {
+    int facing=world.getBlockMetadata(x,y,z);
+    if (motion!=null) {
+      TileEntity raw=world.getTileEntity(x,y,z);
+      if (raw instanceof ModelTileBase) {
+        ModelTileBase tile=(ModelTileBase)raw;
+        float time=animationTime(tile,partial);
+        if (time>=0) return motion(tile).outline(time,facing);
+      }
+    }
+    return getModelOutline(facing);
+  }
+
   public float[] getModelOutline(int facing) {
     if (modelParts == null) return null;
     facing &= 3;
@@ -284,13 +368,18 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
   public MovingObjectPosition rayTraceModel(World world, int ox, int oy, int oz, int cx, int cy, int cz,
       net.minecraft.util.Vec3 start, net.minecraft.util.Vec3 end) {
     int facing = world.getBlockMetadata(ox, oy, oz) & 3;
+    Pose p=pose(world,ox,oy,oz);
+    double lift=outlineLift();
+    if (p!=null) return p.trace(ox,oy,oz,cx,cy,cz,start,end,lift);
+    if (modelParts==null) return null;
     double[] hit = ru.givler.mbo.block.model.ModelParts.rayTrace(modelParts[facing], modelPartInverses[facing],
-        start.xCoord - ox, start.yCoord - oy, start.zCoord - oz, end.xCoord - ox, end.yCoord - oy, end.zCoord - oz);
+        start.xCoord - ox, start.yCoord - oy - lift, start.zCoord - oz, end.xCoord - ox, end.yCoord - oy - lift, end.zCoord - oz);
     if (hit == null) return null;
+    hit[2]+=lift;
     double e = 1e-4;
-    double top = cx == ox && cy == oy && cz == oz && collisionParts.isEmpty() ? 2 : 1;
+    double top = cx == ox && cy == oy + blockHeight - 1 && cz == oz && collisionParts.isEmpty() ? 2 : 1;
     double lx = hit[1] - (cx - ox), ly = hit[2] - (cy - oy), lz = hit[3] - (cz - oz);
-    if (lx < -e || lx > 1 + e || ly < -e || ly > top + e || lz < -e || lz > 1 + e) return null;
+    if (lx < -e || lx > 1 + e || ly < -e || ly > top + e + lift || lz < -e || lz > 1 + e) return null;
     return new MovingObjectPosition(cx, cy, cz, (int) hit[4],
         net.minecraft.util.Vec3.createVectorHelper(hit[1] + ox, hit[2] + oy, hit[3] + oz));
   }
@@ -325,9 +414,9 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
     if (collisionBoxes == null) { super.addCollisionBoxesToList(world,x,y,z,query,list,entity); return; }
     if (disableCollision) return;
     // Rotations are precomputed per facing; no per-query allocation or metadata read per box.
-    for(float[] b:getMultipartBoxesForCell(0,0,0,world.getBlockMetadata(x,y,z))) {
+    for(float[] b:collisionCell(world,x,y,z,0,0,0)) {
       if(!includesModelCollisionBox(world,x,y,z,b))continue;
-      AxisAlignedBB a=AxisAlignedBB.getBoundingBox(x+b[0],y+b[1],z+b[2],x+b[3],y+b[4],z+b[5]);
+      AxisAlignedBB a=AxisAlignedBB.getBoundingBox(x+b[0],y+b[1],z+b[2],x+b[3],y+collisionTop(b),z+b[5]);
       if(a.intersectsWith(query)) list.add(a);
     }
   }
@@ -430,6 +519,8 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
     return this;
   }
 
+  protected float collisionTop(float[] box) { return box[4]; }
+
   public boolean isModelCollisionEnabled() {
     return !disableCollision;
   }
@@ -438,14 +529,14 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
   public net.minecraft.util.MovingObjectPosition collisionRayTrace(World world, int x, int y, int z,
       net.minecraft.util.Vec3 start, net.minecraft.util.Vec3 end) {
     if (ru.givler.mbo.core.HangingCameraContext.ignore(world, x, y, z)) return null;
-    if (collisionBoxes != null && modelParts != null) {
-      MovingObjectPosition hit = rayTraceModel(world, x, y, z, x, y, z, start, end);
+    if (hasModelParts()) {
+      MovingObjectPosition hit = rayTraceModel(world, x, modelBaseY(y,world.getBlockMetadata(x,y,z)), z, x, y, z, start, end);
       setBlockBoundsBasedOnState(world,x,y,z);
       return hit;
     }
     if (collisionBoxes != null) {
       MovingObjectPosition closest=null;
-      for(float[] b:getMultipartBoxesForCell(0,0,0,world.getBlockMetadata(x,y,z))) {
+      for(float[] b:collisionCell(world,x,y,z,0,0,0)) {
         if(!includesModelCollisionBox(world,x,y,z,b))continue;
         MovingObjectPosition raw=AxisAlignedBB.getBoundingBox(x+b[0],y+b[1],z+b[2],x+b[3],y+b[4],z+b[5]).calculateIntercept(start,end);
         MovingObjectPosition hit=raw==null?null:new MovingObjectPosition(x,y,z,raw.sideHit,raw.hitVec);
@@ -969,6 +1060,12 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
 
   @Override
   public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
+    Pose pose=pose(world,x,y,z);
+    if (pose!=null) {
+      float[] b=pose.bounds;
+      super.setBlockBounds(b[0],b[1],b[2],b[3],b[4],b[5]);
+      return;
+    }
     if (simpleBounds != null) {
       float[] b = rotateBounds(simpleBounds, world.getBlockMetadata(x, y, z) & 3);
       super.setBlockBounds(b[0], b[1], b[2], b[3], b[4], b[5]);
@@ -1009,6 +1106,10 @@ public class BlockDecorModel extends BlockDirectional implements ITileEntityProv
 
   public void register() {
     GameRegistry.registerBlock(this, ItemBlockDecorModel.class, name);
+  }
+
+  public int modelBaseY(int y, int meta) {
+    return blockHeight > 1 && isTopPart(meta) ? y - 1 : y;
   }
 
   private boolean isTopPart(int meta) {

@@ -34,6 +34,9 @@ public final class PlatformDecorSmoke {
   public List getEntitiesWithinAABB(Class type,AxisAlignedBB box) {
    List<Entity> result=new ArrayList<>();for(Object raw:playerEntities){Entity e=(Entity)raw;if(type.isInstance(e)&&e.boundingBox.intersectsWith(box))result.add(e);}return result;
   }
+  long clock=100;
+  public long getTotalWorldTime(){return clock;}
+  public void scheduleBlockUpdate(int x,int y,int z,Block block,int delay){}
   int facing;
   public List getCollidingBoundingBoxes(Entity entity,AxisAlignedBB query){return MovingPlatformTickHandler.addDecorCollisions(new ArrayList<>(),this,entity,query);}
   public void playSoundEffect(double x,double y,double z,String sound,float volume,float pitch){closedSounds++;}
@@ -67,7 +70,7 @@ public final class PlatformDecorSmoke {
   BlockDecorCage cage=new BlockDecorCage();
   Object registry=cpw.mods.fml.common.registry.GameData.getBlockRegistry();
   Method register=registry.getClass().getDeclaredMethod("addObjectRaw",int.class,String.class,Object.class);register.setAccessible(true);register.invoke(registry,4000,"mbo:platform_test_cage",cage);
-  TestWorld world=(TestWorld)u.allocateInstance(TestWorld.class);world.tiles=new HashMap<>();world.cage=cage;
+  TestWorld world=(TestWorld)u.allocateInstance(TestWorld.class);world.tiles=new HashMap<>();world.cage=cage;world.clock=100;
   set(world,World.class,"playerEntities",new ArrayList<>());
   set(world,World.class,"provider",new net.minecraft.world.WorldProviderSurface());world.rand=new Random(0);
   set(world,World.class,"theProfiler",new net.minecraft.profiler.Profiler());
@@ -99,9 +102,9 @@ public final class PlatformDecorSmoke {
   player.posX=2;tick.invoke(platform);player.posX=.5;tick.invoke(platform);tick.invoke(platform);
   check(platform.starts==0,"leaving zone failed to reset continuous wait");
   tick.invoke(platform);check(platform.starts==0&&!tile.cageOpen&&world.closedSounds==1,"door did not start closing before departure");
-  for(int i=0;i<9;i++)tick.invoke(platform);
+  for(int i=0;i<9;i++){world.clock++;tick.invoke(platform);}
   check(platform.starts==0,"platform departs before half-second closing animation finishes");
-  tick.invoke(platform);check(platform.starts==1,"closed cage did not depart after animation");
+  world.clock++;tick.invoke(platform);check(platform.starts==1,"closed cage did not depart after animation");
   for(int i=0;i<30;i++)tick.invoke(platform);
   check(platform.starts==1,"passenger staying inside triggers return trip");
   NBTTagCompound passengerSave=platform.writePlatformTag();

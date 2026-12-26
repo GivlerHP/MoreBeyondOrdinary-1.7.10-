@@ -33,7 +33,7 @@ public class ItemFocusVisShard extends ItemFocusPartyBasic {
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons (final IIconRegister ir) {
-        icon = ir.registerIcon("mbo:focus_visshard");
+        icon = ir.registerIcon("mbo:focus/focus_visshard");
     }
 
     @Override

@@ -16,7 +16,16 @@ public final class MineFantasyTools {
         return stack != null && Loader.isModLoaded("minefantasy2") && Types.isSpanner(stack);
     }
 
+    public static boolean canOpenOyster(ItemStack stack) {
+        return stack != null && (Loader.isModLoaded("minefantasy2")
+                ? Types.isKnife(stack) : stack.getItem() == net.minecraft.init.Items.shears);
+    }
+
     private static final class Types {
+        static boolean isKnife(ItemStack stack) {
+            return stack.getItem() instanceof minefantasy.mf2.item.tool.crafting.ItemKnifeMF;
+        }
+
         static boolean isSaw(ItemStack stack) {
             return stack.getItem() instanceof ItemSaw;
         }

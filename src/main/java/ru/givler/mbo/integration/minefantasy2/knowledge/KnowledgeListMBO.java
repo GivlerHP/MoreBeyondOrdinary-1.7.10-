@@ -46,7 +46,7 @@ public final class KnowledgeListMBO {
             }
         };
         manager.recipes.add(pot);
-        buildingFittings = new InformationBase("MBOBuildingFittings", 2, 0, 0, Blocks.trapdoor,
-                KnowledgeListMF.gettingStarted).registerStat().setUnlocked();
+        buildingFittings = new InformationBase("MBOBuildingFittings", 3, -2, 0, Blocks.trapdoor,
+                null).registerStat().setUnlocked();
     }
 }

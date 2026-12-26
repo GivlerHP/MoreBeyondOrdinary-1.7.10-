@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
+import ru.givler.mbo.block.BlockDecorModel;
+import ru.givler.mbo.tileentity.ModelTileBase;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import software.bernie.geckolib3.core.IAnimatable;
@@ -14,11 +16,11 @@ import software.bernie.geckolib3.core.util.Color;
 import software.bernie.geckolib3.geo.render.built.GeoModel;
 import software.bernie.geckolib3.geo.render.built.GeoQuad;
 import software.bernie.geckolib3.model.provider.GeoModelProvider;
-import software.bernie.geckolib3.renderers.geo.IGeoRenderer;
 
 import software.bernie.geckolib3.geo.render.built.GeoCube;
 
 import net.minecraft.client.renderer.Tessellator;
+import software.bernie.geckolib3.renderers.geo.IGeoRenderer;
 
 public class GeoAnimatedBlockRenderer<T extends TileEntity & IAnimatable>
         extends TileEntitySpecialRenderer implements IGeoRenderer<T> {
@@ -91,6 +93,16 @@ public class GeoAnimatedBlockRenderer<T extends TileEntity & IAnimatable>
             @SuppressWarnings("unchecked")
             IAnimatableModel<T> animatableModel = (IAnimatableModel<T>) this.modelProvider;
             animatableModel.setLivingAnimations(tile, getInstanceId(tile), null);
+            ModelTileBase decor=(ModelTileBase)tile;
+            if (decor.getBlockType() instanceof BlockDecorModel) {
+                BlockDecorModel block=(BlockDecorModel)decor.getBlockType();
+                float time=block.animationTime(decor,partialTicks);
+                if (time>=0) block.motion(decor).sample(time,(name,rx,ry,rz) -> model.getBone(name).ifPresent(bone -> {
+                    bone.setRotationX(rx);
+                    bone.setRotationY(ry);
+                    bone.setRotationZ(rz);
+                }));
+            }
         }
 
         GlStateManager.pushMatrix();
@@ -123,12 +135,15 @@ public class GeoAnimatedBlockRenderer<T extends TileEntity & IAnimatable>
                 red*= (tint>>>(little?0:24)&255)/255F; green*= (tint>>>(little?8:16)&255)/255F; blue*= (tint>>>(little?16:8)&255)/255F;
                 this.render(model,tile,partialTicks,red,green,blue,alpha);
             }
+            if (!itemRender) renderContents(tile,partialTicks);
             DecorRenderDiagnostics.endModel(diagnosticStart,cached);
             ru.givler.mbo.client.lighting.ColoredLightAllocationDiagnostics.end(ru.givler.mbo.client.lighting.ColoredLightAllocationDiagnostics.DECOR,allocationStart);
         } finally {
             GlStateManager.popMatrix();
         }
     }
+
+    protected void renderContents(T tile,float partialTicks) {}
 
     private int getInstanceId(TileEntity tile) {
         return (tile.xCoord & 0xFFF) ^ ((tile.yCoord & 0xFF) << 12) ^ ((tile.zCoord & 0xFFF) << 20);

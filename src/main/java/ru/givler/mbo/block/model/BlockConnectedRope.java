@@ -131,20 +131,78 @@ public class BlockConnectedRope extends BlockDecorModel {
                 && (RopeConnections.allowedConnections(world.getBlockMetadata(x, y, z)) & direction) != 0;
     }
 
+    // Ordinary segments use six connection bits plus floor and anchor. Decorated
+    // variants follow those 256 entries and have their own placement transforms.
+    private static final Selection[] SELECTIONS = new Selection[265];
+
+    private static final class Selection {
+        final double[][] parts, inverse;
+        private float[] lines;
+
+        Selection(double[][] parts) {
+            this.parts = parts;
+            inverse = ModelParts.inverses(parts);
+        }
+
+        synchronized float[] outline() {
+            if (lines == null) lines = ModelParts.outline(parts);
+            return lines;
+        }
+    }
+
+    private Selection selection(IBlockAccess world,int x,int y,int z) {
+        int meta = world.getBlockMetadata(x,y,z);
+        int decoration = RopeConnections.decoration(meta);
+        boolean floor = isFloor(world,x,y,z);
+        int mask = decoration == RopeConnections.NONE ? getConnectionMask(world,x,y,z) : 0;
+        boolean anchor = decoration == RopeConnections.NONE && hasConnector(world,x,y,z);
+        int key = decoration == RopeConnections.NOOSE ? 256
+                : decoration == RopeConnections.KNOT ? 257 + (meta & 3) + (floor ? 4 : 0)
+                : mask | (floor ? 64 : 0) | (anchor ? 128 : 0);
+        synchronized (SELECTIONS) {
+            if (SELECTIONS[key] == null)
+                SELECTIONS[key] = new Selection(selectionParts(decoration,meta & 3,mask,floor,anchor));
+            return SELECTIONS[key];
+        }
+    }
+
+    static double[][] selectionParts(int decoration,int axis,int mask,boolean floor,boolean anchor) {
+        if (decoration == RopeConnections.NOOSE)
+            return ModelParts.rotate(ModelHitboxes.parts("rope_around_the_neck"),2,0);
+        if (decoration == RopeConnections.KNOT) {
+            double[][] knot = ModelHitboxes.parts("rope_5");
+            if (axis != 3) return ModelParts.rotate(knot,axis == 2 ? 1 : 2,floor ? -.5625 : -.3125);
+            // Vertical knot rotates around Z at the centre of its horizontal shaft.
+            knot = ModelParts.rotate(knot,2,0);
+            for (double[] part : knot) {
+                for (int i=0;i<12;i+=3) {
+                    double oldX = part[i];
+                    part[i] = (i == 0 ? 1.3125 : 0) - part[i+1];
+                    part[i+1] = oldX;
+                }
+            }
+            return knot;
+        }
+        String name = "rope_connected/" + (floor ? "floor_" : "center_")
+                + (anchor ? "anchor_" : "") + RopeConnections.canonicalMask(mask);
+        return ModelParts.rotate(ModelHitboxes.parts(name,"rope_6"),2-RopeConnections.rotationQuarterTurns(mask),0);
+    }
+
+    @Override public boolean hasModelParts() { return true; }
+
+    @Override public float[] getModelOutline(IBlockAccess w,int x,int y,int z,float partial) {
+        return selection(w,x,y,z).outline();
+    }
+
     @Override public MovingObjectPosition collisionRayTrace(World world,int x,int y,int z,
             net.minecraft.util.Vec3 start,net.minecraft.util.Vec3 end) {
-        if(!isFloor(world,x,y,z) && RopeConnections.decoration(world.getBlockMetadata(x,y,z))!=RopeConnections.NONE) return super.collisionRayTrace(world,x,y,z,start,end);
-        if(ru.givler.mbo.core.HangingCameraContext.ignore(world,x,y,z)) return null;
-        ru.givler.mbo.tileentity.ModelTileBase tile=ropeTile(world,x,y,z);
-        MovingObjectPosition closest=null;
-        for(float[] b:connectionBoxes(world,x,y,z,hasConnector(world,x,y,z)
-                ||RopeConnections.decoration(world.getBlockMetadata(x,y,z))==RopeConnections.KNOT)) {
-            MovingObjectPosition raw=net.minecraft.util.AxisAlignedBB.getBoundingBox(
-                x+b[0],y+b[1],z+b[2],x+b[3],y+b[4],z+b[5]).calculateIntercept(start,end);
-            if(raw!=null && (closest==null||start.squareDistanceTo(raw.hitVec)<start.squareDistanceTo(closest.hitVec)))
-                closest=new MovingObjectPosition(x,y,z,raw.sideHit,raw.hitVec);
-        }
-        return closest;
+        if (ru.givler.mbo.core.HangingCameraContext.ignore(world,x,y,z)) return null;
+        Selection shape = selection(world,x,y,z);
+        double base = y + (double)outlineLift();
+        double[] hit = ModelParts.rayTrace(shape.parts,shape.inverse,
+                start.xCoord-x,start.yCoord-base,start.zCoord-z,end.xCoord-x,end.yCoord-base,end.zCoord-z);
+        return hit == null ? null : new MovingObjectPosition(x,y,z,(int)hit[4],
+                net.minecraft.util.Vec3.createVectorHelper(x+hit[1],base+hit[2],z+hit[3]));
     }
 
     public boolean tryDecorate(ItemStack stack, EntityPlayer player, World world,

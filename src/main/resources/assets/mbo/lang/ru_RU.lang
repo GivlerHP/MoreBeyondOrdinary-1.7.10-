@@ -3303,6 +3303,12 @@ mbo.creatureForm.variant.horse.dark_brown=Тёмно-гнедая лошадь
 
 entity.MBODrowned.name=Утопленник
 item.mbo.brush.name=Археологическая кисть
+tile.mbo.oyster.name=Устрица
+tile.mbo.oyster_shell.name=Открытая раковина устрицы
+item.mbo.oyster_meat.name=Мясо устрицы
+item.mbo.cooked_oyster.name=Жареная устрица
+item.mbo.black_pearl.name=Чёрная жемчужина
+item.mbo.pearl.name=Жемчужина
 item.mbo.nautilus_shell.name=Раковина наутилуса
 tile.mbo.suspicious_sand.name=Подозрительный песок
 tile.mbo.suspicious_gravel.name=Подозрительный гравий

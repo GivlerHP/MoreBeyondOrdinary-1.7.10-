@@ -138,7 +138,11 @@ public final class PossessionManager {
   public static double viewX(EntityPlayer p){return view(p).posX;}
   public static double viewZ(EntityPlayer p){return view(p).posZ;}
   public static double viewY(EntityPlayer p){return view(p).posY;}
-  public static EntityPlayer listener(EntityPlayer p){return ru.givler.mbo.MoreBeyondOrdinary.proxy.possessionListener(p);}
+  public static EntityPlayer listener(EntityPlayer p) {
+    // Forge may display a loading error before proxy injection or player creation.
+    if (p == null || ru.givler.mbo.MoreBeyondOrdinary.proxy == null) return p;
+    return ru.givler.mbo.MoreBeyondOrdinary.proxy.possessionListener(p);
+  }
   public static boolean turn(Entity entity,float x,float y) {
     return entity.worldObj!=null&&entity.worldObj.isRemote&&ru.givler.mbo.MoreBeyondOrdinary.proxy.possessionTurn(entity,x,y);
   }

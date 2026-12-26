@@ -14,7 +14,7 @@ public final class ItemBlockDoll extends ItemBlock {
     }
 
     @Override @SideOnly(Side.CLIENT) public void registerIcons(IIconRegister icons) {
-        itemIcon = icons.registerIcon("mbo:doll");
+        itemIcon = icons.registerIcon("mbo:decor/doll");
     }
 
     @Override @SideOnly(Side.CLIENT) public IIcon getIconFromDamage(int damage) { return itemIcon; }

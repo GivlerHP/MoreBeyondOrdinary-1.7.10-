@@ -18,7 +18,7 @@ import thaumcraft.client.lib.UtilsFX;
 
 /** Vanilla two-handed map pose with a TC4 research puzzle on the parchment. */
 public final class ResearchScrollRenderer implements IItemRenderer,IResourceManagerReloadListener {
-    private static final ResourceLocation PAPER=new ResourceLocation("mbo","textures/map/scroll_empty.png");
+    private static final ResourceLocation PAPER=new ResourceLocation("mbo","textures/gui/scroll_empty.png");
     private static final ResourceLocation UNKNOWN=new ResourceLocation("thaumcraft","textures/aspects/_unknown.png");
     private final Map<ItemStack,Layout> layouts=new WeakHashMap<ItemStack,Layout>();
     private static final int INK=0x555555, WIDTH=192;

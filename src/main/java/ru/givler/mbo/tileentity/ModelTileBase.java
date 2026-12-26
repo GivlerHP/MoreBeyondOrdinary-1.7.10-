@@ -14,6 +14,7 @@ import software.bernie.geckolib3.core.manager.AnimationFactory;
 public class ModelTileBase extends TileEntity implements IAnimatable {
     public boolean ropeFloor, ropeAnchor, ropeAnchorExtra;
     public boolean cageOpen;
+    public long cageChangedAt=-1;
     // Render-only connectivity captured when a rope becomes part of a moving platform.
     public int movingPlatformRopeMask=-1;
     public boolean movingPlatformRopeConnector;
@@ -95,6 +96,7 @@ public class ModelTileBase extends TileEntity implements IAnimatable {
         tag.setString("model", modelName);
         tag.setBoolean("ropeFloor", ropeFloor);
         tag.setBoolean("cageOpen",cageOpen);
+        if (cageChangedAt>=0) tag.setLong("CageChangedAt",cageChangedAt);
         tag.setBoolean("ropeAnchor", ropeAnchor);
         tag.setBoolean("ropeAnchorExtra", ropeAnchorExtra);
         tag.setInteger("eatTimer", eatTimer);
@@ -110,6 +112,7 @@ public class ModelTileBase extends TileEntity implements IAnimatable {
         super.readFromNBT(tag);
         textureName = tag.getString("texture");
         cageOpen=tag.getBoolean("cageOpen");
+        cageChangedAt=tag.hasKey("CageChangedAt") ? tag.getLong("CageChangedAt") : -1;
         modelName = tag.getString("model");
         ropeFloor = tag.getBoolean("ropeFloor");
         ropeAnchor = tag.getBoolean("ropeAnchor");

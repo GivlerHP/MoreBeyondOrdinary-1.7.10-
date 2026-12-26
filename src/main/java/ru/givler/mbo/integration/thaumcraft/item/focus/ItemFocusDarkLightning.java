@@ -50,7 +50,7 @@ public class ItemFocusDarkLightning extends ItemFocusPartyBasic {
     @Override
     @SideOnly (Side.CLIENT)
     public void registerIcons (final IIconRegister ir) {
-        icon = ir.registerIcon("mbo:focus_darklightning");
+        icon = ir.registerIcon("mbo:focus/focus_darklightning");
     }
 
     @Override

@@ -2380,6 +2380,14 @@
       }
     ]
   },
+  "block.oyster.crack": {
+    "category": "block",
+    "sounds": ["mbo:mob/turtle/egg/egg_crack1", "mbo:mob/turtle/egg/egg_crack3", "mbo:mob/turtle/egg/egg_crack5"]
+  },
+  "block.oyster.open": {
+    "category": "block",
+    "sounds": ["mbo:block/frogspawn/break1", "mbo:block/frogspawn/break3"]
+  },
   "entity.turtle.egg_crack": {
     "category": "neutral",
     "sounds": [

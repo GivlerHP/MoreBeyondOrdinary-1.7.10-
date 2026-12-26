@@ -50,27 +50,42 @@ public final class ItemRegistry {
         ItemEffectArrow.registerDispenser(MboItems.effectArrow);
     }
 
+    private static net.minecraft.item.Item oysterFood(String name, int hunger, float saturation) {
+        net.minecraft.item.Item food = new net.minecraft.item.ItemFood(hunger, saturation, false) {
+            @Override public int getMaxItemUseDuration(net.minecraft.item.ItemStack stack) { return 16; }
+        }.setUnlocalizedName("mbo." + name).setTextureName("mbo:food/" + name).setCreativeTab(CreativeTabRegistry.tabMBOfoods);
+        GameRegistry.registerItem(food, name);
+        return food;
+    }
+
     private static void registerFaunaItems() {
-        MboItems.nautilusShell = new ItemBase("mbo.nautilus_shell", "fauna/nautilus_shell", 64, false);
+        MboItems.oysterMeat = oysterFood("oyster_meat", 2, .3F);
+        MboItems.cookedOyster = oysterFood("cooked_oyster", 4, .6F);
+        MboItems.pearl = new net.minecraft.item.Item().setUnlocalizedName("mbo.pearl").setTextureName("mbo:material/pearl").setCreativeTab(CreativeTabRegistry.tabMBOitems);
+        GameRegistry.registerItem(MboItems.pearl, "pearl");
+        MboItems.blackPearl = new ItemBase("mbo.black_pearl", "material/black_pearl", 64, false);
+        GameRegistry.registerItem(MboItems.blackPearl, "black_pearl");
+        net.minecraftforge.oredict.OreDictionary.registerOre("gemPearl", MboItems.pearl);
+        MboItems.nautilusShell = new ItemBase("mbo.nautilus_shell", "material/nautilus_shell", 64, false);
         GameRegistry.registerItem(MboItems.nautilusShell, "nautilus_shell");
-        MboItems.axolotlBucket = new ItemCreatureBucket<EntityMBOAxolotl>("mbo.axolotl_bucket", "fauna/axolotl_bucket",
+        MboItems.axolotlBucket = new ItemCreatureBucket<EntityMBOAxolotl>("mbo.axolotl_bucket", "bucket/axolotl_bucket",
                 EntityMBOAxolotl::new, .1F, "mbo:entity.axolotl.splash");
         GameRegistry.registerItem(MboItems.axolotlBucket, "axolotl_bucket");
-        MboItems.prismarineShard = new ItemBase("mbo.prismarine_shard", "fauna/prismarine_shard", 64, false);
+        MboItems.prismarineShard = new ItemBase("mbo.prismarine_shard", "material/prismarine_shard", 64, false);
         GameRegistry.registerItem(MboItems.prismarineShard, "prismarine_shard");
-        MboItems.prismarineCrystal = new ItemBase("mbo.prismarine_crystals", "fauna/prismarine_crystals", 64, false);
+        MboItems.prismarineCrystal = new ItemBase("mbo.prismarine_crystals", "material/prismarine_crystals", 64, false);
         GameRegistry.registerItem(MboItems.prismarineCrystal, "prismarine_crystals");
         MboItems.goatHorn = new ItemGoatHorn();
         GameRegistry.registerItem(MboItems.goatHorn, "goat_horn");
         MboItems.seagrass = Item.getItemFromBlock(MboBlocks.seagrassBlock);
-        MboItems.turtleScute = new ItemBase("mbo.turtle_scute", "fauna/turtle_scute", 64, false);
+        MboItems.turtleScute = new ItemBase("mbo.turtle_scute", "material/turtle_scute", 64, false);
         GameRegistry.registerItem(MboItems.turtleScute, "turtle_scute");
         MboItems.powderSnowBucket = new ItemPowderSnowBucket();
         GameRegistry.registerItem(MboItems.powderSnowBucket, "powder_snow_bucket");
         for (int i = 0; i < FISH.length; i++) {
             final int type = i;
             MboItems.fishBuckets[i] = new ItemCreatureBucket<EntityMBOFish>("mbo." + FISH[i] + "_bucket",
-                    "fauna/" + FISH[i] + "_bucket", world -> EntityMobRegistry.createFish(world, type),
+                    "bucket/" + FISH[i] + "_bucket", world -> EntityMobRegistry.createFish(world, type),
                     .25F, "game.neutral.swim");
             GameRegistry.registerItem(MboItems.fishBuckets[i], FISH[i] + "_bucket");
         }
@@ -96,15 +111,15 @@ public final class ItemRegistry {
     }
 
     private static void registerMaterials() {
-        MboItems.copperIngot = new ItemBase("CopperIngot", "copper/copper_ingot", 64);
+        MboItems.copperIngot = new ItemBase("CopperIngot", "material/copper_ingot", 64);
         OreDictionary.registerOre("ingotCopper", new ItemStack(MboItems.copperIngot));
-        MboItems.honeycomb = new ItemBase("Honeycomb", "copper/honeycomb", 64);
+        MboItems.honeycomb = new ItemBase("Honeycomb", "material/honeycomb", 64);
         for (String waxName : new String[] {"materialWax", "materialWaxcomb",
                 "materialHoneycomb", "itemBeeswax"}) {
             OreDictionary.registerOre(waxName, new ItemStack(MboItems.honeycomb));
         }
-        MboItems.rabbitHide = new ItemBase("RabbitHide", "rabbit/rabbit_hide", 64);
-        MboItems.rabbitFoot = new ItemBase("RabbitFoot", "rabbit/rabbit_foot", 64);
+        MboItems.rabbitHide = new ItemBase("RabbitHide", "material/rabbit_hide", 64);
+        MboItems.rabbitFoot = new ItemBase("RabbitFoot", "material/rabbit_foot", 64);
         MboItems.rabbitFoot.setPotionEffect("+0+1-2+3&4-4+13");
         MboItems.metal = new ItemMeta("Metal", "material/metal", 64, 1);
         MboItems.drop = new ItemMeta("Drop", "material/drop", 64, 3);
@@ -123,7 +138,7 @@ public final class ItemRegistry {
             int state = stage + wax;
             DoorBase block = ((DoorBase[]) MboBlocks.copperDoors)[state];
             MboItems.copperDoorItems[state] = new DoorItemBase(block, "CopperDoorItem" + state,
-                    "mbo:copper/" + copperDoorTextures[stage] + "_item");
+                    "mbo:door/" + copperDoorTextures[stage] + "_item");
             MboItems.copperDoorItems[state].setMaxStackSize(64);
             block.setDropItem(MboItems.copperDoorItems[state]);
         }
@@ -233,7 +248,7 @@ public final class ItemRegistry {
 
     /** Staffs; the fire staff only with Thaumcraft. */
     private static void registerWands() {
-        MboItems.brokenStaffHealing = new ItemStaffHealing("BrokenStaffHealing", "staff", 1)
+        MboItems.brokenStaffHealing = new ItemStaffHealing("BrokenStaffHealing", "staff/staff", 1)
                 .setDescription("item.BrokenStaffHealing.desc", EnumChatFormatting.RED);
         MboItems.brokenWandWizard = new ItemWandWizard(15);
         if (Loader.isModLoaded("Thaumcraft")) {

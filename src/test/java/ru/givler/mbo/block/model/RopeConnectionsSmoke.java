@@ -4,6 +4,17 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 
 public final class RopeConnectionsSmoke {
+    public static void checkSelection() {
+        for (int mask=1;mask<64;mask++) for (int flags=0;flags<4;flags++) {
+            double[][] parts=BlockConnectedRope.selectionParts(RopeConnections.NONE,0,mask,(flags&1)!=0,(flags&2)!=0);
+            if (parts.length==0) throw new AssertionError("Missing rope mask "+mask);
+        }
+        for (int axis=0;axis<4;axis++) {
+            double[][] parts=BlockConnectedRope.selectionParts(axis==0?RopeConnections.NOOSE:RopeConnections.KNOT,axis,0,false,false);
+            if (parts.length==0) throw new AssertionError("Missing rope decoration "+axis);
+        }
+    }
+
     public static void main(String[] args) {
         for(int mask=1;mask<64;mask++) {
             boolean angled=((mask&3)!=0 && (mask&60)!=0)

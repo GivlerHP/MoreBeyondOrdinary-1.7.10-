@@ -15,7 +15,7 @@ import ru.givler.mbo.registry.CreativeTabRegistry;
 public class ItemAdminKey extends Item {
     public ItemAdminKey() {
         setUnlocalizedName("AdminKey");
-        setTextureName(MoreBeyondOrdinary.MODID + ":admin_key");
+        setTextureName(MoreBeyondOrdinary.MODID + ":tool/admin_key");
         setCreativeTab(CreativeTabRegistry.tabMBOitems);
         setMaxStackSize(1);
     }

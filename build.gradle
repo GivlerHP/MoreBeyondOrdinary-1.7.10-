@@ -19,7 +19,7 @@ apply from: 'gradle/formatting.gradle'
 project.sourceCompatibility = '1.8'
 project.targetCompatibility = '1.8'
 
-version = "1.28.5"
+version = "1.28.17"
 group = "ru.givler.mbo"
 archivesBaseName = "MoreBeyondOrdinary"
 
@@ -36,6 +36,7 @@ repositories {
     flatDir { dirs 'libs' }
 }
 
+ext.mf2DevName = "MF2-2.12.1.7-deobf"
 apply from: 'gradle/angelica-dev.gradle'
 
 dependencies {
@@ -46,7 +47,7 @@ dependencies {
     }
     implementation name: "geckolib-unofficial-1.7.10-1.0.4-dev"
     implementation name: "Baubles-1.7.10-1.0.1.10-dev"
-    implementation name: "MF2-dev"
+    implementation name: mf2DevName
     implementation name: "AntiqueAtlas-deobf"
     implementation name: 'AriamisBOB'
     implementation name: "CustomNPC-Plus-1.10.2"
@@ -86,6 +87,11 @@ apply from: 'gradle/verification.gradle'
 task verifyDecoratedPot(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
     main = 'ru.givler.mbo.block.DecoratedPotSmoke'
+    if (project.hasProperty('oysterPixels')) {
+        dependsOn extractNativeResourceTestLibraries
+        systemProperty 'java.library.path', file("$buildDir/native-resource-test-libraries").absolutePath
+        systemProperty 'mbo.oysterPixels', 'true'
+    }
 }
 check.dependsOn verifyDecoratedPot
 

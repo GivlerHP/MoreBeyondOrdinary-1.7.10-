@@ -3,7 +3,14 @@ package ru.givler.mbo.integration.minefantasy2;
 import cpw.mods.fml.common.Loader;
 import minefantasy.mf2.block.list.BlockListMF;
 import minefantasy.mf2.item.list.CreativeTabMF;
+import minefantasy.mf2.api.MineFantasyAPI;
+import minefantasy.mf2.api.cooking.CookRecipe;
+import minefantasy.mf2.api.rpg.SkillList;
+import minefantasy.mf2.item.food.FoodListMF;
 import net.minecraft.block.Block;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import ru.givler.mbo.api.content.MboItems;
 import ru.givler.mbo.integration.wood.WoodFamily;
 import ru.givler.mbo.integration.minefantasy2.knowledge.KnowledgeListMBO;
 import ru.givler.mbo.recipes.registry.ArcanumRecipeRegistry;
@@ -22,7 +29,19 @@ public final class MineFantasyCompat {
     }
 
     public static void postInit() {
-        if (isLoaded()) KnowledgeListMBO.init();
+        if (!isLoaded()) return;
+        KnowledgeListMBO.init();
+        OysterRecipes.register(FoodListMF.generic_meat_uncooked);
+    }
+
+    static final class OysterRecipes {
+        static void register(Item rawMeat) {
+            CookRecipe.registerRoast(MboItems.oysterMeat, MineFantasyAPI.addCookingRecipe(
+                    new ItemStack(MboItems.oysterMeat), new ItemStack(MboItems.cookedOyster), 100, 200, 15, false));
+            // Keep this cut on the carpenter even when MF2 has a separate kitchen bench.
+            MineFantasyAPI.addCarpenterRecipe(SkillList.provisioning, new ItemStack(rawMeat),
+                    "dig.wood", "knife", -1, 15, new Object[]{"M", 'M', MboItems.oysterMeat});
+        }
     }
 
     private static final class WoodRegistration {

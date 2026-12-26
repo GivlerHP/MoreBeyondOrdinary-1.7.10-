@@ -43,9 +43,11 @@ public final class TortureHitboxesSmoke {
         register.setAccessible(true);register.invoke(null);
         for(BlockDecorModel model:BlockDecorModel.getAllModels()) model.applyModelHitboxes();
         checkDescriptions();
+        checkHangingModels(world);
+        ru.givler.mbo.block.model.RopeConnectionsSmoke.checkSelection();
         int count=0;
         java.util.Set<String> special=new java.util.HashSet<String>(java.util.Arrays.asList(
-            "tortureBedOnChains", "tortureIronCage", "tortureRopeCore", "tortureSuspendedCorpse"));
+            "tortureHangedCorpse", "tortureBedOnChains", "tortureIronCage", "tortureRopeCore", "tortureSuspendedCorpse"));
         for(java.lang.reflect.Field field:ru.givler.mbo.api.content.MboDecor.class.getFields()) {
             if(!field.getName().startsWith("torture") || special.contains(field.getName())) continue;
             BlockDecorModel model=(BlockDecorModel)field.get(null);
@@ -148,6 +150,36 @@ public final class TortureHitboxesSmoke {
             ru.givler.mbo.item.ItemBlockDecorModel.addModelDescription(new PlacementBlock(false), lines);
             require(lines.isEmpty(), "Missing description must not expose a localization key");
         }
+    }
+
+    private static void checkHangingModels(TestWorld world) {
+        for (int facing=0;facing<4;facing++) {
+            world.facing=facing;
+            for (BlockDecorModel model : new BlockDecorModel[]{
+                    (BlockDecorModel)MboDecor.tortureHangedCorpse,(BlockDecorModel)MboDecor.tortureSuspendedCorpse,
+                    (BlockDecorModel)MboDecor.tortureHook,(BlockDecorModel)MboDecor.tortureRopeAroundTheNeck}) {
+                world.owner=model;
+                float[] lines=model.getModelOutline(facing);
+                require(lines!=null && lines.length>0,model.getModelName());
+                if (model==MboDecor.tortureHook) {
+                    double far=0;
+                    for (int i=0;i<lines.length;i+=3) {
+                        double z=facing==0?lines[i+2]:facing==1?1-lines[i]:facing==2?1-lines[i+2]:lines[i];
+                        far=Math.max(far,z);
+                    }
+                    require(Math.abs(far-.875)<.001,"Hook facing");
+                } else if (model==MboDecor.tortureRopeAroundTheNeck) {
+                    require(model.collisionRayTrace(world,0,0,0,Vec3.createVectorHelper((facing&1)==0?.5:-1,.51,(facing&1)==0?-1:.5),
+                            Vec3.createVectorHelper((facing&1)==0?.5:2,.51,(facing&1)==0?2:.5))==null,"Noose centre must be open");
+                    require(model.collisionRayTrace(world,0,0,0,Vec3.createVectorHelper((facing&1)==0?.5:-1,.32,(facing&1)==0?-1:.5),
+                            Vec3.createVectorHelper((facing&1)==0?.5:2,.32,(facing&1)==0?2:.5))!=null,"Noose bottom");
+                } else {
+                    require(model.rayTraceModel(world,0,0,0,0,1,0,Vec3.createVectorHelper(.5,1.9,-1),
+                            Vec3.createVectorHelper(.5,1.9,2))!=null,"Upper body or rope missing");
+                }
+            }
+        }
+        world.facing=0;
     }
 
     private static double volume(float[][] boxes) {

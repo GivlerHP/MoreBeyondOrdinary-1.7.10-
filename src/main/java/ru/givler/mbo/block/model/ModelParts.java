@@ -34,11 +34,26 @@ public final class ModelParts {
         return out;
     }
 
-    /** Rows of the inverse edge matrix per part (9 values), or null rows for degenerate parts. */
+    private static int planeAxis(double[] p) {
+        for (int i=3; i<12; i+=3)
+            if (p[i]==0 && p[i+1]==0 && p[i+2]==0) return i/3-1;
+        return -1;
+    }
+
+    /** A flat rectangle uses a unit normal for its missing basis vector.
+     * Its interval along this axis stays [0,0], so this adds no geometry. */
     public static double[][] inverses(double[][] parts) {
         double[][] out = new double[parts.length][];
         for (int i = 0; i < parts.length; i++) {
             double[] p = parts[i];
+            int flat=planeAxis(p);
+            if (flat>=0) {
+                int a=3+3*((flat+1)%3), b=3+3*((flat+2)%3);
+                double[] n=unit(new double[]{p[a+1]*p[b+2]-p[a+2]*p[b+1],
+                        p[a+2]*p[b]-p[a]*p[b+2], p[a]*p[b+1]-p[a+1]*p[b]});
+                p=p.clone();
+                System.arraycopy(n,0,p,3+3*flat,3);
+            }
             double ux = p[3], uy = p[4], uz = p[5], vx = p[6], vy = p[7], vz = p[8], wx = p[9], wy = p[10], wz = p[11];
             double det = ux * (vy * wz - vz * wy) - vx * (uy * wz - uz * wy) + wx * (uy * vz - uz * vy);
             if (Math.abs(det) < 1e-12) continue;
@@ -53,10 +68,11 @@ public final class ModelParts {
 
     private static boolean inside(double[] p, double[] inv, double x, double y, double z) {
         if (inv == null) return false;
+        int flat=planeAxis(p);
         x -= p[0]; y -= p[1]; z -= p[2];
         for (int r = 0; r < 3; r++) {
             double l = inv[r * 3] * x + inv[r * 3 + 1] * y + inv[r * 3 + 2] * z;
-            if (l < 0 || l > 1) return false;
+            if (r==flat ? Math.abs(l)>1e-8 : l < 0 || l > 1) return false;
         }
         return true;
     }
@@ -74,6 +90,7 @@ public final class ModelParts {
             double[] m = inv[i];
             if (m == null) continue;
             double[] p = parts[i];
+            int flat=planeAxis(p);
             double ox = sx - p[0], oy = sy - p[1], oz = sz - p[2];
             double tMin = 0, tMax = 1;
             int axis = -1;
@@ -82,13 +99,20 @@ public final class ModelParts {
                 double o = m[r * 3] * ox + m[r * 3 + 1] * oy + m[r * 3 + 2] * oz;
                 double d = m[r * 3] * dx + m[r * 3 + 1] * dy + m[r * 3 + 2] * dz;
                 if (Math.abs(d) < 1e-12) {
-                    if (o < 0 || o > 1) tMax = -1;
+                    if (r==flat || o < -1e-9 || o > 1+1e-9) tMax = -1;
                     continue;
                 }
-                double t0 = -o / d, t1 = (1 - o) / d;
-                boolean entersLow = t0 < t1;
+                double t0 = -o / d, t1 = r==flat ? t0 : (1 - o) / d;
+                if (r==flat && Math.abs(t0)<1e-9) t0=t1=0;
+                boolean entersLow = d > 0;
                 if (!entersLow) { double t = t0; t0 = t1; t1 = t; }
-                if (t0 > tMin) { tMin = t0; axis = r; low = entersLow; }
+                // Vanilla advances the ray to the next block boundary before calling us.
+                // An entry at t=0 still has a face (not necessarily UP).
+                if (t0 > tMin || (axis < 0 && t0 >= -1e-9)) {
+                    tMin = Math.max(0, t0);
+                    axis = r;
+                    low = entersLow;
+                }
                 if (t1 < tMax) tMax = t1;
             }
             if (tMin > tMax || tMin >= best) continue;
@@ -120,16 +144,24 @@ public final class ModelParts {
      * the shape or along a flat surface continuing into a neighbouring part are left out.
      */
     public static float[] outline(double[][] parts) {
+        return outline(parts, null);
+    }
+
+    static float[] outline(double[][] parts, List<Integer> owners) {
         double[][] inv = inverses(parts);
         List<double[]> lines = new ArrayList<double[]>();
         double[] seg = null;
         for (int i = 0; i < parts.length; i++) {
             double[] p = parts[i];
             if (inv[i] == null) continue;
+            int flat=planeAxis(p);
             for (int axis = 0; axis < 3; axis++) {
+                if (axis==flat) continue;
                 int a1 = (axis + 1) % 3, a2 = (axis + 2) % 3;
                 double[] e = vec(p, axis), d1 = unit(vec(p, a1)), d2 = unit(vec(p, a2));
                 for (int s1 = 0; s1 < 2; s1++) for (int s2 = 0; s2 < 2; s2++) {
+                    // A plane has four perimeter edges, not two coincident sets.
+                    if ((flat==a1 && s1!=0) || (flat==a2 && s2!=0)) continue;
                     double bx = p[0] + s1 * p[3 + a1 * 3] + s2 * p[3 + a2 * 3];
                     double by = p[1] + s1 * p[4 + a1 * 3] + s2 * p[4 + a2 * 3];
                     double bz = p[2] + s1 * p[5 + a1 * 3] + s2 * p[5 + a2 * 3];
@@ -139,11 +171,13 @@ public final class ModelParts {
                     for (int k = 0; k < SEGMENTS; k++) {
                         double t0 = (double) k / SEGMENTS, t1 = (k + 1.0) / SEGMENTS, tm = (t0 + t1) / 2;
                         double mx = bx + e[0] * tm, my = by + e[1] * tm, mz = bz + e[2] * tm;
-                        boolean visible = visible(parts, inv, mx, my, mz, d1, d2, f1, f2);
+                        boolean visible = flat<0 ? visible(parts, inv, mx, my, mz, d1, d2, f1, f2)
+                                : exposed(parts, inv, i, mx, my, mz, flat==a1 ? d2 : d1, flat==a1 ? f2 : f1);
                         if (visible) {
                             if (seg == null) {
                                 seg = new double[] {bx + e[0] * t0, by + e[1] * t0, bz + e[2] * t0, 0, 0, 0};
                                 lines.add(seg);
+                                if (owners != null) owners.add(i);
                             }
                             seg[3] = bx + e[0] * t1; seg[4] = by + e[1] * t1; seg[5] = bz + e[2] * t1;
                         } else seg = null;
@@ -154,6 +188,15 @@ public final class ModelParts {
         float[] out = new float[lines.size() * 6];
         for (int i = 0; i < lines.size(); i++) for (int k = 0; k < 6; k++) out[i * 6 + k] = (float) lines.get(i)[k];
         return out;
+    }
+
+    // Suppress shared edges where the alpha mask was split into adjacent rectangles.
+    private static boolean exposed(double[][] parts,double[][] inv,int owner,double x,double y,double z,
+                                   double[] dir,double sign) {
+        x+=EPS*sign*dir[0]; y+=EPS*sign*dir[1]; z+=EPS*sign*dir[2];
+        for (int i=0;i<parts.length;i++)
+            if (i!=owner && inside(parts[i],inv[i],x,y,z)) return false;
+        return true;
     }
 
     private static boolean visible(double[][] parts, double[][] inv, double mx, double my, double mz,

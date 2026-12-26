@@ -23,7 +23,7 @@ public final class MboItems {
             prismarineShard, prismarineCrystal, turtleScute, rabbitHide, rabbitFoot, goatHorn;
 
     // Buckets and fauna items
-    public static Item powderSnowBucket, axolotlBucket, seagrass, nautilusShell, archaeologyBrush;
+    public static Item powderSnowBucket, axolotlBucket, seagrass, nautilusShell, oysterMeat, cookedOyster, pearl, blackPearl, archaeologyBrush;
     public static final String[] POTTERY_PATTERNS = ("angler archer arms_up blade brewer burn danger explorer flow friend "
             + "guster heart heartbreak howl miner mourner plenty prize scrape sheaf shelter skull snort").split(" ");
     public static final Item[] potterySherds = new Item[POTTERY_PATTERNS.length];

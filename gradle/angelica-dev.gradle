@@ -22,7 +22,14 @@ dependencies {
     }
 }
 
-def angelicaDevInputs = fileTree('libs') { include '*.jar'; exclude(oldChickenJars + supersededThaumcraftJars) } +
+// ForgeGradle also adds undeclared jars from libs, including older MF2 snapshots.
+def selectedMF2 = project.mf2DevName + '.jar'
+def obsoleteMF2 = { String name -> name.startsWith('MF2-') && name.endsWith('.jar') && name != selectedMF2 }
+def angelicaDevInputs = fileTree('libs') {
+    include '*.jar'
+    exclude(oldChickenJars + supersededThaumcraftJars)
+    exclude { entry -> obsoleteMF2(entry.name) }
+} +
         files('.angelica-dev/libs/AAunimixins-all-1.7.10-0.3.1.jar')
 task compileAngelicaDevTools(type: JavaCompile) {
     source = files('devtools/RemapDevJars.java')
@@ -71,7 +78,10 @@ afterEvaluate {
         }
         doFirst {
             // A running dev client may still have the replaced JARs open on Windows.
-            classpath = classpath.filter { !supersededThaumcraftJars.contains(it.name) }
+            classpath = classpath.filter { !supersededThaumcraftJars.contains(it.name) && !obsoleteMF2(it.name) }
+            def mf2 = classpath.files.findAll { it.name == selectedMF2 }
+            if (mf2.size() != 1 || !mf2.first().isFile())
+                throw new GradleException("Expected one ${selectedMF2} on dev classpath, found ${mf2}")
             // ForgeGradle runs from the main jar, which build/reobf can replace mid-game.
             def launchRoot = file("build/dev-client-runtime/${java.util.UUID.randomUUID()}")
             def mainOutputs = sourceSets.main.output.files.collect { it.canonicalFile }.toSet()

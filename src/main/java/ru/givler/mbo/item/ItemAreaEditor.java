@@ -12,7 +12,7 @@ import ru.givler.mbo.registry.CreativeTabRegistry;
 public abstract class ItemAreaEditor extends Item {
   protected ItemAreaEditor(String name) {
     setUnlocalizedName(name);
-    setTextureName(MoreBeyondOrdinary.MODID + ":admin_key");
+    setTextureName(MoreBeyondOrdinary.MODID + ":tool/admin_key");
     setCreativeTab(CreativeTabRegistry.tabMBOitems);
     setMaxStackSize(1);
   }

@@ -534,7 +534,10 @@ public final class DecorBlockRegistry {
 
         MboDecor.tortureHangedCorpse = new BlockDecorModel(Material.cloth, "ModelTortureHangedCorpse", "instruments_of_torture/hanged_corpse", "instruments_of_torture/hanged_corpse")
                 .withModelOffsetY(1.0000F)
-                .withRotatingBounds(0.0625F, 0.0000F, 0.2500F, 0.9375F, 1.0000F, 1.0000F)
+                .withMultipartCollisionBoxes(new float[][] {
+                    {.0625F, 0, .25F, .9375F, 1, 1},
+                    {.4375F, 1, .4375F, .5625F, 2, .5625F}
+                })
                 .setCollisionEnabled(false);
 
         MboDecor.tortureHook = new BlockDecorModel(Material.iron, "ModelTortureHook", "instruments_of_torture/hook", "instruments_of_torture/hook")

@@ -4,6 +4,13 @@ import ru.givler.mbo.tileentity.ModelTileBase;
 import ru.givler.mbo.client.model.decormodels.DecorBlockModel;
 import ru.givler.mbo.client.model.decormodels.DecorItemModel;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemRenderer;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
+import org.lwjgl.opengl.GL11;
+import ru.givler.mbo.block.BlockDecorModel;
 import ru.givler.mbo.block.model.BlockConnectedRope;
 import ru.givler.mbo.block.model.RopeConnections;
 import net.geckominecraft.client.renderer.GlStateManager;
@@ -13,6 +20,14 @@ public class TemplateModelRenderer extends GeoAnimatedBlockRenderer<ModelTileBas
         super(new DecorBlockModel(), new DecorItemModel());
         software.bernie.geckolib3.core.controller.AnimationController.addModelFetcher((software.bernie.geckolib3.core.controller.AnimationController.ModelFetcher<ModelTileBase>)(animatable ->
             animatable instanceof ModelTileBase ? (DecorBlockModel)getGeoModelProvider() : null));
+    }
+
+    @Override
+    public void renderEarly(software.bernie.geckolib3.geo.render.built.GeoModel model, ModelTileBase tile,
+                            float partial, float red, float green, float blue, float alpha) {
+        // Each cage panel has two opposing, coplanar UV faces. Gecko disables
+        // culling before this hook, which otherwise draws both at the same depth.
+        if ("instruments_of_torture/iron_cage".equals(tile.getModelName())) GlStateManager.enableCull();
     }
 
     @Override
@@ -26,6 +41,41 @@ public class TemplateModelRenderer extends GeoAnimatedBlockRenderer<ModelTileBas
             return;
         }
         super.renderTileEntityAt(tile, x, y, z, tick);
+    }
+
+    @Override
+    protected void renderContents(ModelTileBase tile,float partial) {
+        if (!(tile.getBlockType() instanceof BlockDecorModel)) return;
+        BlockDecorModel.ItemDisplay display=((BlockDecorModel)tile.getBlockType()).getItemDisplay();
+        if (display!=null) display.place(tile,partial,this::drawSprite);
+    }
+
+    private void drawSprite(ItemStack stack,float x,float y,float z,float tilt,float size,float reveal) {
+        if (stack==null || stack.stackSize<=0 || size<=0 || reveal<=0) return;
+        GL11.glPushMatrix();
+        GL11.glPushAttrib(GL11.GL_CURRENT_BIT | GL11.GL_ENABLE_BIT | GL11.GL_TEXTURE_BIT);
+        try {
+            // The Gecko transform already includes rotation, lighting and the model's Y offset.
+            GL11.glRotatef(180,0,1,0);
+            GL11.glTranslatef(x,y,z);
+            GL11.glScalef(size,size*reveal,size);
+            GL11.glRotatef(tilt,1,0,0);
+            GL11.glTranslatef(-.5F,-.5F,.045F);
+            GL11.glEnable(GL11.GL_NORMALIZE);
+            bindTexture(Minecraft.getMinecraft().getTextureManager().getResourceLocation(stack.getItemSpriteNumber()));
+            int passes=stack.getItem().getRenderPasses(stack.getItemDamage());
+            for (int pass=0;pass<passes;pass++) {
+                IIcon icon=stack.getItem().getIcon(stack,pass);
+                if (icon==null) continue;
+                int color=stack.getItem().getColorFromItemStack(stack,pass);
+                GL11.glColor4f((color>>16&255)/255F,(color>>8&255)/255F,(color&255)/255F,1);
+                ItemRenderer.renderItemIn2D(Tessellator.instance,icon.getMaxU(),icon.getMinV(),
+                        icon.getMinU(),icon.getMaxV(),icon.getIconWidth(),icon.getIconHeight(),.09F);
+            }
+        } finally {
+            GL11.glPopAttrib();
+            GL11.glPopMatrix();
+        }
     }
 
     @Override

@@ -11,7 +11,7 @@ import ru.givler.mbo.item.ItemBase;
 /** Eight original instruments; cooldown belongs to the player, not the held stack. */
 public final class ItemGoatHorn extends ItemBase {
   public ItemGoatHorn() {
-    super("mbo.goat_horn", "fauna/goat_horn", 1, false);
+    super("mbo.goat_horn", "tool/goat_horn", 1, false);
     setHasSubtypes(true);
   }
 

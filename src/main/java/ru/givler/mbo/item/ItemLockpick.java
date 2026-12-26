@@ -7,7 +7,7 @@ import ru.givler.mbo.registry.CreativeTabRegistry;
 public class ItemLockpick extends Item {
     public ItemLockpick() {
         setUnlocalizedName("Lockpick");
-        setTextureName(MoreBeyondOrdinary.MODID + ":lockpick");
+        setTextureName(MoreBeyondOrdinary.MODID + ":tool/lockpick");
         setCreativeTab(CreativeTabRegistry.tabMBOitems);
         setMaxStackSize(16);
     }

@@ -60,6 +60,11 @@ public final class BlockRegistry {
         registerBuildingBlocks();
         MboBlocks.suspiciousSand = new BlockSuspiciousSediment(true);
         MboBlocks.suspiciousGravel = new BlockSuspiciousSediment(false);
+        MboBlocks.oyster = new ru.givler.mbo.block.model.BlockOyster(false);
+        MboBlocks.oysterShell = new ru.givler.mbo.block.model.BlockOyster(true);
+        GameRegistry.registerBlock(MboBlocks.oyster, ru.givler.mbo.item.ItemBlockDecorModel.class, "oyster");
+        GameRegistry.registerBlock(MboBlocks.oysterShell, ru.givler.mbo.item.ItemBlockDecorModel.class, "oyster_shell");
+        GameRegistry.registerTileEntity(ru.givler.mbo.block.model.BlockOyster.Opening.class, "mbo:oyster_opening");
         MboBlocks.decoratedPot = new BlockDecoratedPot();
         GameRegistry.registerBlock(MboBlocks.suspiciousSand, "suspicious_sand");
         GameRegistry.registerBlock(MboBlocks.suspiciousGravel, "suspicious_gravel");

@@ -32,7 +32,7 @@ public final class DecorInteractionsSmoke {
    List<AxisAlignedBB> result=new ArrayList<>();
    owner.addCollisionBoxesToList(this,0,0,0,query,result,entity);
    BlockDecorCage cage=(BlockDecorCage)owner;
-   for(float[] b:cage.boxesForCell(1,meta))if(cage.includesModelCollisionBox(this,0,0,0,b)) {
+   for(float[] b:cage.collisionCell(this,0,0,0,0,1,0))if(cage.includesModelCollisionBox(this,0,0,0,b)) {
     AxisAlignedBB box=AxisAlignedBB.getBoundingBox(b[0],1+b[1],b[2],b[3],1+b[4],b[5]);
     if(box.intersectsWith(query))result.add(box);
    }
@@ -66,8 +66,8 @@ public final class DecorInteractionsSmoke {
  public static void main(String[] args)throws Exception {
   Field f=Unsafe.class.getDeclaredField("theUnsafe");f.setAccessible(true);Unsafe u=(Unsafe)f.get(null);
   TestWorld world=(TestWorld)u.allocateInstance(TestWorld.class);world.entities=new ArrayList<>();world.rand=new Random(0);field(world,World.class,"provider",new WorldProviderSurface());
-  BlockDecorCage cage=(BlockDecorCage)u.allocateInstance(BlockDecorCage.class);field(cage,BlockDecorModel.class,"collisionParts",new ArrayList<>());field(cage,BlockDecorModel.class,"modelName","instruments_of_torture/iron_cage");
-  cage.withMultipartCollisionBoxes(BlockDecorCage.closedShape());
+  net.minecraft.init.Bootstrap.func_151354_b();
+  BlockDecorCage cage=new BlockDecorCage();
   java.util.Map<String,float[][]> cells=ru.givler.mbo.block.model.CollisionShapeParts.cells(BlockDecorCage.closedShape());
   check(cells.size()==2&&cells.containsKey("0,0,0")&&cells.containsKey("0,1,0"),"cage occupies more than 1x1x2 blocks");
   world.owner=cage;world.tile=new ModelTileBase("test","test");world.tile.setWorldObj(world);
@@ -101,11 +101,11 @@ public final class DecorInteractionsSmoke {
    check(!open.stream().anyMatch(b->b.intersectsWith(AxisAlignedBB.getBoundingBox(.2,.07,.2,.8,.99,.8))),"cage interior is solid");
    TileEntityModelCollision old=new TileEntityModelCollision();old.configure(0,0,0,new float[]{0,0,0,1,1,1});old.yCoord=1;old.setWorldObj(world);
    int kept=0;for(float[] b:old.getBoxes())if(cage.includesModelCollisionBox(world,0,0,0,b))kept++;
-   check(old.getBoxes().length==5&&kept==4,"old upper collision NBT must become hollow with open door");
+   check(old.getBoxes().length==4&&kept==4,"old upper collision NBT must become hollow with open door");
    AxisAlignedBB playerSpace=AxisAlignedBB.getBoundingBox(.2,1/32D,.2,.8,1/32D+1.8,.8);
    double[] entrance=DecorInteractions.rotate(0,-.52,meta);
    AxisAlignedBB enteringPlayer=AxisAlignedBB.getBoundingBox(.2+entrance[0],1/32D,.2+entrance[1],.8+entrance[0],1/32D+1.8,.8+entrance[1]);
-   for(int dy=0;dy<2;dy++)for(float[] b:cage.boxesForCell(dy,meta))if(cage.includesModelCollisionBox(world,0,0,0,b)) {
+   for(int dy=0;dy<2;dy++)for(float[] b:cage.collisionCell(world,0,0,0,0,dy,0))if(cage.includesModelCollisionBox(world,0,0,0,b)) {
     AxisAlignedBB box=AxisAlignedBB.getBoundingBox(b[0],dy+b[1],b[2],b[3],dy+b[4],b[5]);
     check(!box.intersectsWith(playerSpace),"standing player does not fit inside cage");
     check(!box.intersectsWith(enteringPlayer),"standing player cannot enter open cage");
