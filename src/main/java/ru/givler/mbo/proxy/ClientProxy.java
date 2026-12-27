@@ -328,6 +328,7 @@ public class ClientProxy extends CommonProxy {
     int barrelRenderId = RenderingRegistry.getNextAvailableRenderId();
     ((BlockBarrel) MboBlocks.barrel).setBarrelRenderType(barrelRenderId);
     RenderingRegistry.registerBlockHandler(new RenderBarrel(barrelRenderId));
+    ru.givler.mbo.client.render.light.LanternRenderer.register();
     int cauldronRenderId = RenderingRegistry.getNextAvailableRenderId();
     CauldronHooks.setRenderType(cauldronRenderId);
     RenderingRegistry.registerBlockHandler(new RenderConnectedCauldron(cauldronRenderId));

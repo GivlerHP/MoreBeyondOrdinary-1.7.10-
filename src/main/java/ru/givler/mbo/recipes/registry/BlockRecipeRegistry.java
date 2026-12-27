@@ -7,6 +7,9 @@ import ru.givler.mbo.api.content.MboBlocks;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.Loader;
 import net.minecraft.item.Item;
+import net.minecraft.item.crafting.CraftingManager;
+import net.minecraft.item.crafting.IRecipe;
+import java.util.List;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -221,8 +224,33 @@ public final class BlockRecipeRegistry {
         }
     }
 
+    /** Vanilla stonebrick recipes accept all metadata. Match exact shapes first. */
+    public static void beforeVanillaShape(IRecipe exact, Block vanillaShape) {
+        List<IRecipe> recipes = CraftingManager.getInstance().getRecipeList();
+        Item vanilla = Item.getItemFromBlock(vanillaShape);
+        for (int i = 0; i < recipes.size(); i++) {
+            IRecipe candidate = recipes.get(i);
+            if (candidate == exact) break;
+            ItemStack output = candidate.getRecipeOutput();
+            if (output != null && output.getItem() == vanilla) {
+                recipes.remove(exact);
+                recipes.add(i, exact);
+                break;
+            }
+        }
+    }
+
+    public static void registerVanillaStoneSlabs() {
+        // The original striped slab remains available alongside the plain one in the stonecutter.
+        beforeVanillaShape(BlockBasicSlab.addStandardRecipes(MboBlocks.slabVanillaStone, Blocks.stone, 0), Blocks.stone_slab);
+        BlockBasicSlab.addStandardRecipes(MboBlocks.slabMossyCobblestone, Blocks.mossy_cobblestone, 0);
+        beforeVanillaShape(BlockBasicSlab.addStandardRecipes(MboBlocks.slabMossyStonebrick, Blocks.stonebrick, 1), Blocks.stone_slab);
+        beforeVanillaShape(BlockBasicSlab.addStandardRecipes(MboBlocks.slabCrackedStonebrick, Blocks.stonebrick, 2), Blocks.stone_slab);
+    }
+
     /** Shelves, slabs, slime, fences and fence gates. */
     private static void registerShelvesSlabsAndFences() {
+        registerVanillaStoneSlabs();
         Block[] shelfLogs = {MboBlocks.debarkedOak, MboBlocks.debarkedSpruce, MboBlocks.debarkedBirch,
                 MboBlocks.debarkedJungle, MboBlocks.debarkedAcacia, MboBlocks.debarkedBigOak};
         for (int i = 0; i < MboBlocks.shelves.length; i++) {

@@ -58,6 +58,7 @@ tile.BlockPrismarine.0.name=Prismarine
 tile.BlockPrismarine.1.name=Prismarine Bricks
 tile.BlockPrismarine.2.name=Dark Prismarine
 tile.BlockSeaLantern.name=Sea Lantern
+tile.mbo.marine_lantern.name=Marine Lantern
 
 tile.tile.BlockPrismarine_stairs_0.0.name=Prismarine Stairs
 tile.tile.BlockPrismarine_stairs_1.0.name=Prismarine Brick Stairs
@@ -113,6 +114,14 @@ tile.WoodTotemBigOak.name=Totemic Dark Oak
 tile.tile.BlockStonebrick_stairs_0.0.name=Grey Brick Stairs
 tile.tile.BlockSandstone_stairs_0.0.name=Reinforced Sandstone Stairs
 
+tile.stone_stairs.name=Stone Stairs
+tile.mossy_cobblestone_stairs.name=Mossy Cobblestone Stairs
+tile.mossy_stone_brick_stairs.name=Mossy Stone Brick Stairs
+tile.cracked_stone_brick_stairs.name=Cracked Stone Brick Stairs
+tile.stone_slab.name=Stone Slab
+tile.mossy_cobblestone_slab.name=Mossy Cobblestone Slab
+tile.mossy_stone_brick_slab.name=Mossy Stone Brick Slab
+tile.cracked_stone_brick_slab.name=Cracked Stone Brick Slab
 tile.tile.BlockGreyStone_stairs.name=Grey Stone Stairs
 tile.tile.BlockGreyCobblestone_stairs.name=Grey Cobblestone Stairs
 tile.tile.BlockEndbrick_stairs.name=End Brick Stairs

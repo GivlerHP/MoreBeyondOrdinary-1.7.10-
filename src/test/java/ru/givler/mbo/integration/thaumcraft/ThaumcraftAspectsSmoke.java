@@ -3,6 +3,9 @@ import java.util.*;
 import java.io.*;
 import java.lang.reflect.*;
 import net.minecraft.item.Item;
+import ru.givler.mbo.api.content.MboBlocks;
+import ru.givler.mbo.api.content.MboItems;
+import ru.givler.mbo.block.Lantern;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.*;
 
@@ -23,9 +26,10 @@ public final class ThaumcraftAspectsSmoke {
         Map<String, Item> items = new HashMap<>();
         for (String[] row : expected) {
             if (items.containsKey(row[0])) continue;
-            int split = row[0].indexOf('.');
-            Class<?> registry = Class.forName("ru.givler.mbo.registry." + row[0].substring(0, split));
-            Item item = new Item(); registry.getField(row[0].substring(split + 1)).set(null, item);
+            // The migration fixture keeps the old registry names. Live fields moved to MboItems.
+            String name = row[0].substring(row[0].indexOf('.') + 1);
+            Item item = new Item();
+            MboItems.class.getField(Character.toLowerCase(name.charAt(0)) + name.substring(1)).set(null, item);
             items.put(row[0], item);
         }
         java.util.Set<String> creatureKeys = new java.util.HashSet<>();
@@ -80,7 +84,14 @@ public final class ThaumcraftAspectsSmoke {
         net.minecraft.entity.EntityList.classToStringMapping.put(ru.givler.mbo.entity.monster.EntityMBOBogged.class, "test.EntityMBOBogged");
         creatureKeys.add("test.EntityMBOBogged");
         int entityTagsBefore = ThaumcraftApi.scanEntities.size();
+        MboBlocks.marineLantern = new Lantern("marine_lantern", 0x8DEAFF);
+        net.minecraft.block.Block.blockRegistry.addObject(3680, "marine_lantern", MboBlocks.marineLantern);
+        Item lamp = new net.minecraft.item.ItemBlock(MboBlocks.marineLantern);
+        Item.itemRegistry.addObject(3680, "marine_lantern", lamp);
         ThaumcraftAspects.register();
+        AspectList marine = ThaumcraftApi.objectTags.get(Arrays.asList(lamp, 32767));
+        check(marine != null && marine.getAmount(Aspect.LIGHT) == 4 && marine.getAmount(Aspect.WATER) == 1
+                && marine.getAmount(Aspect.METAL) == 2, "Marine lantern aspects");
         for (String[] row : expected) {
             AspectList found = ThaumcraftApi.objectTags.get(Arrays.asList(items.get(row[0]), Integer.parseInt(row[1])));
             check(found != null, "Missing migrated entry: " + row[0]);

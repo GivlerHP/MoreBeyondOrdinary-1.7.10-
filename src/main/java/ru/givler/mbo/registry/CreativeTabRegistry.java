@@ -1,6 +1,7 @@
 package ru.givler.mbo.registry;
 
 import ru.givler.mbo.block.BlockBasicFence;
+import ru.givler.mbo.block.Lantern;
 
 import ru.givler.mbo.api.content.MboItems;
 
@@ -137,6 +138,7 @@ public class CreativeTabRegistry {
             list.add(new ItemStack(MboBlocks.wallPrismarine[meta]));
           }
           list.add(new ItemStack(MboBlocks.seaLantern));
+          for (Lantern lantern : getLanterns()) list.add(new ItemStack(lantern));
           addVariants(list, MboBlocks.coralBlock, tabMBOblocks);
           addVariants(list, MboBlocks.deadCoralBlock, tabMBOblocks);
           addVariants(list, MboBlocks.froglight, tabMBOblocks);

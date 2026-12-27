@@ -1,6 +1,8 @@
 package ru.givler.mbo.client.render.light;
 
 import ru.givler.mbo.api.content.MboItems;
+import ru.givler.mbo.block.Lantern;
+import ru.givler.mbo.registry.BlockRegistry;
 
 import baubles.api.BaublesApi;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -50,6 +52,11 @@ public final class PortableLights {
     String id=String.valueOf(Item.itemRegistry.getNameForObject(stack.getItem()));
     return !id.toLowerCase(java.util.Locale.ROOT).contains("unlit");
   }
+  static void registerLanterns() {
+    for (Lantern lantern : BlockRegistry.getLanterns()) {
+      MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(lantern), new PortableLightRenderer(lantern));
+    }
+  }
   public static void register() {
     if(registered)return;registered=true;
     PortableLightRenderer torch=new PortableLightRenderer(true);
@@ -58,6 +65,7 @@ public final class PortableLights {
     Item unlitRed=Item.getItemFromBlock(Blocks.unlit_redstone_torch);
     if(unlitRed!=null)MinecraftForgeClient.registerItemRenderer(unlitRed,torch);
     MinecraftForgeClient.registerItemRenderer(MboItems.torchWeapon,torch);
+    registerLanterns();
     for(Object entry:Item.itemRegistry) {
       Item item=(Item)entry;
       if(isMFLantern(new ItemStack(item)))MinecraftForgeClient.registerItemRenderer(item,LANTERN);

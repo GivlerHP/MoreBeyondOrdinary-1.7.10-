@@ -48,6 +48,7 @@ import ru.givler.mbo.movingplatform.BlockPlatformStation;
 public final class BlockRegistry {
     private BlockRegistry() {}
 
+    private static final List<Lantern> LANTERNS = new ArrayList<>();
     private static final List<BlockGroundCover> GROUND_COVERS = new ArrayList<>();
     private static final List<BlockVerticalSlab> VERTICAL_SLABS = new ArrayList<>();
     private static final java.util.Map<BlockVerticalSlab, BlockWallCladding> WALL_CLADDINGS =
@@ -72,6 +73,7 @@ public final class BlockRegistry {
         GameRegistry.registerTileEntity(BlockSuspiciousSediment.Find.class, "mbo:find");
         GameRegistry.registerTileEntity(BlockDecoratedPot.Vessel.class, "mbo:vessel");
         registerFramelessGlass();
+        registerVanillaStoneShapes();
         registerStairs();
         registerSlabs();
         registerWallsAndFences();
@@ -89,6 +91,19 @@ public final class BlockRegistry {
         registerQuarterColumns();
         registerWallCladdings();
         registerGroundCovers();
+        MboBlocks.marineLantern = registerLantern("marine_lantern", 0x8DEAFF);
+    }
+
+    /** Registers the block and item. The creative tab, hand renderer and RGB defaults use this list. */
+    public static Lantern registerLantern(String name, int rgb) {
+        Lantern lantern = new Lantern(name, rgb);
+        GameRegistry.registerBlock(lantern, name);
+        LANTERNS.add(lantern);
+        return lantern;
+    }
+
+    public static List<Lantern> getLanterns() {
+        return Collections.unmodifiableList(LANTERNS);
     }
 
     private static void registerBuildingBlocks() {
@@ -192,6 +207,17 @@ public final class BlockRegistry {
         MboBlocks.stairsRoofWood = BlockMetaStairs.registerStairs(MboBlocks.roofWood, 6);
         MboBlocks.stairsTuff = BlockMetaStairs.registerStairs(MboBlocks.tuff, 3);
         MboBlocks.stairsPrismarine = BlockMetaStairs.registerStairs(MboBlocks.prismarine, 3);
+    }
+
+    static void registerVanillaStoneShapes() {
+        MboBlocks.stairsVanillaStone = new BlockBasicStairs(Blocks.stone, 0, "stone_stairs");
+        MboBlocks.stairsMossyCobblestone = new BlockBasicStairs(Blocks.mossy_cobblestone, 0, "mossy_cobblestone_stairs");
+        MboBlocks.stairsMossyStonebrick = new BlockBasicStairs(Blocks.stonebrick, 1, "mossy_stone_brick_stairs");
+        MboBlocks.stairsCrackedStonebrick = new BlockBasicStairs(Blocks.stonebrick, 2, "cracked_stone_brick_stairs");
+        MboBlocks.slabVanillaStone = BlockBasicSlab.registerPair("stone", "minecraft:stone");
+        MboBlocks.slabMossyCobblestone = BlockBasicSlab.registerPair("mossy_cobblestone", "minecraft:cobblestone_mossy");
+        MboBlocks.slabMossyStonebrick = BlockBasicSlab.registerPair("mossy_stone_brick", "minecraft:stonebrick_mossy");
+        MboBlocks.slabCrackedStonebrick = BlockBasicSlab.registerPair("cracked_stone_brick", "minecraft:stonebrick_cracked");
     }
 
     private static void registerSlabs() {
@@ -661,6 +687,17 @@ public final class BlockRegistry {
         for (BlockVerticalSlab slab : VERTICAL_SLABS) orderVerticalSlab(slab, slab.ingredient());
         for (BlockGroundCover cover : GROUND_COVERS)
             CreativeTabOrder.register(cover.source.getCreativeTabToDisplayOn(), cover.ingredient(), new ItemStack(cover));
+        orderStoneShapes(Blocks.stone, 0, MboBlocks.stairsVanillaStone, MboBlocks.slabVanillaStone);
+        orderStoneShapes(Blocks.mossy_cobblestone, 0, MboBlocks.stairsMossyCobblestone, MboBlocks.slabMossyCobblestone);
+        orderStoneShapes(Blocks.stonebrick, 1, MboBlocks.stairsMossyStonebrick, MboBlocks.slabMossyStonebrick);
+        orderStoneShapes(Blocks.stonebrick, 2, MboBlocks.stairsCrackedStonebrick, MboBlocks.slabCrackedStonebrick);
+    }
+
+    private static void orderStoneShapes(Block source, int meta, Block stairs, Block slab) {
+        CreativeTabs tab = source.getCreativeTabToDisplayOn();
+        stairs.setCreativeTab(tab);
+        slab.setCreativeTab(tab);
+        CreativeTabOrder.register(tab, new ItemStack(source, 1, meta), new ItemStack(stairs), new ItemStack(slab));
     }
 
     private static void orderVerticalSlab(BlockVerticalSlab slab, ItemStack source) {

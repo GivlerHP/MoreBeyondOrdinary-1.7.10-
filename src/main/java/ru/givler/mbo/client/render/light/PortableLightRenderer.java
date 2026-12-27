@@ -3,17 +3,21 @@ package ru.givler.mbo.client.render.light;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.IItemRenderer;
 import org.lwjgl.opengl.GL11;
+import ru.givler.mbo.block.Lantern;
 
-/** Equipped renderer shared by vanilla/MBO torches, CustomNPC lanterns and MF2 lanterns. */
+/** Equipped renderer for torches and MBO, CustomNPC and MF2 lanterns. */
 public final class PortableLightRenderer implements IItemRenderer {
   private final boolean torch;
+  private final Lantern lantern;
   private PortableLightModel torchModel,redTorchModel,redTorchUnlitModel;
   private PortableLightModel fallbackLit, fallbackUnlit;
-  public PortableLightRenderer(boolean torch) { this.torch=torch; }
+  public PortableLightRenderer(boolean torch) { this.torch=torch; this.lantern=null; }
+  PortableLightRenderer(Lantern lantern) { this.torch=false; this.lantern=lantern; }
   boolean isTorch() { return torch; }
   void renderModel(ItemStack stack) {
     GL11.glColor4f(1,1,1,1);
     if(torch) renderTorch(stack);
+    else if(lantern!=null) LanternRenderer.held(lantern);
     else renderLantern(PortableLights.isLit(stack));
   }
   @Override public boolean handleRenderType(ItemStack stack,ItemRenderType type) {
@@ -35,8 +39,7 @@ public final class PortableLightRenderer implements IItemRenderer {
         GL11.glTranslatef(.5F,torch?.15F:-.15F,.5F);
         GL11.glScalef(.85F,.85F,.85F);
       }
-      if(torch) renderTorch(stack);
-      else renderLantern(PortableLights.isLit(stack));
+      renderModel(stack);
     } finally { GL11.glPopMatrix();GL11.glPopAttrib(); }
   }
   private void renderTorch(ItemStack stack) {
@@ -46,9 +49,13 @@ public final class PortableLightRenderer implements IItemRenderer {
     } else {if(torchModel==null)torchModel=new PortableLightModel();torchModel.render();}
   }
   float lanternGripHeight() {
+    if(lantern!=null)return LanternRenderer.GRIP;
     return cpw.mods.fml.common.Loader.isModLoaded("customnpcs")?CustomNpcLanternVisual.gripHeight():.6875F;
   }
-  float lanternGripX() { return cpw.mods.fml.common.Loader.isModLoaded("customnpcs")?CustomNpcLanternVisual.gripX():-.0625F; }
+  float lanternGripX() {
+    if(lantern!=null)return 0;
+    return cpw.mods.fml.common.Loader.isModLoaded("customnpcs")?CustomNpcLanternVisual.gripX():-.0625F;
+  }
   public void renderLantern(boolean lit) {
     if(cpw.mods.fml.common.Loader.isModLoaded("customnpcs")) CustomNpcLanternVisual.render(lit);
     else {

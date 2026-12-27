@@ -22,13 +22,14 @@ public final class MboBlocks {
     public static Block greyStone, greyCobblestone, greyCobblesMossy, smoothStone, sandstone, stonebrick,
             endbrick, imperialBrick, heneizenBrick, irgadBrick, ashgarBrick, firedClay, clayWall,
             roofStandart, roofUnfired, roofLaminated, roofSheet, roofFlake, roofWood, tuff, chiseledTuff,
-            chiseledTuffBricks, prismarine, seaLantern, coralBlock, deadCoralBlock, glass, woodenBox,
+            chiseledTuffBricks, prismarine, seaLantern, marineLantern, coralBlock, deadCoralBlock, glass, woodenBox,
             fogWhite, fogGrey;
 
     // Frameless glass
     public static Block framelessGlass, framelessStainedGlass, framelessTintedGlass;
 
     // Stairs
+    public static Block stairsVanillaStone, stairsMossyCobblestone, stairsMossyStonebrick, stairsCrackedStonebrick;
     public static Block stairsStone, stairsGreyCobblestone, stairsSmoothStone, stairsSandstone,
             stairsStonebrick, stairsEndbrick, stairsImperialBrick, stairsHeneizenBrick, stairsIrgadBrick,
             stairsAshgarBrick, stairsFiredClay, stairsDirt;
@@ -38,6 +39,7 @@ public final class MboBlocks {
             stairsRoofWood, stairsTuff, stairsPrismarine;
 
     // Slabs
+    public static Block slabVanillaStone, slabMossyCobblestone, slabMossyStonebrick, slabCrackedStonebrick;
     public static Block slabStone, slabCobblestone, slabSmoothStone, slabSandstone, slabStonebrick,
             slabEndbrick, slabImperialBrick, slabHeneizenBrick, slabIrgadBrick, slabAshgarBrick,
             slabFiredClay, slabDirt;

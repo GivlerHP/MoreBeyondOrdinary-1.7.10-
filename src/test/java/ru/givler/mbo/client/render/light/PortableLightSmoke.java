@@ -80,6 +80,7 @@ public final class PortableLightSmoke {
       verifyAttachedParticles(mc,unsafe);
       verifyCarryReference();
       verifyNpcLantern();
+      MarineLanternSmoke.checkLantern(texture,unsafe);
       GL11.glDeleteTextures(texture);
       System.out.println("PORTABLE_LIGHTS_OK: four real hand draws, GL state, icons and belt packet");
     } finally {context.destroy();}

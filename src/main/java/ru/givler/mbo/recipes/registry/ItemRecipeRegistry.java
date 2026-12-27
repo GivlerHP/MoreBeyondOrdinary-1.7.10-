@@ -60,6 +60,8 @@ public final class ItemRecipeRegistry {
         GameRegistry.addRecipe(new ItemStack(MboBlocks.prismarine,1,1),"SSS","SSS","SSS",'S',MboItems.prismarineShard);
         GameRegistry.addRecipe(new ItemStack(MboBlocks.prismarine,1,2),"SSS","SIS","SSS",'S',MboItems.prismarineShard,'I',new ItemStack(Items.dye,1,0));
         GameRegistry.addRecipe(new ItemStack(MboBlocks.seaLantern),"SCS","CCC","SCS",'S',MboItems.prismarineShard,'C',MboItems.prismarineCrystal);
+        GameRegistry.addRecipe(new net.minecraftforge.oredict.ShapedOreRecipe(new ItemStack(MboBlocks.marineLantern),
+                "C", "L", "C", 'C', "ingotCopper", 'L', MboBlocks.seaLantern));
     
     }
 

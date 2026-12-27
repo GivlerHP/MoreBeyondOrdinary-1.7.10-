@@ -346,6 +346,11 @@ task verifyCommandCompletion(type: JavaExec, dependsOn: testClasses) {
     main = 'ru.givler.mbo.command.CommandCompletionSmoke'
 }
 
+task verifyStoneStairs(type: JavaExec, dependsOn: testClasses) {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'ru.givler.mbo.registry.StoneStairsSmoke'
+}
+
 task verifyCreativeWoodOrder(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
     main = 'ru.givler.mbo.integration.wood.CreativeWoodOrderSmoke'

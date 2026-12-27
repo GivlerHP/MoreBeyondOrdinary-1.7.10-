@@ -23,6 +23,7 @@ import net.minecraft.block.BlockEndPortalFrame;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 import ru.givler.mbo.block.BlockDecorModel;
+import ru.givler.mbo.block.Lantern;
 import ru.givler.mbo.block.DoorBase;
 import ru.givler.mbo.block.BlockCampfire;
 import ru.givler.mbo.block.BlockVerticalSlab;
@@ -87,7 +88,7 @@ public final class WaterloggedBlockSupport {
 
   /** Model collision envelopes are not sealed fluid volumes. */
   public static boolean isWaterPermeableModel(Block block) {
-    if(block instanceof BlockDecorModel || block instanceof BlockModelCollision
+    if(block instanceof Lantern || block instanceof BlockDecorModel || block instanceof BlockModelCollision
         || block instanceof BlockCactus || block instanceof BlockAnvil
         || block instanceof BlockEndPortalFrame || isPartialTile(block)) return true;
     int type=optionalType(block);
@@ -151,7 +152,7 @@ public final class WaterloggedBlockSupport {
         || block instanceof BlockPistonBase || block instanceof BlockPistonExtension
         || block instanceof BlockPistonMoving || block instanceof BlockEndPortalFrame) return true;
     if((type & (CARPENTER|NPC_DECOR|MODEL))!=0 || ((type & MF2)!=0 && isPartial(block))) return true;
-    return block instanceof BlockDecorModel
+    return block instanceof Lantern || block instanceof BlockDecorModel
         || block instanceof BlockModelCollision
         || block instanceof BlockFence
         || block instanceof BlockWall

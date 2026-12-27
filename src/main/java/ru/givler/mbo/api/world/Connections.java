@@ -10,8 +10,8 @@ import ru.givler.mbo.data.world.TrapdoorLatchData;
  * Block connections that players change with tools; MBO keeps them in world data.
  *
  * <ul>
- *   <li><b>Cut fence/wall connections</b> - a saw cuts the link between two fences or walls on one
- *   side. Mask bits: 1 = north (-Z), 2 = south (+Z), 4 = west (-X), 8 = east (+X); a set bit means
+ *   <li><b>Cut fence/wall connections</b> - a saw cuts a side, including the joint with the back
+ *   of a stair. Mask bits: 1 = north (-Z), 2 = south (+Z), 4 = west (-X), 8 = east (+X); a set bit means
  *   the side is cut. Cutting is two-sided: both neighbours get the opposite bit.</li>
  *   <li><b>Trapdoor latches</b> - a latched trapdoor can't be opened by hand or redstone.</li>
  * </ul>
@@ -23,7 +23,7 @@ public final class Connections {
 
     public static final int NORTH = 1, SOUTH = 2, WEST = 4, EAST = 8;
 
-    /** Cut sides of the fence or wall at the position (mask, see class doc). Works on both sides. */
+    /** Cut sides at the position (mask, see class doc). Works on both sides. */
     public static int getCutMask(World world, int x, int y, int z) {
         if (world == null) return 0;
         if (world.isRemote) return ClientFenceConnections.get(x, y, z) & 15;

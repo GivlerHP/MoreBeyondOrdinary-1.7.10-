@@ -225,6 +225,7 @@ public final class ThaumcraftAspects {
         tag(MboBlocks.chiseledTuffBricks, a(Aspect.EARTH, 2));
         tag(MboBlocks.prismarine, a(Aspect.EARTH, 2));
         tag(MboBlocks.seaLantern, a(Aspect.LIGHT, 4, Aspect.WATER, 1));
+        tag(MboBlocks.marineLantern, a(Aspect.LIGHT, 4, Aspect.WATER, 1, Aspect.METAL, 2));
         tag(MboBlocks.coralBlock, a(Aspect.WATER, 1, Aspect.PLANT, 1));
         tag(MboBlocks.deadCoralBlock, a(Aspect.WATER, 1, Aspect.PLANT, 1, Aspect.DEATH, 1));
         tag(MboBlocks.smoothStone, a(Aspect.EARTH, 2));
@@ -241,6 +242,10 @@ public final class ThaumcraftAspects {
         tag(MboBlocks.bouncyRedMushroomBlock, a(Aspect.PLANT, 2, Aspect.SLIME, 1));
         tag(MboBlocks.modelCollisionPart, a());
         tag(MboBlocks.stairsStone, a(Aspect.EARTH, 1));
+        tag(MboBlocks.stairsVanillaStone, a(Aspect.EARTH, 1));
+        tag(MboBlocks.stairsMossyCobblestone, a(Aspect.EARTH, 1));
+        tag(MboBlocks.stairsMossyStonebrick, a(Aspect.EARTH, 1));
+        tag(MboBlocks.stairsCrackedStonebrick, a(Aspect.EARTH, 1));
         tag(MboBlocks.stairsSandstone, a(Aspect.EARTH, 1));
         tag(MboBlocks.stairsStonebrick, a(Aspect.EARTH, 1));
         tag(MboBlocks.stairsIrgadBrick, a(Aspect.EARTH, 1));
@@ -260,6 +265,10 @@ public final class ThaumcraftAspects {
         tag(MboBlocks.stairsTuff, a(Aspect.EARTH, 1));
         tag(MboBlocks.stairsPrismarine, a(Aspect.EARTH, 1));
         tag(MboBlocks.slabStone, a(Aspect.EARTH, 1));
+        tag(MboBlocks.slabVanillaStone, a(Aspect.EARTH, 1));
+        tag(MboBlocks.slabMossyCobblestone, a(Aspect.EARTH, 1));
+        tag(MboBlocks.slabMossyStonebrick, a(Aspect.EARTH, 1));
+        tag(MboBlocks.slabCrackedStonebrick, a(Aspect.EARTH, 1));
         tag(MboBlocks.slabCobblestone, a(Aspect.EARTH, 1));
         tag(MboBlocks.slabStonebrick, a(Aspect.EARTH, 1));
         tag(MboBlocks.slabSandstone, a(Aspect.EARTH, 1));

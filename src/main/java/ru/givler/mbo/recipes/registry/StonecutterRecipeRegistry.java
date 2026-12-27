@@ -34,8 +34,10 @@ public final class StonecutterRecipeRegistry {
     addFamily(
         new ItemStack(Blocks.stone),
         new ItemStack(Blocks.stonebrick),
-        new ItemStack(Blocks.stone_slab, 2, 0),
-        new ItemStack(Blocks.stone_brick_stairs));
+        new ItemStack(MboBlocks.slabVanillaStone, 2),
+        new ItemStack(MboBlocks.stairsVanillaStone));
+    add(new ItemStack(Blocks.stone), new ItemStack(Blocks.stone_slab, 2, 0));
+    add(new ItemStack(Blocks.stone), new ItemStack(Blocks.stone_brick_stairs));
     add(new ItemStack(Blocks.stone), new ItemStack(Blocks.stonebrick, 1, 3));
     add(new ItemStack(Blocks.stone), new ItemStack(MboBlocks.wallVanillaStonebrick));
     add(new ItemStack(Blocks.stone), new ItemStack(Blocks.stone_slab, 2, 5));
@@ -45,12 +47,18 @@ public final class StonecutterRecipeRegistry {
         new ItemStack(Blocks.stone_slab, 2, 5),
         new ItemStack(Blocks.stone_brick_stairs));
     add(new ItemStack(Blocks.stonebrick), new ItemStack(MboBlocks.wallVanillaStonebrick));
+    addFamily(new ItemStack(Blocks.stonebrick, 1, 1), null,
+        new ItemStack(MboBlocks.slabMossyStonebrick, 2), new ItemStack(MboBlocks.stairsMossyStonebrick));
+    addFamily(new ItemStack(Blocks.stonebrick, 1, 2), null,
+        new ItemStack(MboBlocks.slabCrackedStonebrick, 2), new ItemStack(MboBlocks.stairsCrackedStonebrick));
     addFamily(
         new ItemStack(Blocks.cobblestone),
         null,
         new ItemStack(Blocks.stone_slab, 2, 3),
         new ItemStack(Blocks.stone_stairs));
     add(new ItemStack(Blocks.cobblestone), new ItemStack(Blocks.cobblestone_wall));
+    addFamily(new ItemStack(Blocks.mossy_cobblestone), null,
+        new ItemStack(MboBlocks.slabMossyCobblestone, 2), new ItemStack(MboBlocks.stairsMossyCobblestone));
     addFamily(
         new ItemStack(Blocks.brick_block),
         null,

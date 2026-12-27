@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemSlab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.world.World;
 import ru.givler.mbo.MoreBeyondOrdinary;
 import ru.givler.mbo.registry.CreativeTabRegistry;
@@ -93,9 +94,17 @@ public class BlockBasicSlab extends BlockSlab {
     }
 
     public static void addStandardRecipes(Block single, Block parent) {
-        GameRegistry.addRecipe(new ItemStack(single, 6),
-                new Object[]{"XXX", 'X', parent});
-        GameRegistry.addRecipe(new ItemStack(parent, 1),
-                new Object[]{"X", "X", 'X', single});
+        addSlabRecipes(single, parent, new ItemStack(parent));
+    }
+
+    public static IRecipe addStandardRecipes(Block single, Block parent, int meta) {
+        ItemStack material = new ItemStack(parent, 1, meta);
+        return addSlabRecipes(single, material, material.copy());
+    }
+
+    private static IRecipe addSlabRecipes(Block single, Object material, ItemStack restored) {
+        IRecipe recipe = GameRegistry.addShapedRecipe(new ItemStack(single, 6), "XXX", 'X', material);
+        GameRegistry.addRecipe(restored, "X", "X", 'X', single);
+        return recipe;
     }
 }

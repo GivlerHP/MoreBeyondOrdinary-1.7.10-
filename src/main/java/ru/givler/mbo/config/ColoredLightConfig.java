@@ -4,6 +4,9 @@ import java.io.*;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 import com.google.gson.*;
+import net.minecraft.block.Block;
+import ru.givler.mbo.block.Lantern;
+import ru.givler.mbo.registry.BlockRegistry;
 
 public final class ColoredLightConfig {
   private static File directory;
@@ -162,6 +165,10 @@ public final class ColoredLightConfig {
   }
   private static void both(JsonObject blocks,JsonObject items,String id,String color) { add(blocks,id,color); add(items,id,color); }
   private static void extraSources(JsonObject blocks,JsonObject items) {
+    for (Lantern lantern : BlockRegistry.getLanterns()) {
+      registeredBoth(blocks, items, Block.blockRegistry.getNameForObject(lantern),
+          String.format(java.util.Locale.ROOT, "#%06X", lantern.rgb));
+    }
     registeredBoth(blocks,items,"minecraft:fire","#FFD6A0");
     registeredBoth(blocks,items,"minecraft:portal","#B06AFF");
     registeredBoth(blocks,items,"minecraft:end_portal","#75D8C8");

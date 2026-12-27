@@ -62,6 +62,7 @@ tile.BlockPrismarine.0.name=Призмарин
 tile.BlockPrismarine.1.name=Призмариновые кирпичи
 tile.BlockPrismarine.2.name=Тёмный призмарин
 tile.BlockSeaLantern.name=Морской фонарь
+tile.mbo.marine_lantern.name=Морской фонарик
 
 tile.tile.BlockPrismarine_stairs_0.0.name=Призмариновые ступеньки
 tile.tile.BlockPrismarine_stairs_1.0.name=Ступеньки из призмариновых кирпичей
@@ -119,6 +120,14 @@ tile.WoodTotemBigOak.name=Тотемный тёмный дуб
 tile.tile.BlockStonebrick_stairs_0.0.name=Ступеньки из серого кирпича
 tile.tile.BlockSandstone_stairs_0.0.name=Ступеньки из крепкого песчаника
 
+tile.stone_stairs.name=Каменные ступеньки
+tile.mossy_cobblestone_stairs.name=Ступеньки из замшелого булыжника
+tile.mossy_stone_brick_stairs.name=Ступеньки из замшелого каменного кирпича
+tile.cracked_stone_brick_stairs.name=Ступеньки из потрескавшегося каменного кирпича
+tile.stone_slab.name=Каменная плита
+tile.mossy_cobblestone_slab.name=Плита из замшелого булыжника
+tile.mossy_stone_brick_slab.name=Плита из замшелого каменного кирпича
+tile.cracked_stone_brick_slab.name=Плита из потрескавшегося каменного кирпича
 tile.tile.BlockGreyStone_stairs.name=Ступеньки из серого камня
 tile.tile.BlockGreyCobblestone_stairs.name=Ступеньки из серого булыжника
 tile.tile.BlockEndbrick_stairs.name=Ступеньки из кирпича края
