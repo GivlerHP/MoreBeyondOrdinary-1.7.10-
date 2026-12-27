@@ -1,7 +1,11 @@
 package ru.givler.mbo.core;
 
+import cpw.mods.fml.relauncher.ReflectionHelper;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
+import java.util.List;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.NetworkSystem;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.chunkio.ChunkIOExecutor;
@@ -13,6 +17,7 @@ public final class LocalEntryPause {
     private static final Logger LOG = LogManager.getLogger("MBO");
     private static volatile LocalEntryPause active;
     private final WeakReference<IntegratedServer> owner;
+    private final List<NetworkManager> connections;
     private final long total, day;
     private final int ticks;
     private volatile boolean displayed;
@@ -65,6 +70,8 @@ public final class LocalEntryPause {
 
     private LocalEntryPause(IntegratedServer server) {
         owner = new WeakReference<>(server);
+        connections = ReflectionHelper.getPrivateValue(NetworkSystem.class, server.func_147137_ag(),
+                "networkManagers", "field_151272_f");
         WorldServer world = server.worldServerForDimension(0);
         total = world.getTotalWorldTime();
         day = world.getWorldTime();
@@ -89,6 +96,15 @@ public final class LocalEntryPause {
     public static boolean paused(IntegratedServer server) {
         LocalEntryPause state = active;
         return state != null && server != null && state.owner.get() == server && !state.displayed && !server.getPublic();
+    }
+
+    // Timer runs before runTick. During the private preview the server is
+    // servicing packets only, so there are no simulation ticks to catch up on.
+    static boolean previewing() {
+        LocalEntryPause state = active;
+        if (state == null || state.displayed) return false;
+        IntegratedServer server = state.owner.get();
+        return server != null && !server.getPublic();
     }
 
     static void completionSent(net.minecraft.network.NetworkManager network) {
@@ -119,6 +135,18 @@ public final class LocalEntryPause {
         if (state != null && server != null && state.owner.get() == server) state.displayed = true;
     }
 
+    // 1.7.10 registers the local manager before channelActive assigns its channel.
+    // networkTick would remove it as disconnected. Use the same lock as vanilla
+    // so a new manager cannot be published between the check and the tick.
+    static void tickConnections(NetworkSystem network, List<NetworkManager> managers) {
+        synchronized (managers) {
+            for (NetworkManager manager : managers) {
+                if (manager.channel() == null) return;
+            }
+            network.networkTick();
+        }
+    }
+
     // Called at the head of IntegratedServer.tick, before MinecraftServer.tick and both Forge tick buses.
     public static boolean service(IntegratedServer server) {
         LocalEntryPause state = active;
@@ -145,7 +173,7 @@ public final class LocalEntryPause {
                 server.getConfigurationManager().func_152611_a(distance);
         }
         ChunkIOExecutor.tick();
-        server.func_147137_ag().networkTick();
+        tickConnections(server.func_147137_ag(), state.connections);
         WorldEntryStaging.serviceEntries(start);
         if (!state.displayed && state.joined == null && System.nanoTime() - start < 35_000_000L)
             state.warmup.step();

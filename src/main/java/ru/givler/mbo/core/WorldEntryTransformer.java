@@ -39,7 +39,7 @@ public final class WorldEntryTransformer implements IClassTransformer, Opcodes {
                 method.maxStack += 2;
                 ClassWriter out = new ClassWriter(0);
                 node.accept(out);
-                System.out.println("[MBO] Entry packet timer installed");
+                if (EntryDiagnostics.ENABLED) System.out.println("[MBO] Entry packet timer installed");
                 return out.toByteArray();
             }
         }
@@ -61,7 +61,7 @@ public final class WorldEntryTransformer implements IClassTransformer, Opcodes {
                 if (i instanceof MethodInsnNode && TIMER.equals(((MethodInsnNode)i).owner)) return bytes;
             }
             for (AbstractInsnNode i : method.instructions.toArray()) {
-                if (i.getOpcode() == RETURN) method.instructions.insertBefore(i,
+                if (EntryDiagnostics.ENABLED && i.getOpcode() == RETURN) method.instructions.insertBefore(i,
                         new MethodInsnNode(INVOKESTATIC, TIMER, sound ? "soundEnd" : "npcEnd", "()V", false));
             }
             InsnList head = new InsnList();
@@ -77,7 +77,7 @@ public final class WorldEntryTransformer implements IClassTransformer, Opcodes {
             method.instructions.insert(head);
             ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
             node.accept(writer);
-            System.out.println("[MBO] Entry timer installed for " + node.name);
+            if (EntryDiagnostics.ENABLED) System.out.println("[MBO] Entry timer installed for " + node.name);
             return writer.toByteArray();
         }
         return bytes;
@@ -162,11 +162,11 @@ public final class WorldEntryTransformer implements IClassTransformer, Opcodes {
         if (bytes == null) return null;
         if ("net.minecraft.world.gen.ChunkProviderServer".equals(target)) return paceSaves(bytes);
         if (EntryPauseCompat.targets(target)) return EntryPauseCompat.apply(target, bytes);
-        if ("codechicken.nei.NEIClientConfig".equals(target)) return timeConfigWrites(bytes);
+        if (EntryDiagnostics.ENABLED && "codechicken.nei.NEIClientConfig".equals(target)) return timeConfigWrites(bytes);
         if ("net.minecraft.network.NetworkManager".equals(target)) return timePackets(bytes);
         if ("org.blockartistry.mod.DynSurround.client.sound.SoundManager".equals(target))
             return timeEntryWork(bytes, true);
-        if ("com.goodbird.npcgecko.client.model.ModelCustom".equals(target))
+        if (EntryDiagnostics.ENABLED && "com.goodbird.npcgecko.client.model.ModelCustom".equals(target))
             return timeEntryWork(bytes, false);
         if (MANAGER.equals(target)) {
             byte[] staged = splitLogin(bytes);

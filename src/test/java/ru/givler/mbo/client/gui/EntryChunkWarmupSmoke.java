@@ -4,26 +4,38 @@ import java.util.ArrayDeque;
 
 public final class EntryChunkWarmupSmoke {
     public enum Update { INITIAL_BUILD, REBUILD }
-    public static final class Section {
+    public static class FrameSection {
         Update update = Update.INITIAL_BUILD;
         boolean busy;
+        int submitted = -1, built = -1;
         public boolean isDisposed() { return false; }
         public boolean isBuilt() { return false; }
-        public int getLastSubmittedId() { return -1; }
-        public int getLastBuiltId() { return -1; }
+        public int getLastSubmittedFrame() { return submitted; }
+        public int getLastBuiltFrame() { return built; }
         public Object getBuildCancellationToken() { return busy ? this : null; }
         public Update getPendingUpdate() { return update; }
     }
-    private final Section[] sections = new Section[10];
+    public static final class Section extends FrameSection {
+        public int getLastSubmittedId() { return -1; }
+        public int getLastBuiltId() { return -1; }
+    }
+    private final FrameSection[] sections = new FrameSection[10];
     private boolean shadow = true;
     public boolean isInShadowPass() { return shadow; }
-    private Section getRenderSection(int x, int y, int z) { return sections[x]; }
+    private FrameSection getRenderSection(int x, int y, int z) { return sections[x]; }
 
     public boolean built(int x, int y, int z) { return x != 4; }
 
     public static void run() throws Exception {
         EntryChunkWarmupSmoke manager = new EntryChunkWarmupSmoke();
         EntrySectionDiagnostics diagnostics = new EntrySectionDiagnostics();
+        FrameSection older = manager.sections[0] = new FrameSection();
+        if (diagnostics.unsubmitted(manager, 0, 0, 0) != older) throw new AssertionError("Frame API");
+        older.submitted = 0;
+        if (diagnostics.unsubmitted(manager, 0, 0, 0) != null) throw new AssertionError("Already submitted");
+        older.submitted = -1;
+        older.built = 0;
+        if (diagnostics.unsubmitted(manager, 0, 0, 0) != null) throw new AssertionError("Already built");
         EntryChunkWarmup warm = new EntryChunkWarmup();
         ArrayDeque<Object> jobs = new ArrayDeque<>();
         warm.begin(manager);

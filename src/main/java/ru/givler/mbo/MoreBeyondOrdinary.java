@@ -78,6 +78,8 @@ public class MoreBeyondOrdinary {
     proxy.initPackets();
     ru.givler.mbo.cutscene.Cutscenes.init(event.getModConfigurationDirectory());
     ru.givler.mbo.core.WorldEntryStaging.install();
+    if (event.getSide().isServer())
+      ru.givler.mbo.integration.bukkit.WorldGuardEntry.load(event.getModConfigurationDirectory());
     MinecraftForge.EVENT_BUS.register(new ru.givler.mbo.entity.monster.EntityMBODrowned.Events());
     EntityMobRegistry.registerEntities();
     MinecraftForge.EVENT_BUS.register(new FaunaEvents());

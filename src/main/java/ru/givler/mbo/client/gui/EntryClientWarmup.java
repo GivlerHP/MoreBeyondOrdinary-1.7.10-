@@ -18,7 +18,7 @@ final class EntryClientWarmup {
     boolean prepareFootsteps() {
         if (footstepsAttempted) return false;
         footstepsAttempted = true;
-        long start = System.nanoTime();
+        long start = ru.givler.mbo.core.EntryDiagnostics.ENABLED ? System.nanoTime() : 0;
         try {
             Class<?> type = Class.forName("org.blockartistry.mod.DynSurround.client.footsteps.Footsteps",
                     false, EntryClientWarmup.class.getClassLoader());
@@ -30,7 +30,7 @@ final class EntryClientWarmup {
             type.getMethod("reloadEverything").invoke(handler);
             // Only suppress the normal first-tick reload after all maps were successfully built.
             first.setBoolean(handler, false);
-            LOG.info("Entry Footsteps: maps and acoustics loaded in {} ms", (System.nanoTime() - start) / 1000000);
+            if (ru.givler.mbo.core.EntryDiagnostics.ENABLED) LOG.info("Entry Footsteps: maps and acoustics loaded in {} ms", (System.nanoTime() - start) / 1000000);
             return true;
         } catch (ClassNotFoundException absent) {
             return false;
@@ -57,7 +57,7 @@ final class EntryClientWarmup {
             // Wavify owns the snapshots and workers. Never invoke WaveScene.tick or consume world RNG.
             scan.invoke(surface.get(active), MathHelper.floor_double(x), MathHelper.floor_double(z));
             steps++;
-            nanos += System.nanoTime() - now;
+            if (ru.givler.mbo.core.EntryDiagnostics.ENABLED) nanos += System.nanoTime() - now;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             unavailable = true;
             LOG.warn("Skipping Wavify surface prefetch", failure);

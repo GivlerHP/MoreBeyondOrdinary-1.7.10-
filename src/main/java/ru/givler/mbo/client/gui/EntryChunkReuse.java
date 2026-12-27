@@ -51,7 +51,7 @@ public final class EntryChunkReuse {
     }
 
     private static void clear() {
-        if (reused != 0) org.apache.logging.log4j.LogManager.getLogger("MBO")
+        if (ru.givler.mbo.core.EntryDiagnostics.ENABLED && reused != 0) org.apache.logging.log4j.LogManager.getLogger("MBO")
                 .info("Kept {} unchanged entry chunks", reused);
         owner = null;
         world = null;

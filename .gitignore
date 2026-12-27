@@ -51,6 +51,7 @@ local.properties
 !/docs/ocean-audit.md
 /config-examples
 /shaderpacks
+/art-backups
 
 # Eclipse Core
 .project

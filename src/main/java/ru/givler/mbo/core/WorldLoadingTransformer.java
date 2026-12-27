@@ -47,6 +47,8 @@ public final class WorldLoadingTransformer implements IClassTransformer, Opcodes
                             break;
                         }
                     }
+                    keepLocalLoadingScreen(node.name, method);
+                    guardEntryCollections(node, method);
                     method.instructions.insert(call, hook("beginStartup"));
                     for (AbstractInsnNode end : method.instructions.toArray())
                         if (end.getOpcode() == RETURN) method.instructions.insertBefore(end, hook("endStartup"));
@@ -64,6 +66,47 @@ public final class WorldLoadingTransformer implements IClassTransformer, Opcodes
             }
         }
         return bytes;
+    }
+
+    // Vanilla requests a full collection twice before opening the save and once
+    // while attaching the world. Keep ordinary unloads and memory recovery intact.
+    private static void guardEntryCollections(ClassNode node, MethodNode launch) {
+        for (MethodNode method : node.methods) {
+            if (method != launch && !("(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V".equals(method.desc)
+                    || "(Lbjf;Ljava/lang/String;)V".equals(method.desc))) continue;
+            for (AbstractInsnNode i : method.instructions.toArray()) {
+                if (i.getOpcode() != INVOKESTATIC) continue;
+                MethodInsnNode call = (MethodInsnNode)i;
+                if ("java/lang/System".equals(call.owner) && "gc".equals(call.name) && "()V".equals(call.desc))
+                    method.instructions.set(call, hook("collectOutsideEntry"));
+            }
+        }
+    }
+
+    // displayGuiScreen(null) opens the menu while theWorld is still null. Only replace
+    // the argument on the path opening the local endpoint, never the StartupQuery abort.
+    private static void keepLocalLoadingScreen(String owner, MethodNode method) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (!(insn instanceof MethodInsnNode)
+                    || !"()Ljava/net/SocketAddress;".equals(((MethodInsnNode) insn).desc)) continue;
+            for (AbstractInsnNode step = insn.getPrevious(); step != null; step = step.getPrevious()) {
+                if (step.getOpcode() == RETURN || step instanceof JumpInsnNode) break;
+                if (step.getOpcode() != INVOKEVIRTUAL) continue;
+                MethodInsnNode open = (MethodInsnNode) step;
+                if (!owner.equals(open.owner) || !("displayGuiScreen".equals(open.name)
+                        || "func_147108_a".equals(open.name) || "a".equals(open.name))) continue;
+                if (!open.desc.startsWith("(L") || !open.desc.endsWith(";)V")
+                        || Type.getArgumentTypes(open.desc).length != 1) break;
+                AbstractInsnNode arg = open.getPrevious();
+                if (arg.getOpcode() == CHECKCAST) arg = arg.getPrevious();
+                if (arg.getOpcode() == ACONST_NULL) {
+                    method.instructions.set(arg, new MethodInsnNode(INVOKESTATIC,
+                            "ru/givler/mbo/client/gui/SingleplayerLoading", "localConnectionScreen",
+                            "()" + Type.getArgumentTypes(open.desc)[0].getDescriptor(), false));
+                }
+                return;
+            }
+        }
     }
 
     private static boolean pauseServer(ClassNode node) {

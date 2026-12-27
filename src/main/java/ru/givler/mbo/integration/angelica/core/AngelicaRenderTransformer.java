@@ -31,6 +31,7 @@ public final class AngelicaRenderTransformer implements IClassTransformer, Opcod
     return writer.toByteArray();
   }
   private static byte[] timeEntry(byte[] bytes) {
+    if (!ru.givler.mbo.core.EntryDiagnostics.ENABLED) return bytes;
     ClassNode node = new ClassNode();
     new ClassReader(bytes).accept(node, 0);
     String owner = "ru/givler/mbo/client/gui/EntryRendererTimer";
@@ -116,6 +117,7 @@ public final class AngelicaRenderTransformer implements IClassTransformer, Opcod
   }
 
   private static byte[] traceEntryRebuilds(byte[] bytes) {
+    if (!ru.givler.mbo.core.EntryDiagnostics.ENABLED) return bytes;
     ClassNode node = new ClassNode();
     new ClassReader(bytes).accept(node, 0);
     String hook = "ru/givler/mbo/client/gui/EntryRebuildTrace";

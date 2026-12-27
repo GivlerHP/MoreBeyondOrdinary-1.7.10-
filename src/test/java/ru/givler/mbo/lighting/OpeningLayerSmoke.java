@@ -8,6 +8,7 @@ import ru.givler.mbo.integration.angelica.core.AngelicaRenderTransformer;
 
 /** Exercise the installed Java 8/17 Angelica terrain boundaries, not vanilla's overwritten method. */
 public final class OpeningLayerSmoke {
+  private static final boolean TRACE = Boolean.getBoolean("mbo.entryTrace");
   public static void main(String[] args)throws Exception {
     verifyIdleChecks();
     verifyTileBudget();
@@ -82,9 +83,9 @@ public final class OpeningLayerSmoke {
               timers.add(((MethodInsnNode)insn).name);
           }
         }
-        if (!timers.containsAll(Arrays.asList("startRenderer","endRenderer","startManager","endManager")))
-          throw new AssertionError("Missing renderer timers: " + timers);
-        System.out.println("PASS Angelica init timers " + prefix);
+        if (TRACE ? !timers.containsAll(Arrays.asList("startRenderer","endRenderer","startManager","endManager")) : !timers.isEmpty())
+          throw new AssertionError("Unexpected renderer timers: " + timers);
+        System.out.println("PASS Angelica init timers enabled=" + TRACE + " " + prefix);
         if(boundaries==0)throw new AssertionError("No real terrain boundary");
       }
     }
@@ -161,6 +162,11 @@ public final class OpeningLayerSmoke {
       if ((input[7] & 255) > 52) input[7] = 52;
       ru.givler.mbo.core.WorldEntryTransformer patch = new ru.givler.mbo.core.WorldEntryTransformer();
       byte[] output = patch.transform(name, name, input);
+      if (!TRACE && (name.equals("com.goodbird.npcgecko.client.model.ModelCustom")
+          || name.equals("codechicken.nei.NEIClientConfig"))) {
+        if (input != output) throw new AssertionError("Inactive timer transformed " + name);
+        return;
+      }
       if (input == output || patch.transform(name, name, output) != output) throw new AssertionError(name);
       ClassNode node = new ClassNode();
       new ClassReader(output).accept(node, 0);
@@ -273,6 +279,26 @@ public final class OpeningLayerSmoke {
     }
     if (a!=1 || b!=1) throw new AssertionError(name + " pause hooks: " + a + "/" + b);
     if (name.equals("net.minecraft.client.Minecraft")) {
+      int aborted = 0, connected = 0;
+      for (MethodNode m : node.methods) {
+        if (!m.name.equals("launchIntegratedServer")) continue;
+        boolean connecting = false;
+        for (AbstractInsnNode i : m.instructions.toArray()) {
+          if (!(i instanceof MethodInsnNode)) continue;
+          MethodInsnNode call = (MethodInsnNode)i;
+          if ("displayGuiScreen".equals(call.name)) {
+            AbstractInsnNode arg = call.getPrevious();
+            if (arg.getOpcode() == Opcodes.CHECKCAST) arg = arg.getPrevious();
+            if (arg.getOpcode() == Opcodes.ACONST_NULL) aborted++;
+            else if (arg instanceof MethodInsnNode && "localConnectionScreen".equals(((MethodInsnNode)arg).name)
+                    && "()Lnet/minecraft/client/gui/GuiScreen;".equals(((MethodInsnNode)arg).desc))
+              connecting = true;
+          }
+          if ("addLocalEndpoint".equals(call.name) && connecting) connected++;
+        }
+      }
+      if (aborted != 1 || connected != 1) throw new AssertionError("Wrong screen at local login or cancellation");
+      System.out.println("PASS local loading screen handover and cancellation");
       int waits = 0;
       for (MethodNode m : node.methods) for (AbstractInsnNode i : m.instructions.toArray()) {
         if (!(i instanceof MethodInsnNode) || !"startupDelay".equals(((MethodInsnNode)i).name)) continue;
@@ -283,6 +309,15 @@ public final class OpeningLayerSmoke {
         waits++;
       }
       if (waits != 1 || patch.transform(name,name,output) != output) throw new AssertionError("Startup pacing");
+      int guarded = 0;
+      for (MethodNode m : node.methods) for (AbstractInsnNode i : m.instructions.toArray()) {
+        if (!(i instanceof MethodInsnNode) || !"collectOutsideEntry".equals(((MethodInsnNode)i).name)) continue;
+        if (!m.name.equals("launchIntegratedServer") && !m.name.equals("loadWorld"))
+          throw new AssertionError("Forced collection outside the login path changed: " + m.name);
+        new Analyzer(new BasicVerifier()).analyze(node.name, m);
+        guarded++;
+      }
+      if (guarded != 2) throw new AssertionError("Missing startup collection guard: " + guarded);
       System.out.println("PASS integrated startup frame pacing, stack and idempotence");
     }
     if (patch.transform("net.minecraft.server.MinecraftServer","net.minecraft.server.MinecraftServer",input)!=input)
@@ -319,7 +354,7 @@ public final class OpeningLayerSmoke {
       for (AbstractInsnNode i : method.instructions.toArray())
         if (i instanceof MethodInsnNode) calls.add(((MethodInsnNode)i).name);
     }
-    if (!calls.contains("start"+timer) || !calls.contains("end"+timer)) throw new AssertionError(timer);
+    if (calls.contains("start"+timer) != TRACE || calls.contains("end"+timer) != TRACE) throw new AssertionError(timer);
     System.out.println("PASS nested timer " + prefix + timer);
   }
 
@@ -414,7 +449,7 @@ public final class OpeningLayerSmoke {
         if (insn instanceof MethodInsnNode && ((MethodInsnNode) insn).owner.endsWith("/EntryRebuildTrace")) hooks++;
       }
     }
-    if (hooks != 1) throw new AssertionError("Entry trace hook count " + hooks);
+    if (hooks != (TRACE ? 1 : 0)) throw new AssertionError("Entry trace hook count " + hooks);
     if (warm != 1) throw new AssertionError("Entry warm hook count " + warm);
     if (gates != 1) throw new AssertionError("Entry queue gate count " + gates);
     System.out.println("PASS entry trace " + prefix + target);

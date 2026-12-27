@@ -12,6 +12,37 @@ public final class FaunaCaveAbyss {
   private static boolean loaded;
   private static Method oceanBiome, landmark;
 
+  // Resolve on first underground entry. Older CaveAbyss versions may have only one API.
+  private static final class CaveTypes {
+    static final Method mountain = lookup("MountainCaves", "isMountain");
+    static final Method theme = lookup("BiomeCaves", "classify");
+
+    private static Method lookup(String owner, String method) {
+      try {
+        return Class.forName("ru.givler.caveabyss.world." + owner, false, CaveTypes.class.getClassLoader())
+            .getMethod(method, BiomeGenBase.class);
+      } catch (ReflectiveOperationException | LinkageError unavailable) {
+        return null;
+      }
+    }
+  }
+
+  /** Use the local biome, without generating pockets or reading adjacent chunks during login. */
+  public static String caveTheme(BiomeGenBase biome) {
+    if (biome == null) return "NONE";
+    try {
+      if (CaveTypes.mountain != null && Boolean.TRUE.equals(CaveTypes.mountain.invoke(null, biome)))
+        return "MOUNTAIN";
+      if (CaveTypes.theme != null) {
+        Object theme = CaveTypes.theme.invoke(null, biome);
+        if (theme instanceof Enum<?>) return ((Enum<?>) theme).name();
+      }
+    } catch (ReflectiveOperationException | LinkageError unavailable) {
+      FMLLog.warning("[MBO] CaveAbyss biome theme unavailable: %s", unavailable);
+    }
+    return "NONE";
+  }
+
   public static int[] dolphinTarget(World world,int x,int z) {
     if(landmark==null) return null;
     try { return (int[])landmark.invoke(null,world,x,z); }
@@ -74,6 +105,7 @@ public final class FaunaCaveAbyss {
       }
     }
     String name = biome.biomeName;
+    if (name == null) return false;
     return name.equalsIgnoreCase("Ocean")
         || name.equalsIgnoreCase("Deep Ocean")
         || name.equalsIgnoreCase("FrozenOcean")

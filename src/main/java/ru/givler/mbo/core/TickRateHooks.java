@@ -31,6 +31,7 @@ public final class TickRateHooks {
   }
 
   public static int clientTickLimit() {
+    if (LocalEntryPause.previewing()) return 1;
     return Math.max(10, (clientRate + 1) / 2);
   }
 }

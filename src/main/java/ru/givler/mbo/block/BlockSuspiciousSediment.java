@@ -66,6 +66,28 @@ public final class BlockSuspiciousSediment extends BlockContainer {
         public ItemStack loot;
         private long last;
 
+        // Client presentation only. Keep the server's ten strokes and loot independent of FPS.
+        private float fromProgress;
+        private int animationAge, animationLength;
+        private ItemStack retracting;
+
+        @Override
+        public boolean shouldRefresh(Block oldBlock,Block newBlock,int oldMeta,int newMeta,
+                                     World world,int x,int y,int z) {
+            // Bits 0..1 change the texture during brushing. Keep this renderer's live tile.
+            return oldBlock!=newBlock || ((oldMeta^newMeta)&4)!=0;
+        }
+
+        public float visibleProgress(float partial) {
+            if (animationAge>=animationLength) return progress;
+            float t=Math.min(1F,(animationAge+partial)/animationLength);
+            return fromProgress+(progress-fromProgress)*t*t*(3F-2F*t);
+        }
+
+        public ItemStack visibleLoot() {
+            return progress>0 ? loot : retracting;
+        }
+
         public boolean stroke(int side) {
             long now=worldObj.getTotalWorldTime();
             if (progress>0 && now-last<10) return false;
@@ -87,7 +109,11 @@ public final class BlockSuspiciousSediment extends BlockContainer {
         }
 
         public void updateEntity() {
-            if (!worldObj.isRemote && progress>0 && worldObj.getTotalWorldTime()-last>=40) {
+            if (worldObj.isRemote) {
+                if (animationAge<animationLength && ++animationAge==animationLength) retracting=null;
+                return;
+            }
+            if (progress>0 && worldObj.getTotalWorldTime()-last>=40) {
                 progress=Math.max(0,progress-2);
                 last=worldObj.getTotalWorldTime()-36;
                 sync();
@@ -120,6 +146,19 @@ public final class BlockSuspiciousSediment extends BlockContainer {
             if (progress==0) tag.removeTag("Loot");
             return new S35PacketUpdateTileEntity(xCoord,yCoord,zCoord,1,tag);
         }
-        public void onDataPacket(NetworkManager net,S35PacketUpdateTileEntity packet) { readFromNBT(packet.func_148857_g()); }
+        @Override
+        public void onDataPacket(NetworkManager net,S35PacketUpdateTileEntity packet) {
+            int previous=progress, previousFace=face;
+            float start=visibleProgress(0F);
+            ItemStack shown=visibleLoot();
+            readFromNBT(packet.func_148857_g());
+            if (progress==previous && face==previousFace) return;
+            fromProgress=face==previousFace ? start : 0F;
+            animationAge=0;
+            // Strokes arrive every 10 ticks, decay steps every 4. A chunk snapshot can
+            // already be partway through brushing, so don't replay all missed strokes.
+            animationLength=progress>previous ? (progress==previous+1 ? 7 : 0) : 4;
+            retracting=progress==0 ? shown : null;
+        }
     }
 }

@@ -115,6 +115,7 @@ final class EntryChunkWarmup {
     }
 
     void reportTail(String result) {
+        if (!ru.givler.mbo.core.EntryDiagnostics.ENABLED) return;
         LogManager.getLogger("MBO").info("Entry background {} remaining={} offers={} noBudget={} wakeups={} refills={} contested={}",
                 result, remaining(), offers, noBudget, wakeups, refills, contested);
     }
@@ -127,6 +128,7 @@ final class EntryChunkWarmup {
 
     void snapshot(long now, long opened, int loaded, int total, int visible, int visibleMissing,
                   boolean ready, boolean done) {
+        if (!ru.givler.mbo.core.EntryDiagnostics.ENABLED) return;
         if (!done && now - lastReport < 1_000_000_000L) return;
         lastReport = now;
         LogManager.getLogger("MBO").info(

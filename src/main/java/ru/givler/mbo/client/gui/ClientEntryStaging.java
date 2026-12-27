@@ -1,5 +1,7 @@
 package ru.givler.mbo.client.gui;
 
+import static ru.givler.mbo.core.EntryDiagnostics.ENABLED;
+
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
@@ -21,11 +23,14 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
 import ru.givler.mbo.core.WorldEntryStaging;
 import ru.givler.mbo.core.EntrySeasonSync;
+import ru.givler.mbo.core.LoadingArt;
 
 public final class ClientEntryStaging {
     private static volatile Screen current;
     private static Screen finishing;
     private static WorldClient awaitingFrame;
+    private long playStart, lastPlayFrame, longestFrame;
+    private int playFrames, slowFrames;
 
     public static boolean localPause() {
         Minecraft mc = Minecraft.getMinecraft();
@@ -120,7 +125,15 @@ public final class ClientEntryStaging {
                 current.beginLodEntry(mc.gameSettings.renderDistanceChunks);
             }
             mc.displayGuiScreen(current);
-            org.apache.logging.log4j.LogManager.getLogger("MBO").info("Client is preparing the entry scene");
+            SingleplayerLoading.presentConnection(mc);
+            if (ENABLED) org.apache.logging.log4j.LogManager.getLogger("MBO").info("Client is preparing the entry scene");
+        } else if (bytes.length > 1 && bytes[0] == WorldEntryStaging.REGION_ART && current != null
+                && current.handler == handler && current.received == 0) {
+            LoadingArt art = WorldEntryStaging.readArt(bytes);
+            if (art != null) {
+                SingleplayerLoading.selectExactArt(art);
+                current.artSelected = true;
+            }
         } else if (bytes.length == 9 && bytes[0] == EntrySeasonSync.MESSAGE && current != null
                 && current.handler == handler && current.received == 0) {
             EntrySeasonSync.apply(mc.theWorld, bytes);
@@ -128,7 +141,10 @@ public final class ClientEntryStaging {
                 && current.handler == handler && current.received == 0) {
             current.setRadius(bytes[1] & 255);
         } else if (bytes.length == 1 && current != null && current.handler == handler) {
-            if (bytes[0] == 1) {
+            if (bytes[0] == WorldEntryStaging.TOWN && current.received == 0) {
+                SingleplayerLoading.selectArt(LoadingArt.TOWN);
+                current.artSelected = true;
+            } else if (bytes[0] == 1) {
                 current.received = System.nanoTime();
                 EntryChunkReuse.transferred();
             } else if (bytes[0] == 5 || bytes[0] == 2) {
@@ -148,7 +164,7 @@ public final class ClientEntryStaging {
                 EntryChunkReuse.entered();
                 if (mc.currentScreen == finished) mc.displayGuiScreen(null);
                 mc.gameSettings.sendSettingsToServer();
-                org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                if (ENABLED) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                         "Entry final sync: ack to completion={} ms, close and settings={} ms",
                         finished.ackTime == 0 ? -1 : (finishStart - finished.ackTime) / 1_000_000L,
                         (System.nanoTime() - finishStart) / 1_000_000L);
@@ -178,6 +194,10 @@ public final class ClientEntryStaging {
         if (mc.theWorld != current.world || mc.thePlayer == null) { current.endLodEntry(); EntryTiles.end(); EntryRebuildTrace.end(); current = null; SingleplayerLoading.finish(false); }
         else {
             current.positionCamera(mc);
+            if (!current.acknowledged && localPause()) {
+                // Present after a slow packet batch, before starting a terrain pass.
+                SingleplayerLoading.presentConnection(mc);
+            }
             // Catch-up ticks can run several times without a render in between.
             if (current.warmupThisFrame) return;
             if (!current.acknowledged && current.lastCheck != 0 && localPause()
@@ -185,13 +205,15 @@ public final class ClientEntryStaging {
                 current.warmupThisFrame = true;
                 return;
             }
-            if (current.lastCheck != 0 && (current.smoothFrames >= 2 || System.nanoTime() - current.opened > 5_000_000_000L)
-                    && !current.preparedItems && !current.acknowledged && mc.isIntegratedServerRunning()) {
+            if (current.lastCheck != 0 && !current.acknowledged && !current.preparedItems
+                    && (current.smoothFrames >= 2 || System.nanoTime() - current.opened > 5_000_000_000L)
+                    && localPause()) {
+                current.preparedItems = true;
                 current.warmupThisFrame = true;
-                current.prepareItems();
+                current.prepareItems(mc);
                 return;
             }
-            if (current.preparedItems && !current.acknowledged && mc.isIntegratedServerRunning()
+            if (current.lastCheck != 0 && !current.acknowledged && mc.isIntegratedServerRunning()
                     && current.nextSpawn <= Screen.SPAWN_TYPES.length) {
                 current.warmupThisFrame = true;
                 current.prepareSpawn();
@@ -214,8 +236,29 @@ public final class ClientEntryStaging {
             if (mc.theWorld == awaitingFrame && current == null) {
                 if (SingleplayerLoading.readyOverlayActive(System.nanoTime())) return;
                 ru.givler.mbo.core.LocalEntryPause.displayed(mc.getIntegratedServer());
+                if (ENABLED) playStart = lastPlayFrame = System.nanoTime();
+                longestFrame = playFrames = slowFrames = 0;
             }
             awaitingFrame = null;
+        } else if (playStart != 0) {
+            Minecraft mc = Minecraft.getMinecraft();
+            if (current != null || mc.theWorld == null || mc.currentScreen != null) {
+                playStart = 0;
+                return;
+            }
+            long now = System.nanoTime(), elapsed = now - playStart;
+            long gap = now - lastPlayFrame;
+            lastPlayFrame = now;
+            playFrames++;
+            if (gap > 50_000_000L) slowFrames++;
+            longestFrame = Math.max(longestFrame, gap);
+            if (elapsed >= 5_000_000_000L) {
+                org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                        "Entry gameplay: {} frames in {} ms, avg FPS={}, over 50 ms={}, max gap={} ms",
+                        playFrames, elapsed / 1_000_000L, Math.round(playFrames * 1e9 / elapsed),
+                        slowFrames, longestFrame / 1_000_000L);
+                playStart = 0;
+            }
         }
     }
 
@@ -233,6 +276,7 @@ public final class ClientEntryStaging {
         private final double x, y, z;
         private final float yaw, pitch;
         private final int cx, cz;
+        private boolean artSelected;
         private int radius, total;
         private int loaded;
         private final long opened = System.nanoTime();
@@ -262,21 +306,27 @@ public final class ClientEntryStaging {
         private int recentStable, meshWaits, visibilityWaits;
         private boolean preparedItems;
 
-        // NEI's bootNEI is guarded by mainNEIConfigLoaded. Leave loadWorld and
-        // per-save config selection to NEI's ordinary login handler.
-        private void prepareItems() {
-            if (preparedItems) return;
-            preparedItems = true;
-            if (!cpw.mods.fml.common.Loader.isModLoaded("NotEnoughItems")) return;
-            long start = System.nanoTime();
+        // bootNEI alone starts plugins with a null ConfigSet. Use NEI's own
+        // local world setup only for the first matching private save.
+        private void prepareItems(Minecraft mc) {
+            if (!cpw.mods.fml.common.Loader.isModLoaded("NotEnoughItems") || !mc.isSingleplayer()
+                    || mc.getIntegratedServer() == null || mc.playerController == null) return;
             try {
-                Class.forName("codechicken.nei.NEIClientConfig").getMethod("bootNEI").invoke(null);
-                org.apache.logging.log4j.LogManager.getLogger("MBO").info(
-                        "Entry NEI bootstrap: {} ms", (System.nanoTime() - start) / 1_000_000L);
-            } catch (ReflectiveOperationException | LinkageError unavailable) {
-                org.apache.logging.log4j.LogManager.getLogger("MBO").warn("NEI preload unavailable", unavailable);
+                Class<?> config = Class.forName("codechicken.nei.NEIClientConfig");
+                if (config.getField("world").get(null) != null) return;
+                Method saveName = Class.forName("codechicken.nei.NEICPH").getDeclaredMethod("getSaveName");
+                saveName.setAccessible(true);
+                String path = (String) saveName.invoke(null);
+                if (!("local/" + mc.getIntegratedServer().getFolderName()).equals(path)) return;
+                long start = ENABLED ? System.nanoTime() : 0;
+                config.getMethod("loadWorld", String.class).invoke(null, path);
+                if (ENABLED) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+                        "Entry NEI local config: {} ms", (System.nanoTime() - start) / 1_000_000L);
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException unavailable) {
+                org.apache.logging.log4j.LogManager.getLogger("MBO").warn("NEI local preload unavailable", unavailable);
             }
         }
+
         // Resolve one constructor per tick while terrain builds. Never construct a dummy entity.
         private static final String[] SPAWN_TYPES = {
                 "noppes.npcs.entity.EntityCustomNpc",
@@ -362,7 +412,7 @@ public final class ClientEntryStaging {
                 Object manager = managerGetter.invoke(renderer);
                 if (manager == null) return false;
                 nearVisible = nearMissing = 0;
-                boolean sample = received != 0 && Boolean.getBoolean("mbo.entryTrace") && diagnostics.sample(lastCheck, received);
+                boolean sample = received != 0 && ENABLED && diagnostics.sample(lastCheck, received);
                 idle.begin();
                 int distance = Math.min(3, radius);
                 int bottom = ru.givler.mbo.lighting.ColoredLightApi.minimumY(world) >> 4;
@@ -507,7 +557,7 @@ public final class ClientEntryStaging {
                     && now - terrainReadyAt >= 3_000_000_000L;
             boolean ready = skyReady && waitingForLod && (horizon || lodGraceExpired) && settled;
             if (ready && warm.waitForNearby(now)) ready = false;
-            if (ready && local) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+            if (ENABLED && ready && local) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                     "Entry idle decision: deferred={}, stable frames={}, missing={}", deferred, smoothFrames, nearMissing);
             if (!ready && now - received < 40_000_000_000L) return;
             // The integrated server can stream the remaining chunks after entry.
@@ -516,22 +566,22 @@ public final class ClientEntryStaging {
             warm.snapshot(now, opened, loaded, total, nearVisible, nearMissing, meshesReady, true);
             EntryRebuildTrace.end();
             EntryTiles.end();
-            resources.report();
+            if (ENABLED) resources.report();
             acknowledged = true;
-            ackTime = System.nanoTime();
+            if (ENABLED) ackTime = System.nanoTime();
             ru.givler.mbo.core.EntryPacketTimer.begin();
-            if (endEntry != null) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+            if (ENABLED && endEntry != null) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                     "Entry LOD band: coverage={}%, continuing in background={}, terrain ready at={} ms",
                     lodPercent, lodGraceExpired, terrainReadyAt == 0 ? -1 : (terrainReadyAt - opened) / 1_000_000L);
-            org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+            if (ENABLED) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                     "Entry nearby: API={}, visible={}, missing={}, busy queue checks={}, first LOD ready={} ms",
                     managerGetter != null, nearVisible, nearMissing, backgroundChecks,
                     firstLodReady == 0 ? -1 : (firstLodReady - opened) / 1_000_000L);
-            org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+            if (ENABLED) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                     "Entry milestones (ms from open): transfer={}, stable={}, LOD check={}, finish={}, mesh waits={}, visibility waits={}",
                     (received - opened) / 1_000_000L, firstStable == 0 ? -1 : (firstStable - opened) / 1_000_000L,
                     firstLodCheck == 0 ? -1 : (firstLodCheck - opened) / 1_000_000L, (now - opened) / 1_000_000L, meshWaits, visibilityWaits);
-            org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+            if (ENABLED) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                     "Client entry scene {} ({}/{} chunks, {} visible sections)",
                     ready ? "ready" : localFallback ? "continuing after timeout" : "timed out",
                     loaded, total, visible);
@@ -579,6 +629,11 @@ public final class ClientEntryStaging {
         @Override public boolean doesGuiPauseGame() { return false; }
         @Override protected void keyTyped(char character, int key) {}
         @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+            // Region and town hints precede the first chunk. Older servers only send terrain.
+            if (!artSelected && !(world.getChunkFromChunkCoords(cx, cz) instanceof EmptyChunk)) {
+                SingleplayerLoading.selectArt(LoadingArt.at(world, MathHelper.floor_double(x), y, MathHelper.floor_double(z)));
+                artSelected = true;
+            }
             if (acknowledged) SingleplayerLoading.draw(width, height, I18n.format("mbo.loading.enter"), .99f);
             else if (received == 0 || loaded < total)
                 SingleplayerLoading.draw(width, height, I18n.format("mbo.loading.chunks", loaded, total),

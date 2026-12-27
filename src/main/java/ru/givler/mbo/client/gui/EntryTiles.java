@@ -18,7 +18,7 @@ public final class EntryTiles {
 
     static void begin() { active = new EntryTiles(); }
     static void end() {
-        if (active != null) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
+        if (ru.givler.mbo.core.EntryDiagnostics.ENABLED && active != null) org.apache.logging.log4j.LogManager.getLogger("MBO").info(
                 "Entry TESR: admitted={}, classes={}, frames={}, deferred draws={}",
                 active.seen.size(), active.types.size(), active.frames, active.deferred);
         active = null;

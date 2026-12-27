@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.data.TextureMetadataSection;
 import net.minecraft.util.ResourceLocation;
 
 /** A bounded pipeline. Normal texture loading takes over if a frame arrives before decoding finishes. */
@@ -31,7 +32,10 @@ final class SkyPrefetch {
     private static final class Pixels {
         final int width, height;
         final int[] argb;
-        Pixels(BufferedImage image) {
+        final boolean blur, clamp;
+        Pixels(BufferedImage image, boolean blur, boolean clamp) {
+            this.blur = blur;
+            this.clamp = clamp;
             width = image.getWidth();
             height = image.getHeight();
             argb = image.getRGB(0, 0, width, height, null, 0, width);
@@ -44,9 +48,18 @@ final class SkyPrefetch {
     void submit(Minecraft mc, ResourceLocation key) throws IOException {
         IResource resource = mc.getResourceManager().getResource(key);
         ByteArrayOutputStream data = new ByteArrayOutputStream();
+        final boolean blur, clamp;
         try (InputStream in = resource.getInputStream()) {
-            // Leave texture metadata, custom filtering and very large assets to the normal loader.
-            if (resource.hasMetadata()) return;
+            // Match SimpleTexture's filtering even for atlases such as Thaumcraft nodes.
+            // Only primitive flags and the compressed bytes cross the thread boundary.
+            TextureMetadataSection meta;
+            try {
+                meta = resource.hasMetadata() ? (TextureMetadataSection)resource.getMetadata("texture") : null;
+            } catch (RuntimeException invalidMetadata) {
+                return;
+            }
+            blur = meta != null && meta.getTextureBlur();
+            clamp = meta != null && meta.getTextureClamp();
             byte[] part = new byte[16384];
             for (int n; (n = in.read(part)) != -1;) {
                 if (data.size() + n > 4 * 1024 * 1024) return;
@@ -65,7 +78,7 @@ final class SkyPrefetch {
         });
         jobs.add(new Job(key, worker.submit(() -> {
             BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
-            return image == null ? null : new Pixels(image);
+            return image == null ? null : new Pixels(image, blur, clamp);
         })));
     }
 
@@ -103,7 +116,11 @@ final class SkyPrefetch {
             else {
                 int id = getGlTextureId();
                 TextureUtil.allocateTexture(id, image.width, image.height);
-                TextureUtil.uploadTexture(id, image.argb, image.width, image.height);
+                if (image.blur || image.clamp) {
+                    org.lwjgl.opengl.GL11.glBindTexture(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, id);
+                    TextureUtil.uploadTextureMipmap(new int[][]{image.argb}, image.width, image.height,
+                            0, 0, image.blur, image.clamp);
+                } else TextureUtil.uploadTexture(id, image.argb, image.width, image.height);
             }
         }
     }

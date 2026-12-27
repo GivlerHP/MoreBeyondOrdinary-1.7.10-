@@ -32,7 +32,7 @@ final class EntryServerWarmup {
             try {
                 // No pile construction, save access, spawn checks or RNG calls.
                 Class.forName(type, true, EntryServerWarmup.class.getClassLoader());
-                LOG.info("Entry class {} initialized in {} us", type, (System.nanoTime() - start) / 1000);
+                if (EntryDiagnostics.ENABLED) LOG.info("Entry class {} initialized in {} us", type, (System.nanoTime() - start) / 1000);
             } catch (ClassNotFoundException absent) {
                 // Optional mod or older version.
             } catch (LinkageError incompatible) {
@@ -51,8 +51,11 @@ final class EntryServerWarmup {
                 Chunk chunk = pending.removeFirst();
                 if (chunk.isChunkLoaded) {
                     for (int section = 0; section < 4; section++) {
-                        if (Boolean.TRUE.equals(eligibility.invoke(null, chunk, section))) eligible++;
-                        scans++;
+                        Object result = eligibility.invoke(null, chunk, section);
+                        if (EntryDiagnostics.ENABLED) {
+                            if (Boolean.TRUE.equals(result)) eligible++;
+                            scans++;
+                        }
                     }
                 }
                 if (System.nanoTime() - start >= 2_000_000L) break;
@@ -62,11 +65,11 @@ final class EntryServerWarmup {
             pending.clear();
             if (!(failure instanceof ClassNotFoundException)) LOG.warn("Skipped negative section prefetch", failure);
         }
-        nanos += System.nanoTime() - start;
+        if (EntryDiagnostics.ENABLED) nanos += System.nanoTime() - start;
     }
 
     void report() {
-        LOG.info("Entry CaveAbyss: sections={}, random tick eligible={}, pending chunks={}, totalUs={}",
+        if (EntryDiagnostics.ENABLED) LOG.info("Entry CaveAbyss: sections={}, random tick eligible={}, pending chunks={}, totalUs={}",
                 scans, eligible, pending.size(), nanos / 1000);
         pending.clear();
     }

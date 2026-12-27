@@ -302,6 +302,12 @@ task verifyAuditRefactor(type: JavaExec, dependsOn: testClasses) {
     main = 'ru.givler.mbo.lootcontainer.action.AuditRefactorSmoke'
 }
 
+task verifyLoadingArt(type: JavaExec, dependsOn: testClasses) {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'ru.givler.mbo.core.LoadingArtSmoke'
+}
+check.dependsOn verifyLoadingArt
+
 task verifyOpeningLayer(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath
     main = 'ru.givler.mbo.lighting.OpeningLayerSmoke'

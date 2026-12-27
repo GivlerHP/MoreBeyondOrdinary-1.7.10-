@@ -13,6 +13,32 @@ final class EntrySectionDiagnostics {
     private int next, written;
     private Method sectionAt;
     private boolean warned;
+    private Class<?> sectionType;
+    private Method submitted, built, disposed, ready, token, pendingUpdate;
+
+    // Angelica 2.2.47 uses frame numbers, 2.2.55 uses build IDs. Both start at -1.
+    private boolean resolveSection(Class<?> type) {
+        if (type == sectionType) return submitted != null;
+        sectionType = type;
+        submitted = null;
+        try {
+            disposed = type.getMethod("isDisposed");
+            ready = type.getMethod("isBuilt");
+            token = type.getMethod("getBuildCancellationToken");
+            pendingUpdate = type.getMethod("getPendingUpdate");
+            try {
+                built = type.getMethod("getLastBuiltId");
+                submitted = type.getMethod("getLastSubmittedId");
+            } catch (NoSuchMethodException older) {
+                built = type.getMethod("getLastBuiltFrame");
+                submitted = type.getMethod("getLastSubmittedFrame");
+            }
+            return true;
+        } catch (NoSuchMethodException unavailable) {
+            LOG.warn("Unsupported entry section API for {}", type.getName(), unavailable);
+            return false;
+        }
+    }
 
     boolean sample(long now, long received) {
         if (next == TIMES_MS.length || now - received < TIMES_MS[next] * 1_000_000L) return false;
@@ -53,12 +79,10 @@ final class EntrySectionDiagnostics {
         try {
             if (sectionAt == null) sectionAt = findSection(manager.getClass());
             Object section = sectionAt.invoke(manager, x, y, z);
-            if (section == null || !Boolean.FALSE.equals(value(section, "isDisposed"))
-                    || !Boolean.FALSE.equals(value(section, "isBuilt"))
-                    || !Integer.valueOf(-1).equals(value(section, "getLastSubmittedId"))
-                    || !Integer.valueOf(-1).equals(value(section, "getLastBuiltId"))
-                    || value(section, "getBuildCancellationToken") != null) return null;
-            Object pending = value(section, "getPendingUpdate");
+            if (section == null || !resolveSection(section.getClass()) || (Boolean) disposed.invoke(section)
+                    || (Boolean) ready.invoke(section) || (Integer) submitted.invoke(section) != -1
+                    || (Integer) built.invoke(section) != -1 || token.invoke(section) != null) return null;
+            Object pending = pendingUpdate.invoke(section);
             return pending instanceof Enum && "INITIAL_BUILD".equals(((Enum<?>) pending).name()) ? section : null;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError unavailable) {
             if (!warned) LOG.warn("Cannot check unscheduled entry sections", unavailable);
@@ -83,9 +107,11 @@ final class EntrySectionDiagnostics {
                 Object token = value(section, "getBuildCancellationToken");
                 String task = token == null ? "none" : token.getClass().getSimpleName()
                         + "/started=" + value(token, "isStarted") + "/cancelled=" + value(token, "isCancelled");
+                boolean known = resolveSection(section.getClass());
                 state = "id=" + System.identityHashCode(section) + " built=" + value(section, "isBuilt")
                         + " disposed=" + value(section, "isDisposed") + " pending=" + value(section, "getPendingUpdate")
-                        + " submitted=" + value(section, "getLastSubmittedId") + " completed=" + value(section, "getLastBuiltId")
+                        + " submitted=" + (known ? submitted.invoke(section) : "?")
+                        + " completed=" + (known ? built.invoke(section) : "?")
                         + " task=" + task;
             }
             LOG.info("Entry section #{} xyz={},{},{} visible=true ready=false visualEmpty={} storage={} section={} rebuilds={}",

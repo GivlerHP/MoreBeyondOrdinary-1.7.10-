@@ -7,13 +7,14 @@ import java.util.Map;
 public final class EntryRebuildTrace {
     private static volatile EntryRebuildTrace active;
     private final int cx, cz;
-    private final boolean detailed = Boolean.getBoolean("mbo.entryTrace");
     private final Map<Long, Requests> requests = new HashMap<>();
     private int samples, watchedSamples;
     private long total;
 
     private EntryRebuildTrace(int cx, int cz) { this.cx = cx; this.cz = cz; }
-    static void begin(int x, int z) { active = new EntryRebuildTrace(x, z); }
+    static void begin(int x, int z) {
+        if (ru.givler.mbo.core.EntryDiagnostics.ENABLED) active = new EntryRebuildTrace(x, z);
+    }
     static void end() { active = null; }
 
     private static final class Requests {
@@ -34,7 +35,6 @@ public final class EntryRebuildTrace {
 
     private synchronized void record(int x, int y, int z) {
         total++;
-        if (!detailed) return;
         Requests r = requests.computeIfAbsent(key(x, y, z), k -> new Requests());
         int n = ++r.count;
         if (r.watched && watchedSamples < 128) {

@@ -12,6 +12,7 @@ import java.util.Map;
 
 /** Only time synchronous handling on the joining client thread. */
 public final class EntryPacketTimer {
+    private static final boolean TRACE = EntryDiagnostics.ENABLED;
     private static volatile Thread owner;
     private static long deadline, start, total, slowest;
     private static int count;
@@ -43,13 +44,13 @@ public final class EntryPacketTimer {
             try {
                 if (flush == null) flush = manager.getMethod("flushSound");
                 pending = flush;
-                deferred++;
+                if (TRACE) deferred++;
                 return true;
             } catch (ReflectiveOperationException | SecurityException unavailable) {
                 batch = false;
             }
         }
-        soundStart = System.nanoTime();
+        if (TRACE) soundStart = System.nanoTime();
         return false;
     }
 
@@ -71,7 +72,7 @@ public final class EntryPacketTimer {
     }
 
     public static void soundEnd() {
-        if (owner != Thread.currentThread()) return;
+        if (!TRACE || owner != Thread.currentThread()) return;
         long cost = System.nanoTime() - soundStart;
         sounds++;
         soundTime += cost;
@@ -128,12 +129,21 @@ public final class EntryPacketTimer {
 
     public static void start(Object message) {
         if (owner != Thread.currentThread()) return;
+        // Sound batching needs the packet boundary even when no statistics are collected.
+        if (!TRACE) {
+            start = 1;
+            return;
+        }
         packet = message instanceof FMLProxyPacket ? describe((FMLProxyPacket)message) : message.getClass().getName();
         start = System.nanoTime();
     }
 
     public static void stop() {
         if (owner != Thread.currentThread() || start == 0) return;
+        if (!TRACE) {
+            start = 0;
+            return;
+        }
         long cost = System.nanoTime() - start;
         start = 0;
         long[] stats = groups.computeIfAbsent(packet, ignored -> new long[3]);
@@ -232,6 +242,7 @@ public final class EntryPacketTimer {
     private static void report(String phase) {
         drain();
         owner = null;
+        if (!TRACE) return;
         reports.add(new Snapshot(phase));
         if ("end of capture".equals(phase)) {
             final Snapshot[] batch = reports.toArray(new Snapshot[0]);

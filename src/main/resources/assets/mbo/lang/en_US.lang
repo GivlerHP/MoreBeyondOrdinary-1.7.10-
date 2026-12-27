@@ -2315,6 +2315,7 @@ mbo.loading.enter=Entering world
 mbo.scene.space=Space
 mbo.scene.skip=Hold to skip
 mbo.loading.ready=World ready
+mbo.loading.login_timeout=The integrated server did not respond within 30 seconds. Reopen the world to retry.
 mbo.loading.tip0=Follow paths and riverbanks in the mist.
 mbo.loading.tip1=Pack food and torches before a long journey.
 mbo.loading.tip2=Leave markers at forks in caves.

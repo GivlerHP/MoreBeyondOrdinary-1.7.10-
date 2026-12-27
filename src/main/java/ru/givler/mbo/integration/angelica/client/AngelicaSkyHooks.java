@@ -77,7 +77,7 @@ public final class AngelicaSkyHooks {
     synchronized(rules){for(State state:rules.values()){state.lastWorld=null;state.position=Float.NaN;}}
   }
   public static int prepare(Object layer) {
-    if(!enabled()) {
+    if(ru.givler.mbo.client.gui.SingleplayerLoading.preparingSky() || !enabled()) {
       try { bind(layer); brightness.setFloat(layer,0); }
       catch(ReflectiveOperationException error){throw new IllegalStateException("Cannot disable sky layer",error);}
       return 0;

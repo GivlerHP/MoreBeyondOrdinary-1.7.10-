@@ -46,6 +46,7 @@ public final class DecoratedPotSmoke {
                 .loadJson(json,new net.minecraft.util.ResourceLocation("mbo:geo/decorated_pot.geo.json"));
         ru.givler.mbo.client.render.decormodels.PotMeshSmoke.check(geo);
         world=(TestWorld)unsafe.allocateInstance(TestWorld.class);
+        ru.givler.mbo.client.render.ArchaeologySmoke.check(world);
         MboBlocks.decoratedPot=new BlockDecoratedPot();
         for (int i=0;i<MboItems.potterySherds.length;i++) MboItems.potterySherds[i]=new Item();
         MboItems.prismarineCrystal=new Item();

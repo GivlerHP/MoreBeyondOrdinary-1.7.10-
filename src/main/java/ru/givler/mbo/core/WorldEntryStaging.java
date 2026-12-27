@@ -9,6 +9,7 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 import io.netty.util.ReferenceCountUtil;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,8 @@ import org.apache.logging.log4j.LogManager;
 public final class WorldEntryStaging {
     public static final String CHANNEL = "Ariamis|Entry";
     public static final byte LOCAL_FALLBACK = 6;
+    public static final byte TOWN = 9;
+    public static final byte REGION_ART = 10;
     private static final String INPUT_GATE = "mbo:entry";
     private static final int RADIUS = 4;
     private static final int MAX_PENDING = 8;
@@ -46,6 +49,17 @@ public final class WorldEntryStaging {
     }
 
     private WorldEntryStaging() {}
+
+    // Names are stable across versions. Never send file paths or region names.
+    static byte[] artPacket(LoadingArt art) {
+        byte[] id = art.name().getBytes(StandardCharsets.US_ASCII);
+        return ByteBuffer.allocate(1 + id.length).put(REGION_ART).put(id).array();
+    }
+
+    public static LoadingArt readArt(byte[] packet) {
+        if (packet.length < 2 || packet.length > 65 || packet[0] != REGION_ART) return null;
+        return LoadingArt.named(new String(packet, 1, packet.length - 1, StandardCharsets.US_ASCII));
+    }
 
     public static void install() {
         FMLCommonHandler.instance().bus().register(new WorldEntryStaging());
@@ -83,7 +97,7 @@ public final class WorldEntryStaging {
                 } else super.channelRead(context, message);
             }
         });
-        LogManager.getLogger("MBO").info("Preparing entry scene for {}", profile.getName());
+        if (EntryDiagnostics.ENABLED) LogManager.getLogger("MBO").info("Preparing entry scene for {}", profile.getName());
     }
 
     public static boolean disconnect(NetHandlerPlayServer handler) {
@@ -150,7 +164,7 @@ public final class WorldEntryStaging {
                         if (pipeline.get(INPUT_GATE) != null) pipeline.remove(INPUT_GATE);
                         sendCompletion(network);
                         if (entry.local) LocalEntryPause.completionSent(network);
-                        LogManager.getLogger("MBO").info("Entry scene ended for {} ({}, {} chunks sent)",
+                        if (EntryDiagnostics.ENABLED) LogManager.getLogger("MBO").info("Entry scene ended for {} ({}, {} chunks sent)",
                                 entry.player.getCommandSenderName(),
                                 entry.result == LOCAL_FALLBACK ? "local timeout" : "ready", entry.chunksSent);
                     } else if (entry.result == 3 || entry.result == 7 || System.nanoTime() - entry.started >= WAIT_LIMIT) {
@@ -219,6 +233,13 @@ public final class WorldEntryStaging {
                 byte[] camera = ByteBuffer.allocate(33).put((byte) 0).putDouble(player.posX).putDouble(player.posY + 1.62F)
                         .putDouble(player.posZ).putFloat(player.rotationYaw).putFloat(player.rotationPitch).array();
                 network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, camera));
+                if (!local) {
+                    LoadingArt art = ru.givler.mbo.integration.bukkit.WorldGuardEntry.at(player);
+                    if (art != null)
+                        network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, artPacket(art)));
+                    else if (ru.givler.mbo.integration.bukkit.TownyEntry.inTown(player))
+                        network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, new byte[]{TOWN}));
+                }
                 network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, new byte[]{4, (byte) radius}));
                 byte[] season = EntrySeasonSync.snapshot(world);
                 if (season != null) network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, season));
@@ -256,7 +277,7 @@ public final class WorldEntryStaging {
                 int completeRadius = ((int) Math.sqrt(contiguous) - 1) / 2;
                 network.scheduleOutboundPacket(new S3FPacketCustomPayload(CHANNEL, new byte[]{4, (byte) completeRadius}));
             }
-            LogManager.getLogger("MBO").info("Entry transfer: {}/{} chunks, {} cold, {} ticks, {} ms",
+            if (EntryDiagnostics.ENABLED) LogManager.getLogger("MBO").info("Entry transfer: {}/{} chunks, {} cold, {} ticks, {} ms",
                     chunksSent, offsets.size(), coldChunks, batches, (System.nanoTime() - started) / 1_000_000L);
             started = System.nanoTime();
             sent = true;
