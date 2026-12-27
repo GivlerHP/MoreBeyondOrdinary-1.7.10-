@@ -4,11 +4,26 @@ import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import javax.imageio.ImageIO;
 import net.minecraft.block.material.Material;
+import net.minecraft.network.play.client.C17PacketCustomPayload;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 
 public final class LoadingArtSmoke {
+    private static void checkStartup(int expected, String channel, byte[] bytes) {
+        int kind = WorldEntryStaging.dhStartupMessage(new C17PacketCustomPayload(channel, bytes));
+        if (kind != expected) throw new AssertionError("Unexpected entry message " + kind);
+    }
+
     public static void main(String[] args) throws Exception {
+        checkStartup(3, "channelDH", new byte[]{0, 3, 1});
+        checkStartup(4, "channelDH", new byte[]{0, 4, 1});
+        checkStartup(0, "channelDH", new byte[]{0, 7, 1});
+        checkStartup(0, "channelDH", new byte[]{1, 4, 1});
+        checkStartup(0, "channelDH", new byte[]{0, 4});
+        checkStartup(0, "other", new byte[]{0, 3, 1});
+        byte[] oversized = new byte[4097];
+        oversized[1] = 4;
+        checkStartup(0, "channelDH", oversized);
         ru.givler.mbo.client.gui.LoadingMistSmoke.verify();
         ru.givler.mbo.integration.bukkit.WorldGuardEntrySmoke.verify();
         check(WorldEntryStaging.readArt(new byte[]{WorldEntryStaging.REGION_ART}), null);

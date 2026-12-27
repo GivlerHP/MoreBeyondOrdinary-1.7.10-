@@ -57,7 +57,6 @@ public class BlockGroundCover extends BlockSnow {
         setTickRandomly(false);
         setLightOpacity(0);
         setHarvestLevel("shovel", 0);
-        setCreativeTab(source.getCreativeTabToDisplayOn());
     }
 
     public int getSourceMetadata() { return sourceMeta; }

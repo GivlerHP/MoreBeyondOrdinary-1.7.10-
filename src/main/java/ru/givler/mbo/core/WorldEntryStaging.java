@@ -90,14 +90,39 @@ public final class WorldEntryStaging {
         Entry entry = new Entry(continuation, player, handler, saved, world, network.isLocalChannel());
         if (pending.putIfAbsent(network, entry) != null) return;
         pipeline.addBefore(pipelineAnchor, INPUT_GATE, new ChannelInboundHandlerAdapter() {
+            // DH asks once when the client world opens, before the server's login event
+            // creates its session. Keep only the two startup messages on this connection.
+            private C17PacketCustomPayload dhConfig, dhLevel;
+
             @Override
             public void channelRead(ChannelHandlerContext context, Object message) throws Exception {
+                if (!entry.local && message instanceof C17PacketCustomPayload) {
+                    C17PacketCustomPayload payload = (C17PacketCustomPayload) message;
+                    int kind = dhStartupMessage(payload);
+                    if (kind == 4) { dhConfig = payload; return; }
+                    if (kind == 3) { dhLevel = payload; return; }
+                }
                 if (message instanceof Packet && intercept(network, (Packet) message)) {
                     ReferenceCountUtil.release(message);
                 } else super.channelRead(context, message);
             }
+
+            @Override
+            public void handlerRemoved(ChannelHandlerContext context) {
+                if (!entry.completed || !context.channel().isActive()) return;
+                if (dhConfig != null) context.fireChannelRead(dhConfig);
+                if (dhLevel != null) context.fireChannelRead(dhLevel);
+            }
         });
         if (EntryDiagnostics.ENABLED) LogManager.getLogger("MBO").info("Preparing entry scene for {}", profile.getName());
+    }
+
+    // Forge wrapper discriminator, then AriamisDH MessageRegistry ID.
+    static int dhStartupMessage(C17PacketCustomPayload packet) {
+        if (!"channelDH".equals(packet.func_149559_c())) return 0;
+        byte[] data = packet.func_149558_e();
+        if (data == null || data.length < 3 || data.length > 4096 || data[0] != 0) return 0;
+        return data[1] == 3 || data[1] == 4 ? data[1] : 0;
     }
 
     public static boolean disconnect(NetHandlerPlayServer handler) {
@@ -159,6 +184,7 @@ public final class WorldEntryStaging {
                     else if (entry.result == 1 || entry.result == LOCAL_FALLBACK) {
                         entry.joined = true;
                         entry.continuation.mboFinishEntry(network, entry.player, entry.handler, entry.saved, entry.world);
+                        entry.completed = true;
                         pending.remove(network, entry);
                         ChannelPipeline pipeline = network.channel().pipeline();
                         if (pipeline.get(INPUT_GATE) != null) pipeline.remove(INPUT_GATE);
@@ -206,6 +232,7 @@ public final class WorldEntryStaging {
         volatile boolean sent;
         volatile byte result;
         volatile boolean joined;
+        volatile boolean completed;
         long started;
         int nextChunk;
         int chunksSent;

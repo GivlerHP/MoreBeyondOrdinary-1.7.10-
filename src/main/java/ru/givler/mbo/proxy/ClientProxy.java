@@ -272,6 +272,7 @@ public class ClientProxy extends CommonProxy {
 
   public void init(FMLInitializationEvent event) {
     super.init(event);
+    BlockRegistry.orderCreativeTabs();
     bindDefaultRender((BlockDecorModel) MboBlocks.oyster);
     bindDefaultRender((BlockDecorModel) MboBlocks.oysterShell);
     ClientRegistry.bindTileEntitySpecialRenderer(ru.givler.mbo.block.model.BlockOyster.Opening.class,

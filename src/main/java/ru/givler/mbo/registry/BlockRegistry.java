@@ -685,8 +685,11 @@ public final class BlockRegistry {
     /** Init: places derived shapes in their source blocks' creative tabs, next to them. */
     public static void orderCreativeTabs() {
         for (BlockVerticalSlab slab : VERTICAL_SLABS) orderVerticalSlab(slab, slab.ingredient());
-        for (BlockGroundCover cover : GROUND_COVERS)
-            CreativeTabOrder.register(cover.source.getCreativeTabToDisplayOn(), cover.ingredient(), new ItemStack(cover));
+        for (BlockGroundCover cover : GROUND_COVERS) {
+            CreativeTabs tab = cover.source.getCreativeTabToDisplayOn();
+            cover.setCreativeTab(tab);
+            CreativeTabOrder.register(tab, cover.ingredient(), new ItemStack(cover));
+        }
         orderStoneShapes(Blocks.stone, 0, MboBlocks.stairsVanillaStone, MboBlocks.slabVanillaStone);
         orderStoneShapes(Blocks.mossy_cobblestone, 0, MboBlocks.stairsMossyCobblestone, MboBlocks.slabMossyCobblestone);
         orderStoneShapes(Blocks.stonebrick, 1, MboBlocks.stairsMossyStonebrick, MboBlocks.slabMossyStonebrick);
