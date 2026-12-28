@@ -1,6 +1,7 @@
 package ru.givler.mbo.client.render;
 
 import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
 import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.init.Blocks;
@@ -72,15 +73,26 @@ public final class ArchaeologySmoke {
             GL11.glMatrixMode(GL11.GL_MODELVIEW);
             GL11.glEnable(GL11.GL_DEPTH_TEST);
             ByteBuffer pixels=BufferUtils.createByteBuffer(128*128);
+            FloatBuffer transform=BufferUtils.createFloatBuffer(16);
             for (ForgeDirection face:ForgeDirection.VALID_DIRECTIONS) {
                 int previous=-1;
                 for (int step:new int[]{0,1,3,6,9}) {
                     GL11.glClear(GL11.GL_COLOR_BUFFER_BIT|GL11.GL_DEPTH_BUFFER_BIT);
                     GL11.glLoadIdentity();
+                    RenderArchaeologyBrush.positionFind(face,step);
+                    GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX,transform);
+                    if (Math.abs(transform.get(4))>.0001F || Math.abs(transform.get(5)-.5F)>.0001F
+                            || Math.abs(transform.get(6))>.0001F)
+                        throw new AssertionError("Find must stay upright on "+face);
+                    // View the brushed face obliquely. A straight-on camera
+                    // sees only the thin edge of an upright item on top.
+                    GL11.glLoadIdentity();
+                    GL11.glRotatef(40F,0,1,0);
+                    GL11.glPushMatrix();
                     GL11.glTranslatef(0,0,.5F);
                     GL11.glColor3f(0,0,0);
                     GL11.glRectf(-.5F,-.5F,.5F,.5F);
-                    GL11.glLoadIdentity();
+                    GL11.glPopMatrix();
                     GL11.glRotatef(90F*face.offsetY,1,0,0);
                     GL11.glRotatef(face.offsetZ<0 ? 180F : -90F*face.offsetX,0,1,0);
                     RenderArchaeologyBrush.positionFind(face,step);

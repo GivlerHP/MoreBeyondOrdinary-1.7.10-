@@ -70,13 +70,17 @@ public final class RenderArchaeologyBrush extends TileEntitySpecialRenderer {
     }
 
     static void positionFind(ForgeDirection face,float progress) {
-        // Rotate local +Z onto the selected face. The tilted sprite intersects the
-        // sediment, so depth testing reveals it progressively even when viewed head-on.
-        if (face.offsetY!=0) GL11.glRotatef(-90F*face.offsetY,1,0,0);
-        else GL11.glRotatef(face==ForgeDirection.NORTH ? 180F : 90F*face.offsetX,0,1,0);
-        GL11.glTranslated(0,0,.245+.455*Math.sqrt(progress/10D));
-        GL11.glRotatef(42,1,0,0);
-        GL11.glScalef(.55F,.55F,.55F);
+        // Interpolate vanilla's three dust levels over the nine visible strokes.
+        float base=face==ForgeDirection.EAST || face==ForgeDirection.SOUTH || face==ForgeDirection.DOWN
+                ? .23F : .25F;
+        // Start fully buried, including the edge of the 1/16-thick sprite.
+        float first=base+.075F;
+        float offset=progress<1F ? .23F+(first-.23F)*progress : first+(progress-1F)*(.15F/8F);
+        GL11.glTranslatef(face.offsetX*offset,face.offsetY*offset,face.offsetZ*offset);
+        // BrushableBlockRenderer uses yaw only (75 + 11 degrees, plus 90 on X).
+        // renderItemIn2D already has the reversed U of a generated FIXED item.
+        GL11.glRotatef(face.offsetX==0 ? 86F : 176F,0,1,0);
+        GL11.glScalef(.5F,.5F,.5F);
         GL11.glTranslatef(-.5F,-.5F,.03125F);
     }
 
