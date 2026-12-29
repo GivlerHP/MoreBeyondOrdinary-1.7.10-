@@ -1,6 +1,8 @@
 package ru.givler.mbo.block;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockFence;
+import net.minecraft.block.BlockWall;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.IBlockAccess;
@@ -52,8 +54,10 @@ public class Lantern extends Block {
 
     private static boolean supported(World w, int x, int y, int z, boolean hanging) {
         if (hanging) return w.isSideSolid(x,y+1,z,ForgeDirection.DOWN);
-        return w.isSideSolid(x,y-1,z,ForgeDirection.UP)
-                || w.getBlock(x,y-1,z).canPlaceTorchOnTop(w,x,y-1,z);
+        if (w.isSideSolid(x,y-1,z,ForgeDirection.UP)) return true;
+        // Forge 1.7.10 only whitelists the vanilla fence and wall instances for torches.
+        Block below = w.getBlock(x,y-1,z);
+        return below instanceof BlockFence || below instanceof BlockWall || below.canPlaceTorchOnTop(w,x,y-1,z);
     }
 
     @Override public boolean canPlaceBlockAt(World w, int x, int y, int z) {

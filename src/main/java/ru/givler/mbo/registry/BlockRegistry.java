@@ -89,7 +89,7 @@ public final class BlockRegistry {
         // Derived shapes: vertical slabs, quarter columns and cubes, ground covers.
         registerVerticalSlabs();
         registerQuarterColumns();
-        registerWallCladdings();
+        for (BlockVerticalSlab slab : VERTICAL_SLABS) registerWallCladding(slab);
         registerGroundCovers();
         MboBlocks.marineLantern = registerLantern("marine_lantern", 0x8DEAFF);
     }
@@ -574,18 +574,16 @@ public final class BlockRegistry {
         VERTICAL_SLABS.add(slab);
     }
 
-    private static void registerWallCladdings() {
-        for (BlockVerticalSlab slab : VERTICAL_SLABS) {
-            Block source = slab.source;
-            GameRegistry.UniqueIdentifier id = GameRegistry.findUniqueIdentifierFor(source);
-            if (id == null || !supportsWallCladding(source, id)) continue;
-            int meta = slab.getSourceMetadata();
-            BlockWallCladding cladding = slab instanceof BlockMetaVerticalSlab
-                    ? new BlockMetaWallCladding(source, meta) : new BlockWallCladding(source);
-            String name = "WallCladding_" + id.modId + "_" + id.name + "_" + meta;
-            GameRegistry.registerBlock(cladding.setBlockName(name), BlockWallCladding.ItemWallCladding.class, name);
-            WALL_CLADDINGS.put(slab, cladding);
-        }
+    private static void registerWallCladding(BlockVerticalSlab slab) {
+        Block source = slab.source;
+        GameRegistry.UniqueIdentifier id = GameRegistry.findUniqueIdentifierFor(source);
+        if (id == null || !supportsWallCladding(source, id)) return;
+        int meta = slab.getSourceMetadata();
+        BlockWallCladding cladding = slab instanceof BlockMetaVerticalSlab
+                ? new BlockMetaWallCladding(source, meta) : new BlockWallCladding(source);
+        String name = "WallCladding_" + id.modId + "_" + id.name + "_" + meta;
+        GameRegistry.registerBlock(cladding.setBlockName(name), BlockWallCladding.ItemWallCladding.class, name);
+        WALL_CLADDINGS.put(slab, cladding);
     }
 
     private static boolean supportsWallCladding(Block source, GameRegistry.UniqueIdentifier id) {
@@ -599,6 +597,7 @@ public final class BlockRegistry {
                     || source == MboBlocks.endbrick || source == MboBlocks.firedClay;
         }
         if ("Thaumcraft".equals(id.modId)) return "blockCosmeticSolid".equals(id.name);
+        if ("caveabyss".equals(id.modId)) return CaveBuildingBlocks.supportsCladding(id.name);
         if (!"minefantasy2".equals(id.modId)) return false;
         switch (id.name) {
             case "mud_brick":
@@ -656,6 +655,7 @@ public final class BlockRegistry {
             registerVerticalSlab(slab, 0);
             registerQuarterShape(slab, false, QUARTER_COLUMNS);
             registerQuarterShape(slab, true, QUARTER_CUBES);
+            registerWallCladding(slab);
         }
     }
 

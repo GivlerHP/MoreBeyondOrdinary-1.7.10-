@@ -38,6 +38,7 @@ public class BlockWallCladding extends Block {
         this.source = source;
         this.sourceMeta = sourceMeta;
         setStepSound(source.stepSound);
+        slipperiness = source.slipperiness;
         setLightOpacity(0);
         useNeighborBrightness = true;
         setCreativeTab(CreativeTabRegistry.tabMBOblocks);

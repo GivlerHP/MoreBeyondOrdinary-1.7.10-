@@ -18,6 +18,29 @@ public final class CaveBuildingBlocks {
 
     private CaveBuildingBlocks() {}
 
+    public static boolean supportsCladding(String name) {
+        switch (name) {
+            case "deepslate":
+            case "cobbled_deepslate":
+            case "polished_deepslate":
+            case "deepslate_bricks":
+            case "cracked_deepslate_bricks":
+            case "deepslate_tiles":
+            case "cracked_deepslate_tiles":
+            case "chiseled_deepslate":
+            case "smooth_basalt":
+            case "calcite":
+            case "polished_calcite":
+            case "polished_calcite_bricks":
+            case "dripstone_block":
+            case "packed_ice_bricks":
+            case "snow_bricks":
+                return true;
+            default:
+                return false;
+        }
+    }
+
     public static Collection<Block> sources() {
         Map<String, Block> families = new TreeMap<>();
         if (Loader.isModLoaded(MOD)) {

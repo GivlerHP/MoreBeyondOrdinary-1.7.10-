@@ -120,6 +120,9 @@ public final class StoneStairsSmoke {
 
     public static void main(String[] args) throws Exception {
         bootstrap();
+        BlockRegistry.registerCaveAbyssShapes();
+        if (!BlockRegistry.getVerticalSlabs().isEmpty() || !BlockRegistry.getWallCladdings().isEmpty())
+            throw new AssertionError("CaveAbyss shapes registered without CaveAbyss");
         BlockRegistry.registerVanillaStoneShapes();
         BlockRecipeRegistry.registerVanillaStoneSlabs();
         BlockRegistry.orderCreativeTabs();

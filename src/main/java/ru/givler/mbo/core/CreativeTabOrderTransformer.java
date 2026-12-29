@@ -10,8 +10,8 @@ public final class CreativeTabOrderTransformer implements IClassTransformer, Opc
     public byte[] transform(String name, String transformedName, byte[] bytes) {
         if (bytes == null || !("net.minecraft.creativetab.CreativeTabs".equals(transformedName)
                 || "minefantasy.mf2.item.list.CreativeTabMF".equals(transformedName)
-                || "thaumcraft.common.lib.CreativeTabThaumcraft".equals(transformedName)
-                || "biomesoplenty.common.helpers.CreativeTabsBOP".equals(transformedName))) return bytes;
+                || "ru.givler.caveabyss.block.CaveCreativeTab".equals(transformedName)
+                || "thaumcraft.common.lib.CreativeTabThaumcraft".equals(transformedName))) return bytes;
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         boolean changed = false;

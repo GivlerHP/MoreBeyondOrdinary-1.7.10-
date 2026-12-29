@@ -20,6 +20,8 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.ForgeDirection;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
+import ru.givler.mbo.block.BlockBasicFence;
+import ru.givler.mbo.block.BlockBasicWall;
 import ru.givler.mbo.block.Lantern;
 import ru.givler.mbo.registry.BlockRegistry;
 import ru.givler.mbo.config.ColoredLightConfig;
@@ -32,8 +34,10 @@ final class MarineLanternSmoke {
     static final class Anchors extends WorldServer {
         Anchors() { super(null,null,"anchors",0,null,null); }
         boolean floor,ceiling;
+        Block post;
         int meta;
         @Override public Block getBlock(int x,int y,int z) {
+            if (y==39 && post!=null) return post;
             return (floor && y==39 || ceiling && y==41) ? Blocks.stone : Blocks.air;
         }
         @Override public boolean isSideSolid(int x,int y,int z,ForgeDirection face) {
@@ -68,6 +72,20 @@ final class MarineLanternSmoke {
         }
         w.ceiling=false;
         check(lamp.canPlaceBlockAt(w,0,40,0) && lamp.onBlockPlaced(w,0,40,0,2,0,0,0,0)==0,"Floor anchor");
+        w.floor=false;
+        for (Block post : new Block[]{Blocks.fence, Blocks.nether_brick_fence, Blocks.cobblestone_wall,
+                new BlockBasicFence("test_fence",Blocks.planks,0),
+                new BlockBasicWall(Blocks.stone,"test_stone","minecraft:stone")}) {
+            w.post=post;
+            check(lamp.canPlaceBlockOnSide(w,0,40,0,1),"Lantern on "+post.getUnlocalizedName());
+            w.meta=lamp.onBlockPlaced(w,0,40,0,1,.5F,1,.5F,0);
+            check(w.meta==0,"Standing on post");
+            lamp.onNeighborBlockChange(w,0,40,0,post);
+        }
+        w.post=Blocks.fence_gate;
+        check(!lamp.canPlaceBlockAt(w,0,40,0),"Gate is not a post");
+        w.post=null;
+        check(!lamp.canPlaceBlockAt(w,0,40,0),"Removed post");
         check(WaterloggedBlockSupport.supportsWaterlogging(lamp)
                 && WaterloggedBlockSupport.isWaterPermeableModel(lamp),"Underwater lantern");
         Path dir=Paths.get("build/portable-lights");
