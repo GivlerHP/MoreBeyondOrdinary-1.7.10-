@@ -42,6 +42,7 @@ public final class BoatRiderRenderSmoke {
     equal(1F, model.bipedHead.rotateAngleY);
     equal(0.8F, model.bipedRightArm.rotateAngleY);
     equal(-1.25F, model.bipedRightLeg.rotateAngleX);
+    verifyCameraTurn(boat, rider);
     rider.ridingEntity = (EntityMBOBoatSeat) unsafe.allocateInstance(EntityMBOBoatSeat.class);
     rider.rotationYaw = 70F;
     ru.givler.mbo.entity.boat.MBOBoatRiderView.clampView(rider);
@@ -74,6 +75,33 @@ public final class BoatRiderRenderSmoke {
     if (hooks != 1) throw new AssertionError("Thaumometer lens hook count=" + hooks);
     System.out.println("Thaumometer lens ASM check passed.");
   }
+  private static void verifyCameraTurn(EntityMBOBoat boat, EntityPlayerMP rider) {
+    for (int sign : new int[]{-1, 1}) {
+      boat.prevRotationYaw = 179F * sign;
+      boat.rotationYaw = -175F * sign;
+      // A player looking along the rail keeps turning the mouse outward.
+      rider.prevRotationYaw = (179F + 90F) * sign;
+      rider.rotationYaw = (185F + 90F) * sign;
+      for (int frame = 0; frame <= 8; frame++) {
+        rider.setAngles(sign * 20F, 0F);
+        ru.givler.mbo.entity.boat.MBOBoatRiderView.clampView(rider);
+        float partial = frame / 8F;
+        float camera = rider.prevRotationYaw + (rider.rotationYaw - rider.prevRotationYaw) * partial;
+        equal((-91F + 6F * partial) * sign, camera);
+      }
+      boat.prevRotationYaw = 0F;
+      boat.rotationYaw = -6F * sign;
+      rider.prevRotationYaw = rider.rotationYaw = 90F * sign;
+      ru.givler.mbo.entity.boat.MBOBoatRiderView.clampView(rider);
+      equal(90F * sign, rider.prevRotationYaw);
+      equal(84F * sign, rider.rotationYaw);
+      rider.setAngles(-20F * sign, 0F);
+      ru.givler.mbo.entity.boat.MBOBoatRiderView.clampView(rider);
+      equal(87F * sign, rider.prevRotationYaw);
+      equal(81F * sign, rider.rotationYaw);
+    }
+  }
+
   private static void equal(float expected, float actual) {
     if (Math.abs(expected - actual) > 0.0001F) throw new AssertionError(expected + " != " + actual);
   }

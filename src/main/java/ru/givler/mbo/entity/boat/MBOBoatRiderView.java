@@ -15,14 +15,20 @@ public final class MBOBoatRiderView {
     if (!(rider.ridingEntity instanceof EntityMBOBoat)) return;
     EntityMBOBoat boat = (EntityMBOBoat) rider.ridingEntity;
     if (boat.riddenByEntity != rider) return;
-    float yaw = boat.rotationYaw + MathHelper.clamp_float(
-        MathHelper.wrapAngleTo180_float(rider.rotationYaw - boat.rotationYaw), -90F, 90F);
-    rider.prevRotationYaw += MathHelper.wrapAngleTo180_float(yaw - rider.rotationYaw);
+    // Mouse input updates both yaw samples. Keep the previous limit attached
+    // to the previous hull heading, even when the boat crosses the yaw seam.
+    float previous = clampYaw(rider.prevRotationYaw, boat.prevRotationYaw);
+    float yaw = clampYaw(rider.rotationYaw, boat.rotationYaw);
+    rider.prevRotationYaw = yaw + MathHelper.wrapAngleTo180_float(previous - yaw);
     rider.rotationYaw = yaw;
     if (rider instanceof EntityLivingBase) {
       EntityLivingBase living = (EntityLivingBase) rider;
       living.rotationYawHead = yaw;
       living.renderYawOffset = boat.rotationYaw;
     }
+  }
+
+  private static float clampYaw(float yaw, float heading) {
+    return heading + MathHelper.clamp_float(MathHelper.wrapAngleTo180_float(yaw - heading), -90F, 90F);
   }
 }
