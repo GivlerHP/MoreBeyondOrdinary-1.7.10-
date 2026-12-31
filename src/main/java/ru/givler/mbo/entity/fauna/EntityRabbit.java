@@ -156,31 +156,9 @@ public class EntityRabbit extends EntityAnimal {
 
   @Override
   public IEntityLivingData onSpawnWithEgg(IEntityLivingData livingdata) {
-    BiomeGenBase biome = worldObj.getBiomeGenForCoords((int) posX, (int) posZ);
-    List<BiomeDictionary.Type> types = Arrays.asList(BiomeDictionary.getTypesForBiome(biome));
-    if (types.contains(BiomeDictionary.Type.SANDY)) {
-      setRabbitType(RabbitTypes.GOLD.ordinal());
-    } else if (types.contains(BiomeDictionary.Type.SNOWY)) {
-      setRabbitType(
-          rand.nextBoolean() ? RabbitTypes.WHITE.ordinal() : RabbitTypes.WHITE_SPLOTCHED.ordinal());
-    } else if (types.contains(BiomeDictionary.Type.PLAINS)
-        || types.contains(BiomeDictionary.Type.FOREST)) {
-      int type = rand.nextInt(3);
-      switch (type) {
-        case 0:
-          type = RabbitTypes.BLACK.ordinal();
-          break;
-        case 1:
-          type = RabbitTypes.BROWN.ordinal();
-          break;
-        case 2:
-          type = RabbitTypes.SALT.ordinal();
-          break;
-      }
-      setRabbitType(type);
-    } else {
-      setRabbitType(rand.nextInt(6));
-    }
+    int breed=Breeds.climate(worldObj.getBiomeGenForCoords(net.minecraft.util.MathHelper.floor_double(posX),net.minecraft.util.MathHelper.floor_double(posZ)));
+    int[] coats=breed==1?new int[]{1,3}:breed==2?new int[]{4}:new int[]{0,2,5};
+    setRabbitType(coats[rand.nextInt(coats.length)]);
     return super.onSpawnWithEgg(livingdata);
   }
 
@@ -330,6 +308,7 @@ public class EntityRabbit extends EntityAnimal {
 
   public void setRabbitType(int type) {
     dataWatcher.updateObject(18, (byte) type);
+    getEntityData().setByte(Breeds.KEY,(byte)Breeds.get(this));
   }
 
   @Override

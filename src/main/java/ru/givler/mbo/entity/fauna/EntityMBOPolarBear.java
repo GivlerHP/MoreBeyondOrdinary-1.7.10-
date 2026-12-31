@@ -16,10 +16,13 @@ import net.minecraft.world.World;
 import ru.givler.mbo.config.MobSpawnConfig;
 
 /** Neutral adult, protective parent and fleeing cub; anger survives saving the world. */
-public final class EntityMBOPolarBear extends EntityAnimal {
+public class EntityMBOPolarBear extends EntityAnimal {
   private int angerTicks, warningTicks;
   private UUID angerTarget;
   private float stand, previousStand;
+
+  protected String habitat(){return "polar_bear";}
+  protected EntityMBOPolarBear cub(){return new EntityMBOPolarBear(worldObj);}
 
   public EntityMBOPolarBear(World world) {
     super(world);
@@ -61,7 +64,7 @@ public final class EntityMBOPolarBear extends EntityAnimal {
 
   @Override
   public EntityAgeable createChild(EntityAgeable parent) {
-    return new EntityMBOPolarBear(worldObj);
+    return cub();
   }
 
   @Override
@@ -93,7 +96,7 @@ public final class EntityMBOPolarBear extends EntityAnimal {
       if (!isChild()) anger(attacker);
       List<EntityMBOPolarBear> bears =
           worldObj.getEntitiesWithinAABB(EntityMBOPolarBear.class, boundingBox.expand(20, 10, 20));
-      for (EntityMBOPolarBear bear : bears) if (!bear.isChild()) bear.anger(attacker);
+      for (EntityMBOPolarBear bear : bears) if (bear.getClass()==getClass() && !bear.isChild()) bear.anger(attacker);
     }
     return hurt;
   }
@@ -136,7 +139,7 @@ public final class EntityMBOPolarBear extends EntityAnimal {
           List<EntityMBOPolarBear> nearby =
               worldObj.getEntitiesWithinAABB(EntityMBOPolarBear.class, boundingBox.expand(8, 4, 8));
           for (EntityMBOPolarBear bear : nearby)
-            if (bear.isChild()) {
+            if (bear.getClass()==getClass() && bear.isChild()) {
               defend = true;
               break;
             }
@@ -166,7 +169,7 @@ public final class EntityMBOPolarBear extends EntityAnimal {
         y = MathHelper.floor_double(boundingBox.minY),
         z = MathHelper.floor_double(posZ);
     Block ground = worldObj.getBlock(x, y - 1, z);
-    return MobSpawnConfig.allowsPosition("polar_bear", worldObj, x, y, z)
+    return MobSpawnConfig.allowsPosition(habitat(), worldObj, x, y, z)
         && (ground == Blocks.grass
             || ground == Blocks.snow
             || ground == Blocks.ice

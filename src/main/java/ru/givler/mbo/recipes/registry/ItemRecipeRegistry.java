@@ -56,6 +56,8 @@ public final class ItemRecipeRegistry {
     }
 
     private static void registerItems() {
+        if (!Loader.isModLoaded("minefantasy2") || GameRegistry.findBlock("minefantasy2","poultry_trough")==null)
+            GameRegistry.addRecipe(new ItemStack(MboBlocks.hayNest), "W W", "WWW", 'W', Items.wheat);
         GameRegistry.addRecipe(new ItemStack(MboBlocks.prismarine,1,0),"SS","SS",'S',MboItems.prismarineShard);
         GameRegistry.addRecipe(new ItemStack(MboBlocks.prismarine,1,1),"SSS","SSS","SSS",'S',MboItems.prismarineShard);
         GameRegistry.addRecipe(new ItemStack(MboBlocks.prismarine,1,2),"SSS","SIS","SSS",'S',MboItems.prismarineShard,'I',new ItemStack(Items.dye,1,0));
@@ -74,6 +76,8 @@ public final class ItemRecipeRegistry {
         if (!ru.givler.mbo.integration.minefantasy2.MineFantasyCompat.isLoaded()) {
             GameRegistry.addSmelting(MboItems.oysterMeat, new ItemStack(MboItems.cookedOyster), .35F);
         }
+        GameRegistry.addSmelting(MboItems.duckRaw, new ItemStack(MboItems.duckCooked), 0.35F);
+        GameRegistry.addSmelting(MboItems.muttonRaw, new ItemStack(MboItems.muttonCooked), 0.35F);
         GameRegistry.addSmelting(MboItems.rabbitRaw, new ItemStack(MboItems.rabbitCooked), 0.35F);
         GameRegistry.addShapelessRecipe(new ItemStack(MboItems.rabbitStew), MboItems.rabbitCooked, Items.carrot,
                 Items.baked_potato, Blocks.brown_mushroom, Items.bowl);

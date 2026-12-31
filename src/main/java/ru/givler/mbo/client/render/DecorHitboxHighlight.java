@@ -11,6 +11,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.client.event.DrawBlockHighlightEvent;
 import org.lwjgl.opengl.GL11;
 import ru.givler.mbo.block.BlockDecorModel;
+import ru.givler.mbo.block.fauna.BlockClutch;
 import ru.givler.mbo.block.model.BlockModelCollision;
 import ru.givler.mbo.tileentity.TileEntityModelCollision;
 
@@ -45,8 +46,15 @@ public final class DecorHitboxHighlight {
                 ox = part.getOwnerX(); oy = part.getOwnerY(); oz = part.getOwnerZ();
             }
         }
-        if (owner == null || !(owner.hasModelParts() || owner.hasMultipartCollisionBoxes())
-                || world.getBlock(ox, oy, oz) != owner) return;
+        float[] outline;
+        if (block instanceof BlockClutch) {
+            outline = ((BlockClutch)block).outline(world.getBlockMetadata(ox,oy,oz));
+            if (outline == null) return;
+        } else {
+            if (owner == null || !(owner.hasModelParts() || owner.hasMultipartCollisionBoxes())
+                    || world.getBlock(ox, oy, oz) != owner) return;
+            outline = owner.getModelOutline(world,ox,oy,oz,event.partialTicks);
+        }
 
         final double px = player.lastTickPosX + (player.posX - player.lastTickPosX) * event.partialTicks;
         final double py = player.lastTickPosY + (player.posY - player.lastTickPosY) * event.partialTicks;
@@ -62,11 +70,10 @@ public final class DecorHitboxHighlight {
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glDepthMask(false);
         final double grow = 0.002;
-        float[] outline = model.getModelOutline(w,bx,by,bz,event.partialTicks);
         if (outline != null) {
             net.minecraft.client.renderer.Tessellator t = net.minecraft.client.renderer.Tessellator.instance;
             t.startDrawing(GL11.GL_LINES);
-            t.setTranslation(bx - px, by - py + model.outlineLift(), bz - pz);
+            t.setTranslation(bx - px, by - py + (model == null ? 0 : model.outlineLift()), bz - pz);
             for (int i = 0; i < outline.length; i += 3) t.addVertex(outline[i], outline[i + 1], outline[i + 2]);
             t.draw();
             t.setTranslation(0, 0, 0);

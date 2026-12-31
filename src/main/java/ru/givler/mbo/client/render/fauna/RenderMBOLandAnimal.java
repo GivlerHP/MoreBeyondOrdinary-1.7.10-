@@ -51,6 +51,11 @@ public final class RenderMBOLandAnimal extends RenderLiving {
   @Override
   protected ResourceLocation getEntityTexture(Entity entity) {
     boolean baby = ((EntityAnimal) entity).isChild();
+    if (!baby && entity instanceof ru.givler.mbo.entity.fauna.EntityMBOGoat){
+      int coat=ru.givler.mbo.entity.fauna.Breeds.get(entity)==1?0:1+ru.givler.mbo.entity.fauna.Breeds.coat(entity,2);
+      if(((ru.givler.mbo.entity.fauna.EntityMBOGoat)entity).screaming())return BreedRenderers.skin("goat"+(11+10*coat));
+      if(coat>0)return BreedRenderers.skin("goat"+(1+coat));
+    }
     String texture = species;
     if (entity instanceof EntityMBOPanda) {
       int variant = ((EntityMBOPanda) entity).variant();

@@ -1,4 +1,24 @@
 {
+  "entity.duck.ambient": {
+    "category": "neutral",
+    "sounds": ["mbo:entity/duck/quack0", "mbo:entity/duck/quack1", "mbo:entity/duck/quack2", "mbo:entity/duck/quack3", "mbo:entity/duck/quack4"]
+  },
+  "entity.duck.hurt": {
+    "category": "neutral",
+    "sounds": ["mbo:entity/duck/hurt0", "mbo:entity/duck/hurt1", "mbo:entity/duck/hurt2"]
+  },
+  "entity.duck.death": {
+    "category": "neutral",
+    "sounds": ["mbo:entity/duck/death0", "mbo:entity/duck/death1"]
+  },
+  "entity.duck.splash": {
+    "category": "neutral",
+    "sounds": ["mbo:entity/duck/splash0", "mbo:entity/duck/splash1", "mbo:entity/duck/splash2"]
+  },
+  "entity.duck.flap": {
+    "category": "neutral",
+    "sounds": ["mbo:entity/duck/flap0", "mbo:entity/duck/flap1", "mbo:entity/duck/flap2"]
+  },
   "campfire.crackle": {
     "category": "block",
     "sounds": [

@@ -84,6 +84,9 @@ public final class MobSpawnConfig {
       add(config, "frog", 10, 2, 5, 0, 255, 9);
       add(config, "tadpole", 0, 1, 1, 0, 255, 0);
       add(config, "camel", 1, 1, 1, 0, 255, 9);
+      add(config, "brown_bear", 2, 1, 2, 0, 255, 9);
+      add(config, "black_bear", 2, 1, 2, 0, 255, 9);
+      add(config, "duck", 8, 2, 5, 0, 255, 9);
       add(config, "polar_bear", 1, 1, 2, 0, 255, 9);
       add(config, "panda", 10, 1, 2, 0, 255, 9);
       add(config, "goat", 5, 1, 3, 0, 255, 9);

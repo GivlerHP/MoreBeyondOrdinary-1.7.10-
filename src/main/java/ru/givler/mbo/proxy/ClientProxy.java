@@ -564,6 +564,7 @@ public class ClientProxy extends CommonProxy {
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOSalmon.class, new RenderMBOFish());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOTropicalFish.class, new RenderMBOFish());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOPufferfish.class, new RenderMBOFish());
+    ru.givler.mbo.client.render.fauna.BreedRenderers.register();
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOPolarBear.class, new RenderMBOPolarBear());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOTurtle.class, new RenderMBOTurtle());
     RenderingRegistry.registerEntityRenderingHandler(EntityMBOFrog.class, new RenderMBOFrog(false));
@@ -593,6 +594,7 @@ public class ClientProxy extends CommonProxy {
     int turtleEggRender=RenderingRegistry.getNextAvailableRenderId();
     ((BlockTurtleEgg)MboBlocks.turtleEgg).setRenderType(turtleEggRender);
     RenderingRegistry.registerBlockHandler(new RenderTurtleEgg(turtleEggRender));
+    ru.givler.mbo.client.render.fauna.RenderClutch.register();
   }
 
   private static void invokeOptional(String className, String method) {

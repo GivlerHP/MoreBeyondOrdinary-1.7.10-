@@ -18,6 +18,7 @@ public class MBOCorePlugin implements IFMLLoadingPlugin {
       "ru.givler.mbo.integration.angelica.core.AngelicaSkyTransformer",
       "ru.givler.mbo.integration.angelica.core.AngelicaColorStateTransformer",
       "ru.givler.mbo.integration.angelica.core.AngelicaShaderCompatTransformer",
+      "ru.givler.mbo.core.FaunaBreedTransformer",
       "ru.givler.mbo.core.RandomMobTextureTransformer",
       "ru.givler.mbo.integration.angelica.core.AngelicaCtmTransformer",
       "ru.givler.mbo.integration.angelica.core.AngelicaRenderTransformer",

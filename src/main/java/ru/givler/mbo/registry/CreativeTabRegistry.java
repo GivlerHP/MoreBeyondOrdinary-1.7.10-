@@ -156,6 +156,7 @@ public class CreativeTabRegistry {
           for (net.minecraft.block.Block shelf : MboBlocks.shelves) addIfPresent(list, shelf);
           addIfPresent(list, MboBlocks.observer);
           addIfPresent(list, MboBlocks.leafLitter);
+          addIfPresent(list, MboBlocks.hayNest);
           addIfPresent(list, MboBlocks.turtleEgg);
           addIfPresent(list, MboBlocks.frogspawn);
           addIfPresent(list, MboBlocks.seagrassBlock);
@@ -513,6 +514,11 @@ public class CreativeTabRegistry {
           list.add(new ItemStack(MboItems.foodStrangeFish));
           addIfPresent(list, MboItems.oysterMeat);
           addIfPresent(list, MboItems.cookedOyster);
+          list.add(new ItemStack(MboItems.duckRaw));
+          list.add(new ItemStack(MboItems.duckCooked));
+          list.add(new ItemStack(MboItems.duckEgg));
+          list.add(new ItemStack(MboItems.muttonRaw));
+          list.add(new ItemStack(MboItems.muttonCooked));
           list.add(new ItemStack(MboItems.rabbitRaw));
           list.add(new ItemStack(MboItems.rabbitCooked));
           list.add(new ItemStack(MboItems.rabbitStew));

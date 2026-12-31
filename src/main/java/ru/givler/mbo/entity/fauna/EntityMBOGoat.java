@@ -57,6 +57,7 @@ public final class EntityMBOGoat extends EntityAnimal {
     super.entityInit();
     dataWatcher.addObject(20, Byte.valueOf((byte) 6));
     dataWatcher.addObject(21, Byte.valueOf((byte) 0));
+    dataWatcher.addObject(22, (byte)0);
   }
 
   @Override
@@ -86,6 +87,14 @@ public final class EntityMBOGoat extends EntityAnimal {
   private void flag(int mask, boolean value) {
     int flags = dataWatcher.getWatchableObjectByte(20);
     dataWatcher.updateObject(20, Byte.valueOf((byte) (value ? flags | mask : flags & ~mask)));
+  }
+
+  private int jumpFrame;
+
+  /** Only the planned duration is sent at launch. Contact or interruption cancels the pose. */
+  public float jumpPhase(float partial) {
+    int duration = dataWatcher.getWatchableObjectByte(22);
+    return duration <= 0 ? 0 : MathHelper.clamp_float((jumpFrame - 1 + partial)/duration,0,1);
   }
 
   public float ramHead(float partial) {
@@ -137,6 +146,7 @@ public final class EntityMBOGoat extends EntityAnimal {
         1,
         (rand.nextBoolean() ? screaming() : ((EntityMBOGoat) other).screaming())
             || rand.nextDouble() < .02);
+    Breeds.inherit(baby,this,other);
     baby.resetRamCooldown();
     return baby;
   }
@@ -165,6 +175,7 @@ public final class EntityMBOGoat extends EntityAnimal {
   @Override
   public void onLivingUpdate() {
     super.onLivingUpdate();
+    jumpFrame = dataWatcher.getWatchableObjectByte(22) > 0 ? Math.min(26,jumpFrame+1) : 0;
     previousLowerHead = lowerHead;
     lowerHead =
         MathHelper.clamp_int(
@@ -434,7 +445,7 @@ public final class EntityMBOGoat extends EntityAnimal {
    */
   private final class GoatJump extends EntityAIBase {
     private double vx, vy, vz;
-    private int time;
+    private int time, duration;
     private boolean launched;
 
     GoatJump() {
@@ -486,6 +497,7 @@ public final class EntityMBOGoat extends EntityAnimal {
             }
           }
           if (clear) {
+            duration = ticks;
             vx = horizontalX;
             vy = initialY;
             vz = horizontalZ;
@@ -515,6 +527,7 @@ public final class EntityMBOGoat extends EntityAnimal {
         motionZ = vz;
         onGround = false;
         launched = true;
+        dataWatcher.updateObject(22, (byte)duration);
         velocityChanged = true;
         playSound(sound("long_jump"), 1, 1);
       } else if (launched) {
@@ -524,6 +537,7 @@ public final class EntityMBOGoat extends EntityAnimal {
     }
 
     public void resetTask() {
+      dataWatcher.updateObject(22, (byte)0);
       jumpCooldown = 600 + rand.nextInt(601);
     }
   }

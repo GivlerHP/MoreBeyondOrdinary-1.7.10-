@@ -7,7 +7,7 @@ ext.angelicaDevJar = file('.angelica-dev/libs/angelica-2.2.47-dev.jar')
 def oldChickenJars = ['CodeChickenCore-1.7.10-1.0.7.48-universal.jar',
         'CodeChickenLib-1.7.10-1.1.3.141-universal.jar',
         'NotEnoughItems-1.7.10-1.0.5.120-universal.jar']
-def supersededThaumcraftJars = ['Thaumcraft-4-Ariamis-4.2.4.0-deobf.jar', 'Thaumic-Dyes-deobf.jar', 'Thaumic-Dyes-1.4-deobf.jar']
+def supersededThaumcraftJars = ['Thaumcraft-4-Ariamis-4.2.5.5-deobf.jar', 'Thaumcraft-4-Ariamis-4.2.4.0-deobf.jar', 'Thaumic-Dyes-deobf.jar', 'Thaumic-Dyes-1.4-deobf.jar']
 configurations { angelicaDevTools }
 
 dependencies {

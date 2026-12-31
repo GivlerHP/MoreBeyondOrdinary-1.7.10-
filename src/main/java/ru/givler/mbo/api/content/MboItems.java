@@ -72,6 +72,7 @@ public final class MboItems {
     public static Item foodBacon, foodBlackBread, foodFreshBread, foodBurger, foodChowder, foodSoup,
             foodCheese, foodDeliciousChicken, foodDeliciousSalad, foodDivineSteak, foodFriedSausage,
             foodMeatPie, foodStrangeFish, rabbitRaw, rabbitCooked, rabbitStew;
+    public static Item duckRaw, duckCooked, duckEgg, muttonRaw, muttonCooked;
 
     // Drinks
     public static Item drinkWine, drinkMulledWine, drinkAle, drinkBeer, drinkBarrelBeer, drinkMead,

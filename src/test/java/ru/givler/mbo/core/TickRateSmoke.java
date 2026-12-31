@@ -32,9 +32,12 @@ public final class TickRateSmoke {
       try { clock.setRate(invalid, 3006000000L); throw new AssertionError("Accepted invalid rate"); }
       catch (IllegalArgumentException expected) { }
     }
-    TickRateHooks.setClientRate(200);
-    if (TickRateHooks.clientTicksPerSecond(20F) != 200F || TickRateHooks.clientTickLimit() != 100)
-      throw new AssertionError("Client pacing and catch-up cap must scale together");
+    for (int rate : new int[]{1, 10, 19, 20, 21, 60, 200, 1000, 0, -1, 1001}) {
+      TickRateHooks.setClientRate(rate);
+      int expected = rate < 1 ? 20 : Math.min(rate, 20);
+      if (TickRateHooks.clientTicksPerSecond(20F) != expected || TickRateHooks.clientTickLimit() != 10)
+        throw new AssertionError("Unexpected client pacing at server rate " + rate);
+    }
     TickRateHooks.setClientRate(20);
     if (TickRateHooks.clientTicksPerSecond(20F) != 20F || TickRateHooks.clientTickLimit() != 10)
       throw new AssertionError("Disconnect reset must restore vanilla client pacing");

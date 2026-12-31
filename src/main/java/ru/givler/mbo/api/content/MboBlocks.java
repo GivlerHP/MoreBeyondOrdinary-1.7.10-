@@ -87,6 +87,7 @@ public final class MboBlocks {
 
     // Nature and fauna
     public static Block oyster, oysterShell, seaPickle, blueIce, suspiciousSand, suspiciousGravel, decoratedPot;
+    public static Block hayNest, groundClutch;
     public static Block leafLitter, bouncyBrownMushroomBlock, bouncyRedMushroomBlock, powderSnow, turtleEgg,
             frogspawn, froglight, seagrassBlock, glowshroom;
 

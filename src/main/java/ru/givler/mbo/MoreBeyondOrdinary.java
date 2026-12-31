@@ -83,6 +83,8 @@ public class MoreBeyondOrdinary {
     MinecraftForge.EVENT_BUS.register(new ru.givler.mbo.entity.monster.EntityMBODrowned.Events());
     EntityMobRegistry.registerEntities();
     MinecraftForge.EVENT_BUS.register(new FaunaEvents());
+    MinecraftForge.EVENT_BUS.register(new ru.givler.mbo.entity.fauna.Breeds());
+    MinecraftForge.EVENT_BUS.register(new ru.givler.mbo.entity.fauna.LayEgg.Events());
     ru.givler.mbo.network.packet.PacketWardrobe.Events wardrobeEvents = new ru.givler.mbo.network.packet.PacketWardrobe.Events();
     MinecraftForge.EVENT_BUS.register(wardrobeEvents);
     FMLCommonHandler.instance().bus().register(wardrobeEvents);
@@ -116,6 +118,11 @@ public class MoreBeyondOrdinary {
     proxy.init(event);
     VanillaBlockReplacer.restrictTrapdoorRecipeToOak();
     NetworkRegistry.INSTANCE.registerGuiHandler(this, new MboGuiHandler());
+  }
+
+  @Mod.EventHandler
+  public void recipesReady(cpw.mods.fml.common.event.FMLLoadCompleteEvent event) {
+    ru.givler.mbo.recipes.EggRecipes.install();
   }
 
   @Mod.EventHandler

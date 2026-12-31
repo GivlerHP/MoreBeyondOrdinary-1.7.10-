@@ -23,6 +23,16 @@ public final class FoodRegistry {
      */
     /** Pre-init. */
     public static void register() {
+        MboItems.duckRaw = new ItemFood("DuckRaw", "food/duck", 3, 0.3F, 64, true);
+        MboItems.duckCooked = new ItemFood("DuckCooked", "food/cooked_duck", 7, 0.65F, 64, true);
+        MboItems.muttonRaw = new ItemFood("MuttonRaw", "food/mutton", 2, 0.3F, 64, true);
+        MboItems.muttonCooked = new ItemFood("MuttonCooked", "food/cooked_mutton", 6, 0.8F, 64, true);
+        MboItems.duckEgg = new ru.givler.mbo.item.fauna.ItemDuckEgg();
+        net.minecraftforge.oredict.OreDictionary.registerOre("listAllegg", MboItems.duckEgg);
+        net.minecraftforge.oredict.OreDictionary.registerOre("listAllmuttonraw", MboItems.muttonRaw);
+        net.minecraftforge.oredict.OreDictionary.registerOre("listAllmuttoncooked", MboItems.muttonCooked);
+        net.minecraftforge.oredict.OreDictionary.registerOre("listAllchickenraw", MboItems.duckRaw);
+        net.minecraftforge.oredict.OreDictionary.registerOre("listAllchickencooked", MboItems.duckCooked);
         MboItems.rabbitRaw = new ItemFood("RabbitRaw", "food/rabbit", 3, 0.3F, 64, true);
         MboItems.rabbitCooked = new ItemFood("RabbitCooked", "food/cooked_rabbit", 5, 0.6F, 64, true);
         MboItems.rabbitStew = new ItemSoup(10).setUnlocalizedName("RabbitStew")

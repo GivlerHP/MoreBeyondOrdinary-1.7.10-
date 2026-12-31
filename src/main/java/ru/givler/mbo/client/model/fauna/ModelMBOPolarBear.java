@@ -17,12 +17,29 @@ public final class ModelMBOPolarBear extends ModelBase implements TrapPoseModel 
   private final boolean cub;
 
   public ModelMBOPolarBear(boolean cub) {
+    this(cub, false);
+  }
+
+  public ModelMBOPolarBear(boolean cub, boolean forest) {
     this.cub = cub;
-    textureWidth = cub ? 64 : 128;
+    textureWidth = cub && !forest ? 64 : 128;
     textureHeight = 64;
     head = new ModelRenderer(this);
     body = new ModelRenderer(this);
-    if (cub) {
+    if (cub && forest) {
+      // Excalibur supplies a 128x64 adult hide for these colours. Map each region
+      // onto the cub's own dimensions without scaling the skeleton or its pivots.
+      patch(head,0,0,7,7,7, -3,-2.625F,-4.25F,6,5,4);
+      patch(head,0,44,5,3,3, -2,.375F,-6.25F,4,2,2);
+      patch(head,26,0,2,2,1, -4,-3.625F,-2.75F,2,2,1);
+      head.mirror = true;
+      patch(head,26,0,2,2,1, 2,-3.625F,-2.75F,2,2,1);
+      patch(body,0,19,14,14,11, -4,-3.5F,-6,8,7,12);
+      for (int i=0; i<4; i++) {
+        legs[i] = new ModelRenderer(this);
+        patch(legs[i],50,i<2 ? 22 : 40,4,10,i<2 ? 8 : 6, -1.5F,-.5F,-1.5F,3,3,3);
+      }
+    } else if (cub) {
       box(head, 0, 0, -3, -2.625F, -4.25F, 6, 5, 4);
       box(head, 20, 3, -2, .375F, -6.25F, 4, 2, 2);
       box(head, 20, 0, -4, -3.625F, -2.75F, 2, 2, 1);
@@ -45,6 +62,19 @@ public final class ModelMBOPolarBear extends ModelBase implements TrapPoseModel 
         box(legs[i], 50, i < 2 ? 22 : 40, -2, 0, -2, 4, 10, i < 2 ? 8 : 6);
       }
     }
+  }
+
+  private static void patch(ModelRenderer part, int u, int v, int w, int h, int d,
+      float x, float y, float z, float width, float height, float depth) {
+    part.cubeList.add(new net.minecraft.client.model.ModelBox(part,u,v,0,0,0,w,h,d,0) {
+      @Override public void render(net.minecraft.client.renderer.Tessellator buffer, float scale) {
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x*scale,y*scale,z*scale);
+        GL11.glScalef(width/w,height/h,depth/d);
+        super.render(buffer,scale);
+        GL11.glPopMatrix();
+      }
+    });
   }
 
   private void box(
@@ -111,5 +141,12 @@ public final class ModelMBOPolarBear extends ModelBase implements TrapPoseModel 
     head.rotationPointY=body.rotationPointY+neckY*MathHelper.cos(turn)-neckZ*MathHelper.sin(turn);
     head.rotationPointZ=body.rotationPointZ+neckY*MathHelper.sin(turn)+neckZ*MathHelper.cos(turn);
     head.rotateAngleX += stand * (float) Math.PI * .15F;
+    if (stand == 0 && paw == 0) {
+      float sniff = FarmPose.forage(bear,age-bear.ticksExisted,amount,241,51);
+      head.rotateAngleY += (.29F*MathHelper.sin(age*.29F)-head.rotateAngleY)*sniff;
+      head.rotateAngleX += (.87F+.07F*MathHelper.sin(age*.82F)-head.rotateAngleX)*sniff;
+      head.rotationPointY += (cub ? 1.2F : 6.3F)*sniff;
+      head.rotationPointZ += (cub ? 1.0F : 2.3F)*sniff;
+    }
   }
 }

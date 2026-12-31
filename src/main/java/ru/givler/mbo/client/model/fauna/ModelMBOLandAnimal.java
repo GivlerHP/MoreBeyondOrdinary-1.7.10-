@@ -76,12 +76,25 @@ public final class ModelMBOLandAnimal extends ModelBase implements TrapPoseModel
     parts.get("left_hind_leg").rotateAngleX = opposite;
     parts.get("right_front_leg").rotateAngleX = opposite;
     int paw = FaunaMineFantasy.trappedPaw(entity);
+    float jumpTilt = 0;
     if (entity instanceof EntityMBOGoat) {
       EntityMBOGoat goat = (EntityMBOGoat) entity;
       parts.get("left_horn").showModel = goat.leftHorn();
       parts.get("right_horn").showModel = goat.rightHorn();
       float ram = goat.ramHead(age - goat.ticksExisted);
       if (paw == 0 && ram > 0) head.rotateAngleX = ram;
+      else if (paw == 0) {
+        float t = goat.jumpPhase(age - goat.ticksExisted);
+        if (t > 0 && t < 1) {
+          float tuck = MathHelper.sin(t*(float)Math.PI);
+          jumpTilt = -21F*MathHelper.sin(t*2*(float)Math.PI);
+          head.rotateAngleX -= jumpTilt*.012F;
+          parts.get("right_front_leg").rotateAngleX = 1.08F*tuck;
+          parts.get("left_front_leg").rotateAngleX = 1.08F*tuck;
+          parts.get("right_hind_leg").rotateAngleX = -.82F*tuck;
+          parts.get("left_hind_leg").rotateAngleX = -.82F*tuck;
+        }
+      }
     }
     if (paw != 0) {
       animateCaught(paw, age, FaunaMineFantasy.struggle(entity, age - entity.ticksExisted));
@@ -89,6 +102,13 @@ public final class ModelMBOLandAnimal extends ModelBase implements TrapPoseModel
       if (baby) babyWalk(phase, amount);
       animateFox((EntityMBOFox) entity, age);
     } else if (entity instanceof EntityMBOPanda) animatePanda((EntityMBOPanda) entity, age);
+    if (jumpTilt != 0) {
+      float y = parts.get("body").rotationPointY*scale;
+      GL11.glPushMatrix();
+      GL11.glTranslatef(0,y,0);
+      GL11.glRotatef(jumpTilt,1,0,0);
+      GL11.glTranslatef(0,-y,0);
+    }
     for (Part part : definition.parts)
       if (part.parent == null) {
         ModelRenderer model = parts.get(part.name);
@@ -105,6 +125,7 @@ public final class ModelMBOLandAnimal extends ModelBase implements TrapPoseModel
           GL11.glPopMatrix();
         }
       }
+    if (jumpTilt != 0) GL11.glPopMatrix();
   }
 
   private void animatePanda(EntityMBOPanda panda, float age) {

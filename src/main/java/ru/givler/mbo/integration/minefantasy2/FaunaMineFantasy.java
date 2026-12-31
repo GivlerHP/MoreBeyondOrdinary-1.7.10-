@@ -11,15 +11,19 @@ import ru.givler.mbo.entity.fauna.EntityMBOFox;
 /** Registry-based optional integration: no MF2 classes are loaded when the mod is absent. */
 public final class FaunaMineFantasy {
   private static Block berryBush;
+  private static Block poultryTrough;
+  public static Block poultryTrough() { return poultryTrough; }
   private static Item berries, juicyBerries;
 
   private FaunaMineFantasy() {}
 
   public static void init() {
     berryBush = null;
+    poultryTrough = null;
     berries = null;
     juicyBerries = null;
     if (!Loader.isModLoaded("minefantasy2")) return;
+    poultryTrough = GameRegistry.findBlock("minefantasy2", "poultry_trough");
     berryBush = GameRegistry.findBlock("minefantasy2", "berries");
     berries = GameRegistry.findItem("minefantasy2", "MF2_food_berries");
     juicyBerries = GameRegistry.findItem("minefantasy2", "MF2_food_berriesJuicy");

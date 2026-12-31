@@ -403,6 +403,11 @@ public final class BlockRegistry {
 
         MboBlocks.powderSnow = new BlockPowderSnow();
         GameRegistry.registerBlock(MboBlocks.powderSnow, "powder_snow");
+        MboBlocks.hayNest = new ru.givler.mbo.block.fauna.BlockClutch(true);
+        MboBlocks.groundClutch = new ru.givler.mbo.block.fauna.BlockClutch(false);
+        GameRegistry.registerBlock(MboBlocks.hayNest, "hay_nest");
+        GameRegistry.registerBlock(MboBlocks.groundClutch, null, "ground_clutch");
+        GameRegistry.registerTileEntity(ru.givler.mbo.tileentity.TileClutch.class, "mbo:clutch");
         MboBlocks.turtleEgg = new BlockTurtleEgg();
         GameRegistry.registerBlock(MboBlocks.turtleEgg, ItemTurtleEgg.class, "turtle_egg");
         MboBlocks.frogspawn = new BlockFrogspawn();

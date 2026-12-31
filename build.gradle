@@ -36,7 +36,7 @@ repositories {
     flatDir { dirs 'libs' }
 }
 
-ext.mf2DevName = "MF2-2.12.1.7-deobf"
+ext.mf2DevName = "MF2-2.12.1.24-deobf"
 apply from: 'gradle/angelica-dev.gradle'
 
 dependencies {
@@ -51,7 +51,7 @@ dependencies {
     implementation name: "AntiqueAtlas-deobf"
     implementation name: 'AriamisBOB'
     implementation name: "CustomNPC-Plus-1.10.2"
-    implementation name: "Thaumcraft-4-Ariamis-4.2.5.5-deobf"
+    implementation name: "Thaumcraft-4-Ariamis-4.3.0.0-deobf"
     implementation name: "Thaumic-Dyes-1.5-deobf"
     implementation name: "Carpentersblocks-1.0.0.0-deobf"
     implementation ("com.github.GTNewHorizons:waila:1.19.30:dev") { transitive = false }

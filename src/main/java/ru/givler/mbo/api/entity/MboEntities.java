@@ -25,6 +25,7 @@ public final class MboEntities {
     private MboEntities() {}
 
     public static final String DOLPHIN = "dolphin", NAUTILUS = "nautilus";
+    public static final String DUCK="duck", BROWN_BEAR="brown_bear", BLACK_BEAR="black_bear";
     public static final String STONE_GOLEM = "stone_golem", RABBIT = "rabbit", COD = "cod", SALMON = "salmon",
             TROPICAL_FISH = "tropical_fish", PUFFERFISH = "pufferfish", POLAR_BEAR = "polar_bear",
             TURTLE = "turtle", FROG = "frog", TADPOLE = "tadpole", GOAT = "goat", PANDA = "panda",
@@ -42,6 +43,9 @@ public final class MboEntities {
         TYPES.put(SALMON, EntityMBOSalmon.class);
         TYPES.put(TROPICAL_FISH, EntityMBOTropicalFish.class);
         TYPES.put(PUFFERFISH, EntityMBOPufferfish.class);
+        TYPES.put(DUCK, ru.givler.mbo.entity.fauna.EntityMBODuck.class);
+        TYPES.put(BROWN_BEAR, ru.givler.mbo.entity.fauna.EntityMBOBrownBear.class);
+        TYPES.put(BLACK_BEAR, ru.givler.mbo.entity.fauna.EntityMBOBlackBear.class);
         TYPES.put(POLAR_BEAR, EntityMBOPolarBear.class);
         TYPES.put(TURTLE, EntityMBOTurtle.class);
         TYPES.put(FROG, EntityMBOFrog.class);
@@ -110,6 +114,7 @@ public final class MboEntities {
     public static boolean is(Entity entity, String id) {
         Class<? extends Entity> type = TYPES.get(id);
         if (type == null || !type.isInstance(entity)) return false;
+        if (POLAR_BEAR.equals(id)) return entity.getClass()==EntityMBOPolarBear.class;
         return !SNOW_FOX.equals(id) || ((EntityMBOFox) entity).snowy();
     }
 

@@ -53,6 +53,10 @@ public class EntityMobRegistry {
         registerEntity(ru.givler.mbo.entity.monster.EntityMBODrowned.class, "MBODrowned", 0x8ff1d7, 0x799c65, 3);
         registerEntity(EntityMBODolphin.class,"MBODolphin",0x223b4d,0xf9f9f9,2);
         registerEntity(EntityMBONautilus.class,"MBONautilus",0xeae1bf,0xb45639,2);
+        registerEntity(EntityMBOBrownBear.class,"MBOBrownBear",0x563624,0xa77747,3);
+        registerEntity(EntityMBOBlackBear.class,"MBOBlackBear",0x241e20,0x795840,3);
+        registerEntity(EntityMBODuck.class,"MBODuck",0x275343,0xd5a84a,1);
+        EntityRegistry.registerModEntity(EntityDuckEgg.class,"DuckEgg",ModEntityIds.next(),MoreBeyondOrdinary.instance,64,2,true);
         EntityRegistry.registerModEntity(ru.givler.mbo.entity.EntityDecorSeat.class,"DecorSeat",ModEntityIds.next(),MoreBeyondOrdinary.instance,64,1,false);
 
 
@@ -73,6 +77,10 @@ public class EntityMobRegistry {
 
     public static void registerConfiguredSpawns() {
         MobSpawnConfig.registerUndeadSpawns();
+        Breeds.habitats();
+        MobSpawnConfig.register("brown_bear",EntityMBOBrownBear.class,EnumCreatureType.creature);
+        MobSpawnConfig.register("black_bear",EntityMBOBlackBear.class,EnumCreatureType.creature);
+        MobSpawnConfig.register("duck",EntityMBODuck.class,EnumCreatureType.creature);
         MobSpawnConfig.register("stone_golem", EntityStoneGolem.class, EnumCreatureType.monster);
         MobSpawnConfig.register("rabbit", EntityRabbit.class, EnumCreatureType.creature);
         MobSpawnConfig.register("polar_bear", EntityMBOPolarBear.class, EnumCreatureType.creature);

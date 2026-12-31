@@ -42,17 +42,17 @@ local.properties
 /logs
 /.ref
 /docs/*
-!/docs/cutscenes.md
+/docs/cutscenes.md
 /tools/*
-!/tools/build_torture_hitboxes.py
-!/tools/import_lastdawn_models.py
-!/tools/ExtractCrucible.java
-!/tools/ocean.py
-!/docs/ocean-audit.md
+/tools/build_torture_hitboxes.py
+/tools/import_lastdawn_models.py
+/tools/ExtractCrucible.java
+/tools/ocean.py
+/docs/ocean-audit.md
 /config-examples
 /shaderpacks
 /art-backups
-
+/models
 # Eclipse Core
 .project
 

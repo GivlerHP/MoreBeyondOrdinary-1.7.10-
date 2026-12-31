@@ -23,7 +23,9 @@ public final class TickRateHooks {
   public static void setServerRate(int rate) { SERVER.setRate(rate, System.nanoTime()); }
 
   public static void setClientRate(int rate) {
-    clientRate = rate >= 1 && rate <= 1000 ? rate : 20;
+    // runTick also advances player physics, held-item repeats and GUI input.
+    // Slow motion still follows the server, fast-forward runs on the server alone.
+    clientRate = rate >= 1 && rate < 20 ? rate : 20;
   }
 
   public static float clientTicksPerSecond(float vanillaRate) {
@@ -32,6 +34,6 @@ public final class TickRateHooks {
 
   public static int clientTickLimit() {
     if (LocalEntryPause.previewing()) return 1;
-    return Math.max(10, (clientRate + 1) / 2);
+    return 10;
   }
 }

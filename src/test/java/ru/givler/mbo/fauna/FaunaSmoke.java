@@ -26,6 +26,8 @@ import net.minecraft.world.WorldProviderSurface;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
 import ru.givler.mbo.client.model.fauna.*;
+import ru.givler.mbo.block.fauna.BlockClutch;
+import ru.givler.mbo.tileentity.TileClutch;
 import ru.givler.mbo.config.MobSpawnConfig;
 import ru.givler.mbo.entity.fauna.*;
 import ru.givler.mbo.integration.minefantasy2.FaunaItemRendering;
@@ -74,6 +76,7 @@ public final class FaunaSmoke {
     ItemStack layeredStack = new ItemStack(layeredTool);
     if (FaunaItemRendering.spriteIcon(layeredStack, 1) != haftLayer)
       throw new AssertionError("Fox mouth must select the real stack-dependent haft layer");
+    BreedSmoke.run();
     EntityMBOTropicalFish source = new EntityMBOTropicalFish(null);
     if (source.getItemIcon(layeredStack, 1) != baseLayer)
       throw new AssertionError(
@@ -636,6 +639,15 @@ public final class FaunaSmoke {
         (AquaticWorld) ((Unsafe) unsafeField.get(null)).allocateInstance(AquaticWorld.class);
     waterWorld.isRemote = true;
     provider.set(waterWorld, new WorldProviderSurface());
+    Field storage = World.class.getDeclaredField("perWorldStorage");
+    storage.setAccessible(true);
+    storage.set(waterWorld, new net.minecraft.world.storage.MapStorage(null));
+    waterWorld.playerEntities = new ArrayList();
+    checkDuckMovement(waterWorld);
+    checkDuckTrust(waterWorld, (Unsafe) unsafeField.get(null));
+    ru.givler.mbo.entity.fauna.PoultryTimingSmoke.check();
+    checkClutches();
+    ru.givler.mbo.entity.fauna.ShelterSmoke.check((Unsafe)unsafeField.get(null));
     FaunaHabitatSmoke.check(waterWorld);
     FaunaSpawnSmoke.check(waterWorld);
     waterWorld.waterPresent = true;
@@ -754,6 +766,184 @@ public final class FaunaSmoke {
     }
   }
 
+  private static void checkClutches() throws Exception {
+    Field block = net.minecraft.tileentity.TileEntity.class.getDeclaredField("blockType");
+    block.setAccessible(true);
+    Item duck = new Item(), chicken = new Item();
+    ItemStack plain = new ItemStack(duck), domestic = new ItemStack(duck);
+    domestic.setTagCompound(new NBTTagCompound());
+    domestic.getTagCompound().setBoolean("MBODomesticDuck",true);
+    for (boolean nest : new boolean[]{true,false}) {
+      TileClutch tile = new TileClutch();
+      BlockClutch clutch = new BlockClutch(nest);
+      ru.givler.mbo.block.fauna.ClutchShapeSmoke.check(clutch);
+      block.set(tile,clutch);
+      int limit = nest ? 16 : 4;
+      tile.reserve(11,100);
+      if (!tile.available(11,101) || tile.available(12,101) || !tile.available(12,141))
+        throw new AssertionError("Nest reservation");
+      for (int i=1; i<=limit; i++) {
+        if (!tile.lay(i%2 == 0 ? domestic : plain) || tile.count()!=i
+            || TileClutch.stage(nest,i)!=(nest ? 1+(i-1)/4 : i)
+            || tile.accepts(new ItemStack(chicken))) throw new AssertionError("Clutch stage "+i);
+      }
+      if (tile.lay(plain) || tile.canInsertItem(0,plain,1) || tile.canExtractItem(0,plain,1)
+          || tile.canExtractItem(0,plain,0)!=nest) throw new AssertionError("Clutch automation");
+      ItemStack snapshot = tile.getStackInSlot(0).copy();
+      tile.decrStackSize(0,1);
+      tile.setInventorySlotContents(0,snapshot);
+      if (tile.count()!=limit || tile.decrStackSize(0,16).stackSize!=limit/2
+          || !tile.decrStackSize(1,16).getTagCompound().getBoolean("MBODomesticDuck")
+          || tile.count()!=0 || !tile.accepts(new ItemStack(chicken)))
+        throw new AssertionError("Clutch contents or trust lost");
+    }
+    TileClutch mixed = new TileClutch();
+    block.set(mixed,new BlockClutch(true));
+    for (int i=0;i<4;i++) {
+      ItemStack egg = new ItemStack(chicken);
+      if (i<3) {
+        egg.setTagCompound(new NBTTagCompound());
+        egg.getTagCompound().setByte(Breeds.KEY,(byte)i);
+      }
+      if (!mixed.lay(egg)) throw new AssertionError("Mixed breeds and legacy eggs");
+    }
+    if (!mixed.canBrood(new ItemStack(chicken)) || mixed.canBrood(plain))
+      throw new AssertionError("Brooding must match species");
+    for (int i=0;i<3;i++) {
+      ItemStack collected=mixed.decrStackSize(i,1);
+      if (!collected.hasTagCompound() || collected.getTagCompound().getByte(Breeds.KEY)!=i)
+        throw new AssertionError("Breed lost when collecting eggs");
+    }
+    System.out.println("PASS clutch capacity, stages, reservations, hopper rollback, trust and mixed breeds");
+  }
+
+  private static final class Feeder extends net.minecraft.entity.player.EntityPlayerMP {
+    Feeder() { super(null,null,null,null); }
+    boolean sneaking;
+    long id;
+    @Override public java.util.UUID getUniqueID() { return new java.util.UUID(0,id); }
+    @Override public boolean isSneaking() { return sneaking; }
+    @Override public boolean isSprinting() { return true; }
+    @Override public boolean isEntityAlive() { return true; }
+  }
+
+  private static void checkDuckTrust(AquaticWorld world, Unsafe unsafe) throws Exception {
+    boolean remote = world.isRemote;
+    world.isRemote = false;
+    try {
+      ru.givler.mbo.entity.fauna.PoultryTimingSmoke.checkFeeder(world);
+      Feeder player = (Feeder)unsafe.allocateInstance(Feeder.class);
+      player.worldObj = world;
+      player.id = 1;
+      player.capabilities = new net.minecraft.entity.player.PlayerCapabilities();
+      player.inventory = new net.minecraft.entity.player.InventoryPlayer(player);
+      player.posX = 1;
+      world.playerEntities.add(player);
+      EntityMBODuck duck = new EntityMBODuck(null);
+      duck.worldObj = world;
+      duck.setPosition(0,0,0);
+      Method consider = EntityMBODuck.class.getDeclaredMethod("considerFlight",boolean.class);
+      consider.setAccessible(true);
+      Field flight = EntityMBODuck.class.getDeclaredField("flight");
+      flight.setAccessible(true);
+      player.sneaking = true;
+      consider.invoke(duck,false);
+      if (flight.get(duck) != null) throw new AssertionError("Sneaking");
+      player.sneaking = false;
+      player.capabilities.isCreativeMode = true;
+      consider.invoke(duck,false);
+      if (flight.get(duck) != null) throw new AssertionError("Creative");
+      player.capabilities.isCreativeMode = false;
+      ItemStack seeds = new ItemStack(new net.minecraft.item.ItemSeeds(null,null),3,0);
+      player.inventory.mainInventory[0] = seeds;
+      net.minecraft.entity.ai.EntityAIBase follow = null;
+      for (Object raw : duck.tasks.taskEntries) {
+        net.minecraft.entity.ai.EntityAITasks.EntityAITaskEntry entry =
+            (net.minecraft.entity.ai.EntityAITasks.EntityAITaskEntry)raw;
+        if (entry.priority == 3) follow = entry.action;
+      }
+      if (follow == null || follow.shouldExecute()) throw new AssertionError("Wild duck lure");
+      if (!duck.interact(player) || !duck.trusts(player) || seeds.stackSize != 2 || duck.isInLove())
+        throw new AssertionError("First feeding");
+      if (!follow.shouldExecute() || !follow.continueExecuting()) throw new AssertionError("Follow feeder");
+      player.inventory.currentItem = 1;
+      if (follow.continueExecuting()) throw new AssertionError("Seeds put away");
+      player.inventory.currentItem = 0;
+      follow.resetTask();
+      consider.invoke(duck,false);
+      if (flight.get(duck) != null) throw new AssertionError("Trusted player");
+      NBTTagCompound save = new NBTTagCompound();
+      duck.writeToNBT(save);
+      EntityMBODuck other = new EntityMBODuck(null);
+      other.worldObj = world;
+      other.readFromNBT(save);
+      if (!other.trusts(player)) throw new AssertionError("Lost trust on reload");
+      if (!duck.interact(player) || duck.isInLove() || seeds.stackSize != 1)
+        throw new AssertionError("Second feeding must only boost laying");
+      duck.interact(player);
+      if (seeds.stackSize != 1 || duck.isInLove()) throw new AssertionError("Repeated feeding");
+      EntityMBODuck child = (EntityMBODuck)duck.createChild(other);
+      player.id = 2;
+      if (!child.trusts(player) || other.trusts(player)) throw new AssertionError("Inherited trust");
+      consider.invoke(other,false);
+      if (flight.get(other) == null) throw new AssertionError("Stranger carrying seeds");
+      System.out.println("PASS duck stealth, creative, feeding, breeding, trust persistence and inheritance");
+    } finally {
+      world.playerEntities.clear();
+      world.isRemote = remote;
+    }
+  }
+
+  private static void checkDuckMovement(AquaticWorld world) {
+    world.isRemote = false;
+    world.habitatFixture = world.waterPresent = true;
+    world.floorY = 0;
+    world.roofY = 100;
+    for (int scenario = 0; scenario < 3; scenario++) {
+      boolean juvenile = scenario == 1;
+      EntityMBODuck duck = new EntityMBODuck(null);
+      duck.worldObj = world;
+      duck.getRNG().setSeed(42);
+      duck.setGrowingAge(juvenile ? -100 : 0);
+      duck.noClip = true; // The fixture has no chunk collision engine.
+      duck.setPosition(0, 50, 0);
+      duck.motionY = -.45;
+      world.splashes = world.wingBeats = 0;
+      world.waterPresent = true;
+      for (int tick=0; tick<100; tick++) {
+        duck.ticksExisted++;
+        duck.handleWaterMovement();
+        duck.moveEntityWithHeading(0, tick>70 ? .5F : 0);
+      }
+      if (duck.posY < 62.5 || duck.posY > 62.9 || world.splashes < 2)
+        throw new AssertionError("Duck surface/splash " + duck.posY + " / " + world.splashes);
+      double peak = duck.posY;
+      double start = duck.posZ;
+      if (scenario == 2) world.obstacle = AxisAlignedBB.getBoundingBox(-3,62,start+5,3,67,start+6);
+      duck.hurtTime = 5;
+      double sideways = 0;
+      for (int tick=0; tick<220; tick++) {
+        duck.ticksExisted++;
+        world.waterPresent = duck.posY < 62.9;
+        duck.handleWaterMovement();
+        duck.moveEntityWithHeading(0, 0);
+        duck.hurtTime = Math.max(0, duck.hurtTime - 1);
+        peak = Math.max(peak, duck.posY);
+        sideways = Math.max(sideways, Math.abs(duck.posX));
+        if (world.obstacle != null && world.obstacle.intersectsWith(duck.boundingBox))
+          throw new AssertionError("Duck flew through obstacle on tick " + tick);
+      }
+      if (juvenile ? peak > 63 || world.wingBeats != 0
+          : peak < 65 || sideways < 2 || Math.hypot(duck.posZ-start,duck.posX) < 12 || world.wingBeats != 1 || duck.posY > 63)
+        throw new AssertionError("Duck flight " + peak + " / " + duck.posY + " / " + world.wingBeats);
+      world.obstacle = null;
+      System.out.println("Duck scenario=" + scenario + ", juvenile=" + juvenile + ", peak=" + peak + ", landing=" + duck.posY
+          + ", sideways=" + sideways + ", splashes=" + world.splashes + ", flaps=" + world.wingBeats);
+    }
+    world.habitatFixture = world.waterPresent = false;
+    world.isRemote = true;
+  }
+
   public static final class AquaticWorld extends WorldServer {
     private static final Block TEST_AIR = new Block(Material.air) {};
     private static final Block TEST_WATER = new Block(Material.water) {};
@@ -769,7 +959,14 @@ public final class FaunaSmoke {
     final static net.minecraft.world.GameRules rules=new net.minecraft.world.GameRules();
     public net.minecraft.world.GameRules getGameRules() { return rules; }
     public void setEntityState(Entity e,byte event) {}
-    public void playSoundAtEntity(Entity e,String name,float volume,float pitch) {}
+    int splashes, wingBeats;
+    public void playSoundAtEntity(Entity e,String name,float volume,float pitch) {
+      if ("mbo:entity.duck.splash".equals(name)) splashes++;
+      if ("mbo:entity.duck.flap".equals(name)) wingBeats++;
+    }
+    @Override public net.minecraft.entity.player.EntityPlayer getClosestPlayerToEntity(Entity e, double distance) {
+      return null;
+    }
     public List getEntitiesWithinAABBExcludingEntity(Entity e,AxisAlignedBB box) {
       return java.util.Collections.emptyList();
     }

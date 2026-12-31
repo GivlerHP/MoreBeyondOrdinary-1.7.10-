@@ -50,6 +50,7 @@ public final class FaunaHabitats {
         || id.equals("pufferfish"))
       return y >= 15 && clearWaterVolume(world, x, y, z, 1) && !caveRoof(world, x, y, z);
     if (id.equals("frog")) return !water(world, x, y, z) && nearbyWater(world, x, y, z, 4);
+    if (id.equals("duck")) return !caveRoof(world,x,y,z) && nearbyWater(world,x,y,z,5);
     if (id.equals("turtle")) return nearbyWater(world, x, y, z, 6);
     if (id.equals("panda")) return nearbyBamboo(world, x, y, z);
     if (id.equals("goat")) {
