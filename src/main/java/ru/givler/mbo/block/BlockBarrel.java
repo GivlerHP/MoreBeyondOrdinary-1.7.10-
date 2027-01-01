@@ -23,7 +23,10 @@ import ru.givler.mbo.registry.CreativeTabRegistry;
 import ru.givler.mbo.tileentity.TileEntityBarrel;
 
 public class BlockBarrel extends BlockContainer {
-    private IIcon front, frontOpen, back;
+    private IIcon front, frontOpen, back, inside;
+
+    @SideOnly(Side.CLIENT)
+    public IIcon insideIcon() { return inside; }
     private int renderType;
 
     public BlockBarrel() {
@@ -46,6 +49,7 @@ public class BlockBarrel extends BlockContainer {
         blockIcon = register.registerIcon(getTextureName() + "_side");
         front = register.registerIcon(getTextureName() + "_top");
         frontOpen = register.registerIcon(getTextureName() + "_top_open");
+        inside = register.registerIcon(getTextureName() + "_open");
         back = register.registerIcon(getTextureName() + "_bottom");
     }
 

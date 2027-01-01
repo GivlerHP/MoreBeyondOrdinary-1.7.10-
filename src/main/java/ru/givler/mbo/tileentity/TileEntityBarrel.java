@@ -11,6 +11,31 @@ public class TileEntityBarrel extends TileEntity implements IInventory {
     private final ItemStack[] contents = new ItemStack[27];
     private String customName;
     private int playersUsing;
+    private float previousLid, lid;
+
+    @Override
+    public void updateEntity() {
+        if (!worldObj.isRemote) return;
+        previousLid = lid;
+        lid = (getBlockMetadata() & 8) != 0 ? Math.min(1F, lid + .125F) : Math.max(0F, lid - .125F);
+    }
+
+    public float lidProgress(float partialTicks) {
+        return previousLid + (lid - previousLid) * partialTicks;
+    }
+
+    @Override
+    public boolean shouldRefresh(net.minecraft.block.Block oldBlock, net.minecraft.block.Block newBlock,
+            int oldMeta, int newMeta, net.minecraft.world.World world, int x, int y, int z) {
+        return oldBlock != newBlock;
+    }
+
+    @Override
+    @cpw.mods.fml.relauncher.SideOnly(cpw.mods.fml.relauncher.Side.CLIENT)
+    public net.minecraft.util.AxisAlignedBB getRenderBoundingBox() {
+        return net.minecraft.util.AxisAlignedBB.getBoundingBox(xCoord - .5, yCoord - .5, zCoord - .5,
+                xCoord + 1.5, yCoord + 1.5, zCoord + 1.5);
+    }
 
     @Override public int getSizeInventory() { return contents.length; }
     @Override public ItemStack getStackInSlot(int slot) { return contents[slot]; }
