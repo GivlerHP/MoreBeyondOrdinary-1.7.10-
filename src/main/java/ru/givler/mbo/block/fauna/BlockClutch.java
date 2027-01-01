@@ -1,5 +1,6 @@
 package ru.givler.mbo.block.fauna;
 
+import ru.givler.mbo.container.PlayerInventorySync;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
@@ -120,6 +121,7 @@ public final class BlockClutch extends BlockBase {
             if (clutch.lay(one)) {
                 if (!player.capabilities.isCreativeMode && --held.stackSize==0)
                     player.inventory.setInventorySlotContents(player.inventory.currentItem,null);
+                if (!player.capabilities.isCreativeMode) PlayerInventorySync.afterBlockUse(player);
                 w.playSoundEffect(x+.5,y+.5,z+.5,"mob.chicken.plop",.4F,1.1F);
             }
             return true;
@@ -130,10 +132,12 @@ public final class BlockClutch extends BlockBase {
         for (int slot=0; slot<clutch.getSizeInventory(); slot++) {
             ItemStack stack = clutch.decrStackSize(slot,all ? 16 : 1);
             if (stack == null) continue;
-            if (!player.inventory.addItemStackToInventory(stack) && stack.stackSize > 0)
+            player.inventory.addItemStackToInventory(stack);
+            if (stack.stackSize > 0)
                 player.dropPlayerItemWithRandomChoice(stack,false);
             if (!all) break;
         }
+        PlayerInventorySync.afterBlockUse(player);
         w.playSoundEffect(x+.5,y+.5,z+.5,"random.pop",.35F,1.4F);
         if (!nest && clutch.first() == null) w.setBlockToAir(x,y,z);
         return true;

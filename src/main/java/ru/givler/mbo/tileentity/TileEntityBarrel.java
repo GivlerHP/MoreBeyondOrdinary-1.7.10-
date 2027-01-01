@@ -86,18 +86,17 @@ public class TileEntityBarrel extends TileEntity implements IInventory {
         if (playersUsing++ == 0 && !worldObj.isRemote) {
             setOpen(true);
             worldObj.playSoundEffect(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D,
-                    "random.chestopen", 0.5F, worldObj.rand.nextFloat() * 0.1F + 0.9F);
+                    "mbo:block.barrel.open", 0.5F, worldObj.rand.nextFloat() * 0.1F + 0.9F);
         }
     }
 
     @Override
     public void closeInventory() {
         if (worldObj == null) return;
-        if (playersUsing > 0) --playersUsing;
-        if (playersUsing == 0 && !worldObj.isRemote) {
+        if (playersUsing > 0 && --playersUsing == 0 && !worldObj.isRemote) {
             setOpen(false);
             worldObj.playSoundEffect(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D,
-                    "random.chestclosed", 0.5F, worldObj.rand.nextFloat() * 0.1F + 0.9F);
+                    "mbo:block.barrel.close", 0.5F, worldObj.rand.nextFloat() * 0.1F + 0.9F);
         }
     }
 

@@ -19,14 +19,20 @@ public final class DecoratedPotSmoke {
     static TestWorld world;
     static final class TestWorld extends net.minecraft.world.WorldServer {
         TestWorld(){super(null,null,"pot",0,null,null);}
+        net.minecraft.tileentity.TileEntity other;
+        @Override public void playSoundEffect(double x,double y,double z,String s,float volume,float pitch) {}
+        @Override public void addBlockEvent(int x,int y,int z,net.minecraft.block.Block b,int id,int value) {}
         int facing;
         BlockDecoratedPot.Vessel tile;
         @Override public long getTotalWorldTime(){return 123;}
-        @Override public net.minecraft.tileentity.TileEntity getTileEntity(int x,int y,int z){return tile;}
+        @Override public net.minecraft.tileentity.TileEntity getTileEntity(int x,int y,int z){return other == null ? tile : other;}
         @Override public int getBlockMetadata(int x,int y,int z){return facing;}
     }
 
     public static void main(String[] args) throws Exception {
+        java.lang.reflect.Field side=cpw.mods.fml.relauncher.FMLRelaunchLog.class.getDeclaredField("side");
+        side.setAccessible(true);
+        side.set(null,cpw.mods.fml.relauncher.Side.SERVER);
         java.lang.reflect.Field uf=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         uf.setAccessible(true);
         sun.misc.Unsafe unsafe=(sun.misc.Unsafe)uf.get(null);
@@ -109,6 +115,8 @@ public final class DecoratedPotSmoke {
             if (!pot.onBlockEventReceived(world,0,0,0,1,value) || world.tile.wobbleStart()!=123
                     || world.tile.positiveWobble()!=(value==1)) throw new AssertionError("Wobble event");
         }
+        checkGrain();
+        checkPickupSync(unsafe,pot);
         System.out.println("Legacy vessel contents, sides and wobble events OK");
         for(world.facing=0;world.facing<4;world.facing++) {
             if (pot.getModelOutline(world.facing)==null || pot.getModelOutline(world.facing).length==0) throw new AssertionError("No outline");
@@ -125,6 +133,90 @@ public final class DecoratedPotSmoke {
             if (shoulder==null || shoulder.hitVec.yCoord!=5+16/16D) throw new AssertionError("Shoulder height");
         }
         System.out.println("Pot assembly, offsets, NBT, geo collision, outline and ray tracing OK");
+    }
+
+    static final class Collector extends net.minecraft.entity.player.EntityPlayerMP {
+        Collector() { super(null,null,null,null); }
+        @Override public boolean isSneaking() { return true; }
+        @Override public boolean canPlayerEdit(int x,int y,int z,int side,ItemStack held) { return true; }
+    }
+
+    private static void checkPickupSync(sun.misc.Unsafe unsafe, BlockDecoratedPot pot) throws Exception {
+        Collector player=(Collector)unsafe.allocateInstance(Collector.class);
+        player.inventory=new net.minecraft.entity.player.InventoryPlayer(player);
+        player.capabilities=new net.minecraft.entity.player.PlayerCapabilities();
+        player.inventory.currentItem=8;
+        Container view=new Container() {
+            {
+                for (int i=0;i<9;i++) addSlotToContainer(new net.minecraft.inventory.Slot(player.inventory,i,0,0));
+            }
+            public boolean canInteractWith(EntityPlayer p) { return true; }
+        };
+        player.inventoryContainer=player.openContainer=view;
+        TestWorld w=(TestWorld)unsafe.allocateInstance(TestWorld.class);
+        w.tile=new BlockDecoratedPot.Vessel();
+        w.tile.deposit(new ItemStack(Items.wheat,64));
+        player.inventory.mainInventory[0]=new ItemStack(Items.wheat,63);
+        view.detectAndSendChanges();
+        pot.onBlockActivated(w,0,0,0,player,1,0,0,0);
+        if (((ItemStack)view.inventoryItemStacks.get(0)).stackSize!=64
+                || ((ItemStack)view.inventoryItemStacks.get(1)).stackSize!=63)
+            throw new AssertionError("Pot did not flush both slots during use");
+
+        ru.givler.mbo.tileentity.TileClutch eggs=new ru.givler.mbo.tileentity.TileClutch();
+        ru.givler.mbo.block.fauna.BlockClutch nest=new ru.givler.mbo.block.fauna.BlockClutch(true);
+        java.lang.reflect.Field block=net.minecraft.tileentity.TileEntity.class.getDeclaredField("blockType");
+        block.setAccessible(true);
+        block.set(eggs,nest);
+        w.other=eggs;
+        eggs.lay(new ItemStack(Items.egg));
+        eggs.lay(new ItemStack(Items.egg));
+        player.inventory.mainInventory[2]=new ItemStack(Items.egg,15);
+        view.detectAndSendChanges();
+        nest.onBlockActivated(w,0,0,0,player,1,0,0,0);
+        if (((ItemStack)view.inventoryItemStacks.get(2)).stackSize!=16
+                || ((ItemStack)view.inventoryItemStacks.get(3)).stackSize!=1 || eggs.count()!=0)
+            throw new AssertionError("Nest did not flush both slots during use");
+        System.out.println("Pot and egg pickup flushed non-selected slots during right click");
+    }
+
+    private static void checkGrain() {
+        BlockDecoratedPot.Vessel pot=new BlockDecoratedPot.Vessel();
+        if (pot.deposit(new ItemStack(Items.brick))!=0 || pot.deposit(new ItemStack(Items.wheat,64))!=64
+                || pot.deposit(new ItemStack(Items.wheat,54))!=54 || pot.count()!=118
+                || pot.isItemValidForSlot(2,new ItemStack(Items.wheat_seeds)))
+            throw new AssertionError("One crop per vessel");
+        BlockDecoratedPot.Vessel client=new BlockDecoratedPot.Vessel();
+        client.onDataPacket(null,(net.minecraft.network.play.server.S35PacketUpdateTileEntity)pot.getDescriptionPacket());
+        if (client.count()!=118 || client.first().getItem()!=Items.wheat) throw new AssertionError("Wheat 118");
+        net.minecraft.entity.player.InventoryPlayer bag=new net.minecraft.entity.player.InventoryPlayer(null);
+        if (!pot.withdraw(bag,false) || bag.getCurrentItem()!=null || pot.count()!=117
+                || !pot.withdraw(bag,true) || pot.count()!=53 || !pot.withdraw(bag,true) || pot.count()!=0)
+            throw new AssertionError("Single, stack and tail transfers");
+        int total=0;
+        for (ItemStack s:bag.mainInventory) if (s!=null) total+=s.stackSize;
+        if (total!=118) throw new AssertionError("Inventory conservation");
+        client.onDataPacket(null,(net.minecraft.network.play.server.S35PacketUpdateTileEntity)pot.getDescriptionPacket());
+        if (client.first()!=null) throw new AssertionError("Stale client icon");
+        for (int i=0;i<8;i++) pot.deposit(new ItemStack(Items.melon_seeds,64));
+        if (pot.count()!=512 || pot.deposit(new ItemStack(Items.melon_seeds))!=0)
+            throw new AssertionError("Full vessel");
+        NBTTagCompound tag=new NBTTagCompound();
+        pot.writeToNBT(tag);
+        client.readFromNBT(tag);
+        if (client.count()!=512 || client.decrStackSize(0,1).stackSize!=1
+                || client.deposit(new ItemStack(Items.melon_seeds,64))!=1)
+            throw new AssertionError("Multi-stack save and hopper transfer");
+        ItemStack special=new ItemStack(Items.melon_seeds);
+        special.setStackDisplayName("Special");
+        client.decrStackSize(0,64);
+        if (client.deposit(special)!=0 || client.isItemValidForSlot(0,special))
+            throw new AssertionError("NBT mismatch");
+        // Exercise Growthcraft's ore name even in the minimal Forge test installation.
+        net.minecraftforge.oredict.OreDictionary.registerOre("cropRice",new ItemStack(Items.flint));
+        if (!BlockDecoratedPot.Vessel.grain(new ItemStack(Items.flint)))
+            throw new AssertionError("Rice ore registration");
+        System.out.println("Pot grain storage: 118, single/stack withdrawal, sync, 512 save, hopper and NBT passed");
     }
 
     private static void testPart(BlockDecoratedPot pot,double u,double v,boolean expected) {

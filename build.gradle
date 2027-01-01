@@ -86,6 +86,8 @@ apply from: 'gradle/verification.gradle'
 
 task verifyDecoratedPot(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
+    // MF2 cooking recipes initialize Forge's Java 8 EnumHelper.
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
     main = 'ru.givler.mbo.block.DecoratedPotSmoke'
     if (project.hasProperty('oysterPixels')) {
         dependsOn extractNativeResourceTestLibraries

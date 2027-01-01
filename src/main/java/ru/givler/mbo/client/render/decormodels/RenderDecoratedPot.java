@@ -37,6 +37,7 @@ public final class RenderDecoratedPot extends GeoAnimatedBlockRenderer<ModelTile
             SIDES[i]=DecorResources.texture("decorated_pot/"+MboItems.POTTERY_PATTERNS[i-1]+"_pottery_pattern","");
         ((IReloadableResourceManager)Minecraft.getMinecraft().getResourceManager()).registerReloadListener(renderer);
         ClientRegistry.bindTileEntitySpecialRenderer(BlockDecoratedPot.Vessel.class,renderer);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new PotContentsOverlay());
         MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(MboBlocks.decoratedPot),renderer);
     }
 

@@ -1,5 +1,6 @@
 package ru.givler.mbo.block.model;
 
+import ru.givler.mbo.container.PlayerInventorySync;
 import ru.givler.mbo.api.content.MboItems;
 
 import net.minecraft.block.Block;
@@ -13,6 +14,8 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.IInventory;
+import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.item.*;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -67,15 +70,20 @@ public final class BlockDecoratedPot extends BlockDecorModel {
 
     public boolean onBlockActivated(World w,int x,int y,int z,EntityPlayer p,int side,float a,float b,float c) {
         if (w.isRemote) return true;
-        Vessel v=(Vessel)w.getTileEntity(x,y,z);
+        TileEntity tile=w.getTileEntity(x,y,z);
         ItemStack held=p.getHeldItem();
-        boolean ok=held!=null && v.isItemValidForSlot(0,held);
-        if (ok) {
-            if (v.stack==null) { v.stack=held.copy(); v.stack.stackSize=1; }
-            else v.stack.stackSize++;
-            if (!p.capabilities.isCreativeMode && --held.stackSize==0) p.inventory.setInventorySlotContents(p.inventory.currentItem,null);
-            v.markDirty();
+        if (!(tile instanceof Vessel) || !p.canPlayerEdit(x,y,z,side,held)) return true;
+        Vessel v=(Vessel)tile;
+        boolean ok;
+        if (held==null) {
+            ok=v.withdraw(p.inventory,p.isSneaking());
+        } else {
+            int moved=v.deposit(held);
+            ok=moved>0;
+            if (ok && !p.capabilities.isCreativeMode)
+                p.inventory.decrStackSize(p.inventory.currentItem,moved);
         }
+        if (ok) PlayerInventorySync.afterBlockUse(p);
         w.addBlockEvent(x,y,z,this,1,ok?1:0);
         w.playSoundEffect(x+.5,y+.5,z+.5,ok?"random.pop":"dig.stone",.7F,ok?1.3F:.8F);
         return true;
@@ -98,7 +106,8 @@ public final class BlockDecoratedPot extends BlockDecorModel {
     public void breakBlock(World w,int x,int y,int z,Block block,int meta) {
         Vessel v=(Vessel)w.getTileEntity(x,y,z);
         if (v!=null && !w.isRemote) {
-            if (v.stack!=null) w.spawnEntityInWorld(new EntityItem(w,x+.5,y+.5,z+.5,v.stack));
+            for (ItemStack stack:v.slots)
+                if (stack!=null) w.spawnEntityInWorld(new EntityItem(w,x+.5,y+.5,z+.5,stack));
             if (!v.creative) {
                 if (v.shatter) {
                     for (int pattern:v.sides) dropBlockAsItem(w,x,y,z,new ItemStack(pattern==0?Items.brick:MboItems.potterySherds[pattern-1]));
@@ -117,7 +126,8 @@ public final class BlockDecoratedPot extends BlockDecorModel {
         public Vessel() { super(TEXTURE,MODEL); }
         @Override public boolean usesDynamicRender() { return true; }
         int[] sides=new int[4];
-        ItemStack stack;
+        // Standard stacks keep hopper transfers, comparator levels and byte-sized NBT counts valid.
+        private final ItemStack[] slots=new ItemStack[8];
         boolean shatter,creative,positive;
         public int pattern(int face) { return sides[face]; }
         public boolean positiveWobble() { return positive; }
@@ -129,17 +139,127 @@ public final class BlockDecoratedPot extends BlockDecorModel {
             positive=value==1;
             return true;
         }
-        public int getSizeInventory() { return 1; }
-        public ItemStack getStackInSlot(int i) { return stack; }
+        public int getSizeInventory() { return slots.length; }
+        public ItemStack getStackInSlot(int i) { return slots[i]; }
+        public ItemStack first() {
+            for (ItemStack s:slots) if (s!=null && s.stackSize>0) return s;
+            return null;
+        }
+        public int count() {
+            int total=0;
+            for (ItemStack s:slots) if (s!=null) total+=s.stackSize;
+            return total;
+        }
+
+        public static boolean grain(ItemStack s) {
+            if (s==null || s.stackSize<=0) return false;
+            Item item=s.getItem();
+            if (item==Items.wheat || item instanceof ItemSeeds) return true;
+            // MF2, GardenStuff, BoP and Growthcraft each implement their own seed item.
+            String name=item.getClass().getSimpleName();
+            if (name.endsWith("Seeds") || name.equals("ItemCropSeedMF") || name.equals("ItemSeedThistle"))
+                return true;
+            for (int id:OreDictionary.getOreIDs(s)) {
+                String key=OreDictionary.getOreName(id);
+                switch (key) {
+                    case "cropWheat": case "cropRice": case "cropBarley": case "cropOat": case "cropOats":
+                    case "cropRye": case "cropMillet": case "cropCorn": case "cropMaize": case "cropSorghum":
+                    case "cropBuckwheat": case "cropSpelt": case "grain": case "listAllgrain":
+                    case "listAllseed": case "listAllSeeds": return true;
+                    default:
+                        if (key.startsWith("seed") && !key.startsWith("seedOil")) return true;
+                }
+            }
+            return false;
+        }
+
+        private static boolean same(ItemStack a,ItemStack b) {
+            return a.isItemEqual(b) && ItemStack.areItemStackTagsEqual(a,b);
+        }
+
+        // Returns the quantity accepted. The caller owns the source stack.
+        public int deposit(ItemStack source) {
+            if (!grain(source)) return 0;
+            ItemStack sample=first();
+            if (sample!=null && !same(sample,source)) return 0;
+            int left=source.stackSize;
+            int limit=Math.min(getInventoryStackLimit(),source.getMaxStackSize());
+            for (int i=0;i<slots.length && left>0;i++) {
+                int amount=Math.min(left,limit-(slots[i]==null ? 0 : slots[i].stackSize));
+                if (amount<=0) continue;
+                if (slots[i]==null) {
+                    slots[i]=source.copy();
+                    slots[i].stackSize=amount;
+                } else slots[i].stackSize+=amount;
+                left-=amount;
+            }
+            if (left!=source.stackSize) markDirty();
+            return source.stackSize-left;
+        }
+
+        public boolean withdraw(InventoryPlayer inventory,boolean whole) {
+            ItemStack sample=first();
+            if (sample==null) return false;
+            int limit=Math.min(inventory.getInventoryStackLimit(),sample.getMaxStackSize());
+            int wanted=Math.min(count(),whole ? limit : 1);
+            int left=wanted;
+            // Merge first, then use empty slots. Leave the selected hand free for successive clicks.
+            ItemStack[] bag=inventory.mainInventory;
+            for (int pass=0;pass<2 && left>0;pass++) {
+                for (int i=0;i<bag.length && left>0;i++) {
+                    if (i==inventory.currentItem) continue;
+                    if (pass==0) {
+                        if (bag[i]==null || !same(bag[i],sample)) continue;
+                        int moved=Math.min(left,Math.max(0,limit-bag[i].stackSize));
+                        bag[i].stackSize+=moved;
+                        left-=moved;
+                    } else if (bag[i]==null) {
+                        bag[i]=sample.copy();
+                        bag[i].stackSize=left;
+                        left=0;
+                    }
+                }
+            }
+            if (left>0 && inventory.getCurrentItem()==null) {
+                bag[inventory.currentItem]=sample.copy();
+                bag[inventory.currentItem].stackSize=left;
+                left=0;
+            }
+            int moved=wanted-left;
+            if (moved==0) return false;
+            for (int i=slots.length-1;i>=0 && moved>0;i--) {
+                if (slots[i]==null) continue;
+                int n=Math.min(moved,slots[i].stackSize);
+                slots[i].stackSize-=n;
+                moved-=n;
+                if (slots[i].stackSize==0) slots[i]=null;
+            }
+            markDirty();
+            return true;
+        }
+
+        @Override public void markDirty() {
+            if (worldObj==null) return;
+            super.markDirty();
+            if (!worldObj.isRemote && !isInvalid()) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
+        }
         public ItemStack decrStackSize(int i,int n) {
-            if (stack==null) return null;
-            ItemStack result=stack.splitStack(Math.min(n,stack.stackSize));
-            if (stack.stackSize==0) stack=null;
+            if (slots[i]==null || n<=0) return null;
+            ItemStack result=slots[i].splitStack(Math.min(n,slots[i].stackSize));
+            if (slots[i].stackSize==0) slots[i]=null;
             markDirty();
             return result;
         }
         public ItemStack getStackInSlotOnClosing(int i) { return decrStackSize(i,64); }
-        public void setInventorySlotContents(int i,ItemStack value) { stack=value; markDirty(); }
+        public void setInventorySlotContents(int i,ItemStack value) {
+            if (value!=null && value.stackSize>0) {
+                if (value.stackSize>Math.min(64,value.getMaxStackSize())) return;
+                for (int j=0;j<slots.length;j++)
+                    if (j!=i && slots[j]!=null && !same(slots[j],value)) return;
+            }
+            slots[i]=value==null || value.stackSize<=0 ? null : value;
+            markDirty();
+        }
         public String getInventoryName() { return "tile.mbo.decorated_pot.name"; }
         public boolean hasCustomInventoryName() { return false; }
         public int getInventoryStackLimit() { return 64; }
@@ -147,29 +267,42 @@ public final class BlockDecoratedPot extends BlockDecorModel {
         public void openInventory() {}
         public void closeInventory() {}
         public boolean isItemValidForSlot(int i,ItemStack value) {
-            return stack==null || (stack.isItemEqual(value) && ItemStack.areItemStackTagsEqual(stack,value)
-                    && stack.stackSize<stack.getMaxStackSize());
+            if (i<0 || i>=slots.length || !grain(value)) return false;
+            ItemStack sample=first();
+            return (sample==null || same(sample,value))
+                    && (slots[i]==null || slots[i].stackSize<Math.min(64,value.getMaxStackSize()));
+        }
+        // Slot zero retains the key used by original single-stack vessels.
+        private static String key(int i) { return i==0 ? "Item" : "Item"+i; }
+        private void writeContents(NBTTagCompound n) {
+            n.setIntArray("Sides",sides);
+            for (int i=0;i<slots.length;i++) {
+                if (slots[i]==null) n.removeTag(key(i));
+                else n.setTag(key(i),slots[i].writeToNBT(new NBTTagCompound()));
+            }
+        }
+        private void readContents(NBTTagCompound n) {
+            sides=BlockDecoratedPot.sides(n);
+            for (int i=0;i<slots.length;i++)
+                slots[i]=n.hasKey(key(i)) ? ItemStack.loadItemStackFromNBT(n.getCompoundTag(key(i))) : null;
         }
         public void writeToNBT(NBTTagCompound n) {
             super.writeToNBT(n);
-            n.setIntArray("Sides",sides);
-            if (stack!=null) n.setTag("Item",stack.writeToNBT(new NBTTagCompound()));
+            writeContents(n);
         }
         public void readFromNBT(NBTTagCompound n) {
             super.readFromNBT(n);
-            // Original mbo:vessel saves predate the decor model fields.
             textureName=TEXTURE;
             modelName=MODEL;
-            sides=BlockDecoratedPot.sides(n);
-            stack=ItemStack.loadItemStackFromNBT(n.getCompoundTag("Item"));
+            readContents(n);
         }
         public Packet getDescriptionPacket() {
             NBTTagCompound n=new NBTTagCompound();
-            n.setIntArray("Sides",sides);
+            writeContents(n);
             return new S35PacketUpdateTileEntity(xCoord,yCoord,zCoord,1,n);
         }
         public void onDataPacket(NetworkManager net,S35PacketUpdateTileEntity packet) {
-            sides=BlockDecoratedPot.sides(packet.func_148857_g());
+            readContents(packet.func_148857_g());
         }
     }
 }

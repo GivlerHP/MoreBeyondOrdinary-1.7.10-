@@ -1,4 +1,12 @@
 {
+  "block.barrel.open": {
+    "category": "block",
+    "sounds": ["mbo:block/barrel/open1", "mbo:block/barrel/open2"]
+  },
+  "block.barrel.close": {
+    "category": "block",
+    "sounds": ["mbo:block/barrel/close"]
+  },
   "entity.duck.ambient": {
     "category": "neutral",
     "sounds": ["mbo:entity/duck/quack0", "mbo:entity/duck/quack1", "mbo:entity/duck/quack2", "mbo:entity/duck/quack3", "mbo:entity/duck/quack4"]
